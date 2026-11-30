@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.15
+
+### Patch Changes
+
+- [`89673029013c5a713f38a9c4a4659eb137bdc82d`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/89673029013c5a713f38a9c4a4659eb137bdc82d) ([#725](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/725)): fix(ios): `login(...)` and `logout(...)` no longer reject with `Unable to open Safari.` in the `EXTERNAL` browser mode when the browser opens
+
 ## 0.1.14
 
 ### Patch Changes
