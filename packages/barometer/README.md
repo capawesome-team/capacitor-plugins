@@ -96,7 +96,7 @@ If you are using Proguard, you need to add the following rules to your `proguard
 
 #### Privacy Descriptions
 
-Add the `NSMotionUsageDescription` key to the `ios/App/App/Info.plist` file, which tells the user why your app needs access to the user's contacts:
+Add the `NSMotionUsageDescription` key to the `ios/App/App/Info.plist` file, which tells the user why your app needs access to motion data:
 
 ```xml
 <key>NSMotionUsageDescription</key>

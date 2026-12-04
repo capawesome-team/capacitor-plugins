@@ -12,7 +12,7 @@ Capacitor plugin to request biometric authentication, such as using face recogni
 
 The Capacitor Biometrics plugin is one of the most complete biometric authentication solutions for Capacitor apps. Here are some of the key features:
 
-- 🖥️ **Cross-platform**: Supports Android, iOS and Web.
+- 🖥️ **Cross-platform**: Supports Android and iOS.
 - 👁️ **Fingerprint, Face and Iris**: Supports fingerprint, face and iris recognition.
 - 🔑 **Device Credential**: Optionally allow the user to authenticate using their device's credential (e.g., PIN, password) if biometric authentication is not available or fails.
 - 🚨 **Error Codes**: Provides detailed error codes for better error handling.
@@ -161,11 +161,11 @@ const authenticate = async () => {
       allowDeviceCredential: true,
     });
   } catch (error) {
-    if (error.code === ErrorCode.USER_CANCELED) {
+    if (error.code === ErrorCode.UserCanceled) {
       console.log('User canceled the authentication.');
-    } else if (error.code === ErrorCode.NOT_ENROLLED) {
+    } else if (error.code === ErrorCode.NotEnrolled) {
       console.log('No biometric authentication enrolled.');
-    } else if (error.code === ErrorCode.NOT_AVAILABLE) {
+    } else if (error.code === ErrorCode.Unavailable) {
       console.log('Biometric authentication not available.');
     } else {
       console.log('Another error occurred:', error);
@@ -608,7 +608,7 @@ It is recommended to call the `isAvailable()` and `isEnrolled()` methods before 
 
 ### How do I handle a failed or canceled authentication?
 
-If the user cancels the authentication or an error occurs, the promise returned by `authenticate(...)` rejects with a detailed error code such as `USER_CANCELED`, `NOT_ENROLLED`, or `NOT_AVAILABLE`. See the [usage example](#authenticate-the-user) above for how to handle these error codes.
+If the user cancels the authentication or an error occurs, the promise returned by `authenticate(...)` rejects with a detailed error code such as `USER_CANCELED`, `NOT_ENROLLED`, or `UNAVAILABLE`. See the [usage example](#authenticate-the-user) above for how to handle these error codes.
 
 ### What configuration is required on iOS?
 

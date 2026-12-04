@@ -98,7 +98,7 @@ If you want to record audio in the background, ensure `Background Modes` capabil
 
 #### Privacy Descriptions
 
-Add the `NSMicrophoneUsageDescription` key to the `ios/App/App/Info.plist` file, which tells the user why your app needs access to the user's contacts:
+Add the `NSMicrophoneUsageDescription` key to the `ios/App/App/Info.plist` file, which tells the user why your app needs access to the microphone:
 
 ```xml
 <key>NSMicrophoneUsageDescription</key>

@@ -136,13 +136,15 @@ ext {
 
 **Attention**: This option cannot be combined with `capawesomeCapacitorSqliteIncludeSqlcipher`. SQLCipher already bundles its own SQLite version.
 
-You also need to add the JitPack repository to your app's `build.gradle` file:
+You also need to add the JitPack repository to the `allprojects` block of your project's `android/build.gradle` file:
 
 ```diff
-repositories {
-    google()
-    mavenCentral()
-+   maven { url 'https://jitpack.io' }
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
++       maven { url 'https://jitpack.io' }
+    }
 }
 ```
 
