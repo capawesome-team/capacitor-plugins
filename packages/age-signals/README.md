@@ -87,7 +87,7 @@ To use the DeclaredAgeRange API, you must enable the `com.apple.developer.declar
 <true/>
 ```
 
-Check out the [Apple documentation](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.contacts.notes) for more information.
+Check out the [Apple documentation](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.declared-age-range) for more information.
 
 ## Configuration
 
