@@ -22,7 +22,7 @@
 
 3.2. **Patent licence**: The Provider additionally grants the Customer a non-exclusive, non-transferable, worldwide, royalty-free patent licence under those patent claims of the Provider that are necessary for the contractual use of the Software.
 
-3.3. **Defensive Termination**: If the Customer or an affiliated entity asserts by litigation that the Software infringes a patent, the Provider may terminate the patent licence granted in Section 3.2 for cause upon written notice.
+3.3. **Defensive Termination**: If the Customer or an affiliated entity asserts by litigation that the Software infringes a patent, the Provider may terminate the patent licence granted in Section 3.2 for cause by declaration in text form.
 
 ## 4. Redistribution
 
@@ -58,7 +58,7 @@
 
 8.1. The applicable EULA is delivered as a `LICENSE` file with each proprietary software package.
 
-8.2. The current version is also available at [https://capawesome.io/legal/eula](https://capawesome.io/legal/eula).
+8.2. The current version is also available at [https://capawesome.io/legal/eula/](https://capawesome.io/legal/eula/).
 
 8.3. The version delivered with the respective package shall govern the use of that specific software version. Subsequent online updates to this EULA shall take effect from the next package update.
 
@@ -72,7 +72,7 @@
 
 10.1. Where a specific Software variant processes personal data on behalf of the Customer, the Data Processing Agreement (DPA) shall additionally apply.
 
-10.2. The current Insiders SDKs do not process personal data on behalf of the Customer at runtime. They are delivered via the Capawesome package registry and, once downloaded, run entirely locally on the Customer's device.
+10.2. The SDKs currently covered by this EULA do not process personal data on behalf of the Customer at runtime. They are delivered via the Capawesome package registry and, once downloaded, run entirely locally on the Customer's device.
 
 ## 11. Liability and Warranty
 
@@ -80,7 +80,7 @@
 
 ## 12. Governing Law and Jurisdiction
 
-12.1. This EULA shall be governed by the laws of the Federal Republic of Germany.
+12.1. This EULA shall be governed by the laws of the Federal Republic of Germany, excluding the UN Convention on Contracts for the International Sale of Goods (CISG).
 
 12.2. The exclusive place of jurisdiction for all disputes arising out of or in connection with this EULA shall be Konstanz.
 
