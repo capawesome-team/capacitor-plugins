@@ -104,6 +104,15 @@ If you are using Proguard, you need to add the following rules to your `proguard
 Ensure `Access Wi-Fi Information` and `Hotspot` capabilities have been enabled in your application in Xcode.
 See [Add a capability to a target](https://help.apple.com/xcode/mac/current/#/dev88ff319e7) for more information.
 
+This will also create or update the `ios/App/App/App.entitlements` file. Make sure it contains the following keys:
+
+```xml
+<key>com.apple.developer.networking.wifi-info</key>
+<true/>
+<key>com.apple.developer.networking.HotspotConfiguration</key>
+<true/>
+```
+
 #### Privacy Descriptions
 
 Add the `NSLocationWhenInUseUsageDescription` and `NSLocationAlwaysAndWhenInUseUsageDescription` keys to the `ios/App/App/Info.plist` file, which tells the user why your app is requesting location information:
