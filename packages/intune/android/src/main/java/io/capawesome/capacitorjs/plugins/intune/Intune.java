@@ -626,7 +626,8 @@ public class Intune {
                         }
                         AcquireTokenSilentParameters parameters = new AcquireTokenSilentParameters.Builder()
                             .forAccount(account)
-                            .fromAuthority(authority)
+                            // The SDK can pass Entra ID's /common authority, which single-tenant app registrations refuse.
+                            .fromAuthority(account.getAuthority())
                             .withScopes(Collections.singletonList(resourceId + "/.default"))
                             .build();
                         IAuthenticationResult result = application.acquireTokenSilent(parameters);
