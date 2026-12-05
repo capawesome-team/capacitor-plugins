@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4
+
+### Patch Changes
+
+- [`f2dc3e8fb84e6ba482e62e8be8d62d524ece833f`](https://github.com/capawesome-team/capacitor-plugins/commit/f2dc3e8fb84e6ba482e62e8be8d62d524ece833f) ([#1264](https://github.com/capawesome-team/capacitor-plugins/pull/1264)): fix(android): acquire the MAM service token with the account's authority so that single-tenant app registrations can enroll
+
 ## 0.1.3
 
 ### Patch Changes

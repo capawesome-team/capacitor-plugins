@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+### Patch Changes
+
+- [`d9b1222df22790ac6a03656a6af8b34a0b8d556f`](https://github.com/capawesome-team/capacitor-plugins/commit/d9b1222df22790ac6a03656a6af8b34a0b8d556f) ([#1261](https://github.com/capawesome-team/capacitor-plugins/pull/1261)): fix: allow `@formbricks/js` version 5 as peer dependency
+
 ## 0.1.2
 
 ### Patch Changes
