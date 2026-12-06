@@ -54,6 +54,35 @@ npm install @capawesome/capacitor-app-shortcuts
 npx cap sync
 ```
 
+### iOS
+
+#### Scene Delegate
+
+Pass the shortcut that the user tapped to the plugin. Add the following to your app's `SceneDelegate.swift`:
+
+```diff
++ import AppShortcutsPlugin
+
+class SceneDelegate: UIResponder, UIWindowSceneDelegate {
++    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
++        if let shortcutItem = connectionOptions.shortcutItem {
++            AppShortcutsPlugin.handleShortcutItem(shortcutItem)
++        }
++    }
++
++    func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
++        AppShortcutsPlugin.handleShortcutItem(shortcutItem)
++        completionHandler(true)
++    }
+}
+```
+
+If your project still uses CocoaPods instead of Swift Package Manager (SPM), import `CapawesomeCapacitorAppShortcuts` rather than `AppShortcutsPlugin`:
+
+```diff
++ import CapawesomeCapacitorAppShortcuts
+```
+
 ## Configuration
 
 <docgen-config>
@@ -96,64 +125,6 @@ export default config;
 ```
 
 </docgen-config>
-
-### iOS
-
-If your app uses the UIScene lifecycle (default since Capacitor 8.5), add the following to your app's `SceneDelegate.swift`:
-
-```diff
-+ import AppShortcutsPlugin
-
-class SceneDelegate: UIResponder, UIWindowSceneDelegate {
-    var window: UIWindow?
-
-    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
-        guard let windowScene = scene as? UIWindowScene else { return }
-
-        window = UIWindow(windowScene: windowScene)
-        window?.rootViewController = CAPBridgeViewController()
-        window?.makeKeyAndVisible()
-
-+        if let shortcutItem = connectionOptions.shortcutItem {
-+            NotificationCenter.default.post(name: NSNotification.Name(AppShortcutsPlugin.notificationName), object: nil, userInfo: [AppShortcutsPlugin.userInfoShortcutItemKey: shortcutItem])
-+        }
-
-        SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
-    }
-
-+    func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
-+        NotificationCenter.default.post(name: NSNotification.Name(AppShortcutsPlugin.notificationName), object: nil, userInfo: [AppShortcutsPlugin.userInfoShortcutItemKey: shortcutItem])
-+        completionHandler(true)
-+    }
-```
-
-If your app does not use the UIScene lifecycle, add the following to your app's `AppDelegate.swift` instead:
-
-```diff
-+ import AppShortcutsPlugin
-
-@UIApplicationMain
-class AppDelegate: UIResponder, UIApplicationDelegate {
-
-    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-+        if let shortcutItem = launchOptions?[.shortcutItem] as? UIApplicationShortcutItem {
-+            NotificationCenter.default.post(name: NSNotification.Name(AppShortcutsPlugin.notificationName), object: nil, userInfo: [AppShortcutsPlugin.userInfoShortcutItemKey: shortcutItem])
-+            return false
-+        }
-        return true
-    }
-
-+    func application(_ application: UIApplication, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
-+        NotificationCenter.default.post(name: NSNotification.Name(AppShortcutsPlugin.notificationName), object: nil, userInfo: [AppShortcutsPlugin.userInfoShortcutItemKey: shortcutItem])
-+        completionHandler(true)
-+    }
-```
-
-If your project still uses CocoaPods instead of Swift Package Manager (SPM), import `CapawesomeCapacitorAppShortcuts` rather than `AppShortcutsPlugin`:
-
-```diff
-+ import CapawesomeCapacitorAppShortcuts
-```
 
 ## Usage
 
@@ -211,7 +182,7 @@ const clear = async () => {
 
 ### Listen for shortcut clicks
 
-Add a listener for the `click` event to react when the user taps an app shortcut, for example to navigate to the corresponding screen. On iOS, this requires the changes to your `AppDelegate.swift` described in the [iOS configuration](#ios) instructions:
+Add a listener for the `click` event to react when the user taps an app shortcut, for example to navigate to the corresponding screen. On iOS, this requires the changes to your `SceneDelegate.swift` described in the [Scene Delegate](#scene-delegate) section:
 
 ```ts
 import { AppShortcuts } from '@capawesome/capacitor-app-shortcuts';
@@ -377,7 +348,7 @@ App shortcuts are a native concept of the Android launcher and the iOS home scre
 
 ### Why is the click listener not called on iOS?
 
-On iOS, the plugin relies on changes to your app's `AppDelegate.swift` to forward shortcut items to the plugin. Make sure you have applied the code changes described in the [iOS configuration](#ios) instructions. Without them, the `click` event is never delivered.
+On iOS, the plugin relies on changes to your app's `SceneDelegate.swift` to forward shortcut items to the plugin. Make sure you have applied the code changes described in the [Scene Delegate](#scene-delegate) section. Without them, the `click` event is never delivered.
 
 ### Can I define app shortcuts without writing any code?
 
