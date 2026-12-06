@@ -1,5 +1,5 @@
 ext {
-    minSdkVersion = 26
+    minSdkVersion = 28
     compileSdkVersion = 37
     targetSdkVersion = 37
     androidxActivityVersion = '1.13.0'

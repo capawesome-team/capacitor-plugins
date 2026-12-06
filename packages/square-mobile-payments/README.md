@@ -66,6 +66,22 @@ npx cap sync
 
 ### Android
 
+#### Repositories
+
+The Square Mobile Payments SDK is not published on Maven Central. Add Square's Maven repository to the `allprojects` block in your project's `android/build.gradle` file:
+
+```groovy
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url = 'https://sdk.squareup.com/public/android/' }
+    }
+}
+```
+
+If your project declares its repositories in the `android/settings.gradle` file instead (via `dependencyResolutionManagement`), add the repository there.
+
 #### Minimum SDK Version
 
 The Square Mobile Payments SDK requires a minimum SDK version of `28`. Set the `minSdkVersion` in your app's `variables.gradle` file to `28` or higher:
