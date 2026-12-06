@@ -37,7 +37,8 @@ The Ferrostar Navigation plugin is typically used for apps that need navigation 
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.x.x          | >=8.x.x           | Active support |
+| 0.2.x          | >=9.x.x           | Active support |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Installation
 
@@ -63,19 +64,9 @@ npx cap sync
 
 ### Android
 
-#### Minimum SDK version
-
-The Ferrostar core requires Android 7.1 (API level 25) or higher. Set the `minSdkVersion` in the `variables.gradle` file of your app to at least `25`:
-
-```groovy
-ext {
-    minSdkVersion = 25
-}
-```
-
 #### Desugaring
 
-The Ferrostar core uses the `java.time` API, which is only available on Android 8.0 (API level 26) and higher. If your `minSdkVersion` is lower than `26`, enable [Java 8+ API desugaring](https://developer.android.com/studio/write/java8-support#library-desugaring) in the `android/app/build.gradle` file of your app:
+The Ferrostar core requires [Java 8+ API desugaring](https://developer.android.com/studio/write/java8-support#library-desugaring). Enable it in the `android/app/build.gradle` file of your app:
 
 ```groovy
 android {

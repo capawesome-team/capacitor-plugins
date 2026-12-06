@@ -35,7 +35,8 @@ The Option Picker plugin is typically used as a native replacement for HTML `<se
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.x.x          | >=8.x.x           | Active support |
+| 0.2.x          | >=9.x.x           | Active support |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Demo
 
@@ -71,7 +72,7 @@ npx cap sync
 
 This plugin will use the following project variables (defined in your app's `variables.gradle` file):
 
-- `$androidxMaterialVersion` version of `com.google.android.material:material` (default: `1.12.0`)
+- `$androidxMaterialVersion` version of `com.google.android.material:material` (default: `1.14.0`)
 
 ### iOS
 

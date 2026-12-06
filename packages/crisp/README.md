@@ -41,7 +41,8 @@ The Crisp plugin is typically used wherever you want to offer live chat and cust
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.x.x          | >=8.x.x           | Active support |
+| 0.2.x          | >=9.x.x           | Active support |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Installation
 
@@ -75,10 +76,6 @@ This plugin will use the following project variables (defined in your app's `var
 
 - `$crispSdkVersion` version of `im.crisp:crisp-sdk` (default: `2.0.22`)
 - `$firebaseMessagingVersion` version of `com.google.firebase:firebase-messaging` (default: `24.1.1`)
-
-#### Minimum SDK Version
-
-The Crisp Android SDK requires a minimum SDK version of `24`. Make sure the `minSdkVersion` in your app's `variables.gradle` file is set to `24` or higher.
 
 #### Multidex
 

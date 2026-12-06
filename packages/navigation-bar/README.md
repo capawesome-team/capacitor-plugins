@@ -37,7 +37,8 @@ The Navigation Bar plugin is typically used to make the Android system navigatio
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 8.x.x          | >=8.x.x           | Active support |
+| 9.x.x          | >=9.x.x           | Active support |
+| 8.x.x          | 8.x.x             | Deprecated     |
 
 ## Guides
 

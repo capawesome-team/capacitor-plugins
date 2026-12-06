@@ -39,7 +39,8 @@ Singular is a Mobile Measurement Partner (MMP). The plugin is typically used to 
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.x.x          | >=8.x.x           | Active support |
+| 0.2.x          | >=9.x.x           | Active support |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Installation
 
@@ -132,7 +133,7 @@ Replace `YOUR_SUBDOMAIN` with the subdomain of your Singular Links domain. Singu
 
 ### iOS
 
-The [Singular SDK for iOS](https://github.com/singular-labs/Singular-iOS-SDK) can be integrated via Swift Package Manager (recommended) or CocoaPods. This plugin requires iOS 15 or later.
+The [Singular SDK for iOS](https://github.com/singular-labs/Singular-iOS-SDK) can be integrated via Swift Package Manager (recommended) or CocoaPods.
 
 #### App Tracking Transparency
 

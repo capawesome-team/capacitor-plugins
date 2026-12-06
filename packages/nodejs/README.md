@@ -36,7 +36,8 @@ The Node.js plugin is typically used whenever an app needs functionality that on
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.0.x          | >=8.x.x           | Active support |
+| 0.4.x          | >=9.x.x           | Active support |
+| 0.3.x          | 8.x.x             | Deprecated     |
 
 ## Demo
 

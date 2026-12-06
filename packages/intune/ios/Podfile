@@ -1,3 +1,5 @@
+require_relative '../../../node_modules/@capacitor/ios/scripts/pods_helpers'
+
 platform :ios, '17.0'
 
 # The Microsoft Intune App SDK for iOS is not available via CocoaPods.
@@ -32,4 +34,8 @@ end
 
 pre_install do |installer|
   download_intune_app_sdk
+end
+
+post_install do |installer|
+  assertDeploymentTarget(installer)
 end

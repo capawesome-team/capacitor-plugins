@@ -31,7 +31,8 @@ The System WebView plugin is typically used to protect an app against outdated A
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.x.x          | >=8.x.x           | Active support |
+| 0.2.x          | >=9.x.x           | Active support |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Installation
 
@@ -63,7 +64,7 @@ This plugin is only available on **Android**. On iOS and Web, all methods reject
 
 This plugin will use the following project variables (defined in your app's `variables.gradle` file):
 
-- `$androidxWebkitVersion` version of `androidx.webkit:webkit` (default: `1.14.0`)
+- `$androidxWebkitVersion` version of `androidx.webkit:webkit` (default: `1.16.0`)
 
 ### iOS
 

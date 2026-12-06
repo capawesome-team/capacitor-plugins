@@ -37,9 +37,10 @@ The Age Signals plugin is typically used to comply with age verification require
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.5.x          | >=8.x.x           | Active support |
-| 0.4.x          | >=8.x.x           | Deprecated     |
-| 0.3.x          | >=8.x.x           | Deprecated     |
+| 0.6.x          | >=9.x.x           | Active support |
+| 0.5.x          | 8.x.x             | Deprecated     |
+| 0.4.x          | 8.x.x             | Deprecated     |
+| 0.3.x          | 8.x.x             | Deprecated     |
 | 0.2.x          | 7.x.x             | Deprecated     |
 
 ## Installation

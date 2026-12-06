@@ -35,7 +35,8 @@ The PDF Annotator plugin is typically used whenever users need to mark up a PDF 
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.x.x          | >=8.x.x           | Active support |
+| 0.2.x          | >=9.x.x           | Active support |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Installation
 
@@ -63,26 +64,6 @@ npx cap sync
 
 On Android, this plugin uses the [Jetpack PDF](https://developer.android.com/jetpack/androidx/releases/pdf) library, which provides a pen, a highlighter, an eraser and undo/redo. The annotation features of this library are currently in beta and marked as experimental by Google.
 
-#### SDK Extension Level
-
-The Jetpack PDF library requires your app to be compiled against Android SDK 36 with SDK extension level 19 or higher. Add the `compileSdkExtension` property to the `android` block of your app's `android/app/build.gradle` file:
-
-```groovy
-android {
-    compileSdk = rootProject.ext.compileSdkVersion
-    compileSdkExtension = 19
-    // ...
-}
-```
-
-This requires the `Android SDK Platform 36-ext19` package. If it is not installed automatically during the build, install it via the SDK Manager of Android Studio (enable **Show Package Details** in the **SDK Platforms** tab) or by running the following command:
-
-```bash
-sdkmanager "platforms;android-36-ext19"
-```
-
-If your app is already compiled against Android SDK 37 or higher (requires Android Gradle Plugin 9.1 or higher), no extension level needs to be set.
-
 #### Device Support
 
 Annotating PDF documents requires Android 11 (API level 30) or higher and a PDF system module that supports annotations (SDK extension level 18 or higher). This module ships with Android 16 QPR2 and is delivered to older devices via Google Play system updates. Always check the availability with the `isAvailable()` method before calling `open(...)`.
@@ -92,7 +73,7 @@ Annotating PDF documents requires Android 11 (API level 30) or higher and a PDF 
 If needed, you can define the following project variables in your app’s `variables.gradle` file to change the default version of the dependencies:
 
 - `$androidxPdfVersion` version of `androidx.pdf:pdf-ink` and `androidx.pdf:pdf-viewer-fragment` (default: `1.0.0-beta01`)
-- `$androidxMaterialVersion` version of `com.google.android.material:material` (default: `1.13.0`)
+- `$androidxMaterialVersion` version of `com.google.android.material:material` (default: `1.14.0`)
 
 ### iOS
 

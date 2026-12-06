@@ -39,7 +39,8 @@ The In-App Browser plugin is typically used whenever an app needs to display web
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.x.x          | >=8.x.x           | Active support |
+| 0.3.x          | >=9.x.x           | Active support |
+| 0.2.x          | 8.x.x             | Deprecated     |
 
 ## Demo
 
@@ -75,7 +76,7 @@ npx cap sync
 
 This plugin will use the following project variables (defined in your app’s `variables.gradle` file):
 
-- `$androidxBrowserVersion` version of `androidx.browser:browser` (default: `1.9.0`)
+- `$androidxBrowserVersion` version of `androidx.browser:browser` (default: `1.10.0`)
 
 #### Permissions
 

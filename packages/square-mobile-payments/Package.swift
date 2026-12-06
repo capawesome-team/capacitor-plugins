@@ -10,15 +10,14 @@ let package = Package(
             targets: ["SquareMobilePaymentsPlugin"])
     ],
     dependencies: [
-        .package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", from: "8.0.0"),
+        .package(url: "https://github.com/ionic-team/capacitor.git", from: "9.0.0"),
         .package(url: "https://github.com/square/mobile-payments-sdk-ios.git", exact: "2.3.1")
     ],
     targets: [
         .target(
             name: "SquareMobilePaymentsPlugin",
             dependencies: [
-                .product(name: "Capacitor", package: "capacitor-swift-pm"),
-                .product(name: "Cordova", package: "capacitor-swift-pm"),
+                .product(name: "Capacitor", package: "capacitor"),
                 .product(name: "SquareMobilePaymentsSDK", package: "mobile-payments-sdk-ios"),
                 .product(name: "MockReaderUI", package: "mobile-payments-sdk-ios")
             ],
