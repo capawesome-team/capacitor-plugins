@@ -14,26 +14,38 @@ public class AppShortcutsPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "set", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "clear", returnType: CAPPluginReturnPromise)
     ]
-    public static let notificationName = "handleAppShortcutNotification"
-    public static let userInfoShortcutItemKey = "shortcutItem"
-
     public let eventClick = "click"
     public let tag = "AppShortcuts"
 
+    private static let loadedPlugins = NSHashTable<AppShortcutsPlugin>.weakObjects()
+    private static var pendingShortcutItem: UIApplicationShortcutItem?
+
     private var implementation: AppShortcuts?
 
-    override public init() {
-        super.init()
-        NotificationCenter.default.addObserver(self, selector: #selector(self.handleAppShortcutNotification), name: NSNotification.Name(AppShortcutsPlugin.notificationName), object: nil)
+    /// Notifies the `click` listeners. An item that arrives before the plugin is loaded is kept until then.
+    @objc public static func handleShortcutItem(_ shortcutItem: UIApplicationShortcutItem) {
+        let plugins = loadedPlugins.allObjects
+        guard !plugins.isEmpty else {
+            pendingShortcutItem = shortcutItem
+            return
+        }
+        plugins.forEach { $0.notifyClickListeners(ClickEvent(shortcutItem)) }
     }
 
     override public func load() {
         super.load()
         self.implementation = AppShortcuts(getAppShortcutConfig())
+        Self.loadedPlugins.add(self)
+        if let shortcutItem = Self.pendingShortcutItem {
+            Self.pendingShortcutItem = nil
+            notifyClickListeners(ClickEvent(shortcutItem))
+        }
     }
 
-    deinit {
-        NotificationCenter.default.removeObserver(self)
+    @objc public func notifyClickListeners(_ event: ClickEvent) {
+        if let event = event.toJSObject() as? JSObject {
+            notifyListeners(eventClick, data: event, retainUntilConsumed: true)
+        }
     }
 
     @objc func get(_ call: CAPPluginCall) {
@@ -67,20 +79,6 @@ public class AppShortcutsPlugin: CAPPlugin, CAPBridgedPlugin {
                 self.resolveCall(call, nil)
             }
         })
-    }
-
-    @objc private func handleAppShortcutNotification(notification: Notification) {
-        guard let userInfo = notification.userInfo, let shortcutItem = userInfo[AppShortcutsPlugin.userInfoShortcutItemKey] as? UIApplicationShortcutItem else {
-            return
-        }
-        let event = ClickEvent(shortcutItem)
-        notifyDeviceScannedListeners(event: event)
-    }
-
-    func notifyDeviceScannedListeners(event: ClickEvent) {
-        if let event = event.toJSObject() as? JSObject {
-            notifyListeners(eventClick, data: event, retainUntilConsumed: true)
-        }
     }
 
     private func rejectCall(_ call: CAPPluginCall, _ error: Error) {
