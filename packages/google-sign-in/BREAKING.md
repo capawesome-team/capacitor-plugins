@@ -4,9 +4,9 @@ This is a comprehensive list of the breaking changes introduced in the major ver
 
 ## Versions
 
-- [Version 0.2.x](#version-02x)
+- [Version 9.x.x](#version-9xx)
 
-## Version 0.2.x
+## Version 9.x.x
 
 ### Error codes
 
