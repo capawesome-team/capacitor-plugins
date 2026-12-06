@@ -70,6 +70,14 @@ android {
 
 ### iOS
 
+#### CocoaPods
+
+With Capacitor 9, this plugin does not work with Swift Package Manager (SPM) yet, because the Formbricks iOS SDK and Capacitor get the same package name (see [ionic-team/capacitor#8779](https://github.com/ionic-team/capacitor/issues/8779)). Use CocoaPods for your iOS project until Capacitor has fixed this:
+
+```bash
+npx cap add ios --packagemanager CocoaPods
+```
+
 #### Minimum Deployment Target
 
 If you are using **Swift Package Manager**, make sure that your iOS deployment target is set to at least `16.6` in your Xcode project settings (usually in `ios/App/App.xcodeproj`):
