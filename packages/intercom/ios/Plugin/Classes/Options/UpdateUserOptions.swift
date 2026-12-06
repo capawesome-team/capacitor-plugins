@@ -23,11 +23,7 @@ import Capacitor
         } else {
             self.signedUpAt = nil
         }
-        if call.hasOption("unsubscribedFromEmails") {
-            self.unsubscribedFromEmails = call.getBool("unsubscribedFromEmails")
-        } else {
-            self.unsubscribedFromEmails = nil
-        }
+        self.unsubscribedFromEmails = call.getBool("unsubscribedFromEmails")
         self.customAttributes = call.getObject("customAttributes")
         if let companies = call.getArray("companies") {
             self.companies = companies.compactMap { $0 as? JSObject }

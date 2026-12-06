@@ -21,7 +21,8 @@ The Android Battery Optimization plugin is typically used by apps whose core fun
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 8.x.x          | >=8.x.x           | Active support |
+| 9.x.x          | >=9.x.x           | Active support |
+| 8.x.x          | 8.x.x             | Deprecated     |
 
 ## Demo
 

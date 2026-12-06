@@ -33,7 +33,8 @@ The App Language plugin is typically used whenever an app offers its own languag
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.x.x          | >=8.x.x           | Active support |
+| 0.2.x          | >=9.x.x           | Active support |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Installation
 
@@ -65,7 +66,7 @@ This plugin only affects **natively rendered** strings (e.g. permission dialogs,
 
 This plugin will use the following project variables (defined in your app's `variables.gradle` file):
 
-- `$androidxAppCompatVersion` version of `androidx.appcompat:appcompat` (default: `1.7.1`)
+- `$androidxAppCompatVersion` version of `androidx.appcompat:appcompat` (default: `1.8.0`)
 
 #### Locale Configuration
 

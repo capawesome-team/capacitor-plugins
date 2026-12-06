@@ -41,7 +41,8 @@ The Grafana Faro plugin is typically used to monitor Capacitor apps in productio
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.1.x          | >=8.x.x           | Active support |
+| 0.2.x          | >=9.x.x           | Active support |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Installation
 
@@ -66,21 +67,6 @@ npx cap sync
 ```
 
 ### iOS
-
-#### Minimum Deployment Target
-
-This plugin depends on [PLCrashReporter](https://github.com/microsoft/plcrashreporter) for native crash reporting. Make sure that your iOS deployment target is set to at least `15.0` in your Xcode project settings (usually in `ios/App/App.xcodeproj`):
-
-```diff
--IPHONEOS_DEPLOYMENT_TARGET = 14.0
-+IPHONEOS_DEPLOYMENT_TARGET = 15.0
-```
-
-If you are using **CocoaPods**, make sure that your iOS deployment target is set to at least `15.0` in your `Podfile`:
-
-```ruby
-platform :ios, '15.0'
-```
 
 #### Conflicts with other crash reporters
 

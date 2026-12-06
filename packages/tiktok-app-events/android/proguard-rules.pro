@@ -19,3 +19,6 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# The TikTok Business SDK refers to the Google Play Billing Library, which an app does not have to include.
+-dontwarn com.android.billingclient.api.**

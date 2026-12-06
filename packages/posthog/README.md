@@ -22,7 +22,8 @@ The PostHog plugin is typically used to understand how users interact with an ap
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 8.x.x          | >=8.x.x           | Active support |
+| 9.x.x          | >=9.x.x           | Active support |
+| 8.x.x          | 8.x.x             | Deprecated     |
 | 7.x.x          | 7.x.x             | Deprecated     |
 
 ## Demo
@@ -57,7 +58,7 @@ npx cap sync
 
 If needed, you can define the following project variable in your app’s `variables.gradle` file to change the default version of the dependency:
 
-- `$androidxCoreKtxVersion` version of `androidx.core:core-ktx` (default: `1.13.1`)
+- `$androidxCoreVersion` version of `androidx.core:core` (default: `1.19.1`)
 - `$posthogVersion` version of `com.posthog:posthog-android` (default: `3.27.2`)
 
 This can be useful if you encounter dependency conflicts with other plugins in your project.

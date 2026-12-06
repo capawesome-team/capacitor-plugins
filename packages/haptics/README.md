@@ -38,8 +38,9 @@ The Haptics plugin is typically used to make an app feel more responsive and tac
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.2.x          | >=8.x.x           | Active support |
-| 0.1.x          | >=8.x.x           | Deprecated     |
+| 0.3.x          | >=9.x.x           | Active support |
+| 0.2.x          | 8.x.x             | Deprecated     |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Installation
 

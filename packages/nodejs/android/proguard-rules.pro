@@ -19,3 +19,8 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# The native library looks up this method by name.
+-keep class io.capawesome.capacitorjs.plugins.nodejs.Nodejs {
+    private static void onMessageReceived(java.lang.String, java.lang.String);
+}

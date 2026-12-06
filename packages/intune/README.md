@@ -45,7 +45,8 @@ The Intune plugin is typically used in line-of-business apps that are distribute
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.x.x          | >=8.x.x           | Active support |
+| 0.2.x          | >=9.x.x           | Active support |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Installation
 
@@ -85,6 +86,26 @@ This plugin will use the following project variables (defined in your app's `var
 - `$intuneMamSdkVersion` version of the [Microsoft Intune App SDK for Android](https://github.com/microsoftconnect/ms-intune-app-sdk-android) (default: `12.4.0`)
 - `$msalVersion` version of `com.microsoft.identity.client:msal` (default: `8.4.0`)
 
+#### Repositories
+
+The Intune App SDK and one dependency of MSAL are not available on Maven Central. Add both repositories to the `allprojects` block in your project's `android/build.gradle` file:
+
+```diff
+ allprojects {
+     repositories {
+         google()
+         mavenCentral()
++        ivy {
++            url = 'https://raw.githubusercontent.com/microsoftconnect/ms-intune-app-sdk-android'
++            patternLayout { artifact '[revision]/[artifact].[ext]' }
++            metadataSources { artifact() }
++            content { includeGroup 'com.microsoft.intune.mam' }
++        }
++        maven { url = 'https://pkgs.dev.azure.com/MicrosoftDeviceSDK/DuoSDK-Public/_packaging/Duo-SDK-Feed/maven/v1' }
+     }
+ }
+```
+
 #### MAM Build Plugin
 
 The Intune App SDK relies on a Gradle build plugin that rewrites the Android base classes of your app **and all Capacitor plugins** to their MAM equivalents. Only the app module can apply this plugin — it cannot be applied by a library. Add the following to the `buildscript` block of your `android/build.gradle` file:
@@ -102,7 +123,7 @@ The Intune App SDK relies on a Gradle build plugin that rewrites the Android bas
 +        }
      }
      dependencies {
-         classpath 'com.android.tools.build:gradle:8.13.0'
+         classpath 'com.android.tools.build:gradle:9.4.1'
 +        classpath 'org.javassist:javassist:3.29.2-GA'
 +        classpath 'com.microsoft.intune.mam.build:com.microsoft.intune.mam.build:12.4.0@jar'
      }
@@ -209,7 +230,7 @@ App protection policies are only applied when the [Company Portal](https://play.
 
 ### iOS
 
-The Microsoft Intune App SDK for iOS requires **iOS 17+** as deployment target and a current Xcode version. This deviates from the usual iOS 15 minimum of the Capawesome plugin collection. Make sure the deployment target of your app is set to iOS 17.0 or later (in `ios/App/App.xcodeproj` and, if you use Swift Package Manager, in `ios/App/CapApp-SPM/Package.swift`).
+The Microsoft Intune App SDK for iOS requires **iOS 17+** as deployment target and a current Xcode version. This deviates from the usual iOS 16 minimum of the Capawesome plugin collection. Make sure the deployment target of your app is set to iOS 17.0 or later (in `ios/App/App.xcodeproj` and, if you use Swift Package Manager, in `ios/App/CapApp-SPM/Package.swift`).
 
 The SDK is consumed from [Microsoft's official GitHub repository](https://github.com/msintuneappsdk/ms-intune-app-sdk-ios): via Swift Package Manager it is resolved like any other package; via CocoaPods it is downloaded automatically during `pod install` (Microsoft does not publish a CocoaPods pod).
 
@@ -314,6 +335,18 @@ platforms:
               metadataSources { artifact() }
               content { includeGroup 'com.microsoft.intune.mam.build' }
           }
+      - file: build.gradle
+        target:
+          allprojects:
+            repositories:
+        insert: |
+          ivy {
+              url = 'https://raw.githubusercontent.com/microsoftconnect/ms-intune-app-sdk-android'
+              patternLayout { artifact '[revision]/[artifact].[ext]' }
+              metadataSources { artifact() }
+              content { includeGroup 'com.microsoft.intune.mam' }
+          }
+          maven { url = 'https://pkgs.dev.azure.com/MicrosoftDeviceSDK/DuoSDK-Public/_packaging/Duo-SDK-Feed/maven/v1' }
       - file: app/build.gradle
         target:
         insert: |

@@ -45,7 +45,8 @@ The MapLibre plugin is typically used wherever you want to show geographical dat
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.x.x          | >=8.x.x           | Active support |
+| 0.3.x          | >=9.x.x           | Active support |
+| 0.2.x          | 8.x.x             | Deprecated     |
 
 ## Guides
 

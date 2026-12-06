@@ -20,7 +20,8 @@ The Android Dark Mode Support plugin is typically used whenever an app should re
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 8.x.x          | >=8.x.x           | Active support |
+| 9.x.x          | >=9.x.x           | Active support |
+| 8.x.x          | 8.x.x             | Deprecated     |
 
 ## Demo
 
@@ -54,7 +55,7 @@ npx cap sync
 
 If needed, you can define the following project variable in your app’s `variables.gradle` file to change the default version of the dependency:
 
-- `$androidxWebkitVersion` version of `androidx.webkit:webkit` (default: `1.9.0`)
+- `$androidxWebkitVersion` version of `androidx.webkit:webkit` (default: `1.16.0`)
 
 This can be useful if you encounter dependency conflicts with other plugins in your project.
 

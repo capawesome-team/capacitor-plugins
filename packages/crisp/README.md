@@ -41,7 +41,8 @@ The Crisp plugin is typically used wherever you want to offer live chat and cust
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.x.x          | >=8.x.x           | Active support |
+| 0.2.x          | >=9.x.x           | Active support |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Installation
 
@@ -76,10 +77,6 @@ This plugin will use the following project variables (defined in your app's `var
 - `$crispSdkVersion` version of `im.crisp:crisp-sdk` (default: `2.0.22`)
 - `$firebaseMessagingVersion` version of `com.google.firebase:firebase-messaging` (default: `24.1.1`)
 
-#### Minimum SDK Version
-
-The Crisp Android SDK requires a minimum SDK version of `24`. Make sure the `minSdkVersion` in your app's `variables.gradle` file is set to `24` or higher.
-
 #### Multidex
 
 The Crisp Android SDK requires [multidex](https://developer.android.com/build/multidex) to be enabled. Enable it in your app's `android/app/build.gradle` file:
@@ -94,7 +91,36 @@ android {
 
 #### FileProvider
 
-The Crisp Android SDK ships its own `FileProvider` (used for chat attachments) with the authority `${applicationId}.im.crisp.client.uploadfileprovider`. This authority is merged automatically and does not conflict with your app's own `FileProvider`, so no additional configuration is required.
+The Crisp Android SDK declares the same `FileProvider` as your Capacitor app (used for chat attachments). Add the authority of the Crisp SDK to the `FileProvider` of your app in the `android/app/src/main/AndroidManifest.xml` file:
+
+```xml
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider;${applicationId}.im.crisp.client.uploadfileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true"
+            tools:replace="android:authorities">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths"
+                tools:replace="android:resource" />
+        </provider>
+    </application>
+</manifest>
+```
+
+Then add the path of the Crisp SDK to the `android/app/src/main/res/xml/file_paths.xml` file:
+
+```xml
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <external-path name="my_images" path="." />
+    <cache-path name="my_cache_images" path="." />
+    <files-path name="crisp_sdk_attachments" path="im.crisp.client/attachments/" />
+</paths>
+```
 
 #### Push Notifications
 

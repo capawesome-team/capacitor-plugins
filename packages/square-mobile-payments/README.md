@@ -39,7 +39,8 @@ The Square Mobile Payments plugin is typically used to accept in-person payments
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.1.x          | >=8.x.x           | Active support |
+| 0.2.x          | >=9.x.x           | Active support |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Installation
 
@@ -64,6 +65,16 @@ npx cap sync
 ```
 
 ### Android
+
+#### Minimum SDK Version
+
+The Square Mobile Payments SDK requires a minimum SDK version of `28`. Set the `minSdkVersion` in your app's `variables.gradle` file to `28` or higher:
+
+```groovy
+ext {
+    minSdkVersion = 28
+}
+```
 
 #### SDK Initialization
 
