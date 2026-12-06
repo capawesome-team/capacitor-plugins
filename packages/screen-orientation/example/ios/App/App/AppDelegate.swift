@@ -1,5 +1,4 @@
 import UIKit
-import Capacitor
 import ScreenOrientationPlugin
 
 class AppDelegate: NSObject, UIApplicationDelegate {
