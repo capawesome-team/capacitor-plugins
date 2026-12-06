@@ -66,6 +66,16 @@ npx cap sync
 
 ### Android
 
+#### Minimum SDK Version
+
+The Square Mobile Payments SDK requires a minimum SDK version of `28`. Set the `minSdkVersion` in your app's `variables.gradle` file to `28` or higher:
+
+```groovy
+ext {
+    minSdkVersion = 28
+}
+```
+
 #### SDK Initialization
 
 The Square Mobile Payments SDK must be initialized in your `Application` class before using the plugin. Create a custom `Application` class (if you don't already have one) and add the following code:

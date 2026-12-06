@@ -86,6 +86,26 @@ This plugin will use the following project variables (defined in your app's `var
 - `$intuneMamSdkVersion` version of the [Microsoft Intune App SDK for Android](https://github.com/microsoftconnect/ms-intune-app-sdk-android) (default: `12.4.0`)
 - `$msalVersion` version of `com.microsoft.identity.client:msal` (default: `8.4.0`)
 
+#### Repositories
+
+The Intune App SDK and one dependency of MSAL are not available on Maven Central. Add both repositories to the `allprojects` block in your project's `android/build.gradle` file:
+
+```diff
+ allprojects {
+     repositories {
+         google()
+         mavenCentral()
++        ivy {
++            url = 'https://raw.githubusercontent.com/microsoftconnect/ms-intune-app-sdk-android'
++            patternLayout { artifact '[revision]/[artifact].[ext]' }
++            metadataSources { artifact() }
++            content { includeGroup 'com.microsoft.intune.mam' }
++        }
++        maven { url = 'https://pkgs.dev.azure.com/MicrosoftDeviceSDK/DuoSDK-Public/_packaging/Duo-SDK-Feed/maven/v1' }
+     }
+ }
+```
+
 #### MAM Build Plugin
 
 The Intune App SDK relies on a Gradle build plugin that rewrites the Android base classes of your app **and all Capacitor plugins** to their MAM equivalents. Only the app module can apply this plugin — it cannot be applied by a library. Add the following to the `buildscript` block of your `android/build.gradle` file:
@@ -315,6 +335,18 @@ platforms:
               metadataSources { artifact() }
               content { includeGroup 'com.microsoft.intune.mam.build' }
           }
+      - file: build.gradle
+        target:
+          allprojects:
+            repositories:
+        insert: |
+          ivy {
+              url = 'https://raw.githubusercontent.com/microsoftconnect/ms-intune-app-sdk-android'
+              patternLayout { artifact '[revision]/[artifact].[ext]' }
+              metadataSources { artifact() }
+              content { includeGroup 'com.microsoft.intune.mam' }
+          }
+          maven { url = 'https://pkgs.dev.azure.com/MicrosoftDeviceSDK/DuoSDK-Public/_packaging/Duo-SDK-Feed/maven/v1' }
       - file: app/build.gradle
         target:
         insert: |
