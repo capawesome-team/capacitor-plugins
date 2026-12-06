@@ -75,9 +75,6 @@ export class FacebookSignInWeb
       throw new CapacitorException(
         FacebookSignInWeb.errorSignInCanceled,
         ErrorCode.SignInCanceled as unknown as ExceptionCode,
-        {
-          code: ErrorCode.SignInCanceled,
-        },
       );
     }
     const grantedPermissions = authResponse.grantedScopes?.split(',') ?? [];

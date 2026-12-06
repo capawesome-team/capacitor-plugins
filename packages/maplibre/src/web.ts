@@ -679,7 +679,6 @@ export class MapLibreWeb extends WebPlugin implements MapLibrePlugin {
     return new CapacitorException(
       message,
       code as unknown as ExceptionCode | undefined,
-      code === undefined ? undefined : { code },
     );
   }
 

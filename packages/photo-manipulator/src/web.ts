@@ -93,7 +93,6 @@ export class PhotoManipulatorWeb
         throw new CapacitorException(
           PhotoManipulatorWeb.errorTransformFailed,
           ErrorCode.TransformFailed as unknown as ExceptionCode,
-          { code: ErrorCode.TransformFailed },
         );
       }
       context.imageSmoothingEnabled = true;
@@ -135,7 +134,6 @@ export class PhotoManipulatorWeb
       throw new CapacitorException(
         PhotoManipulatorWeb.errorUnsupportedFormat,
         ErrorCode.UnsupportedFormat as unknown as ExceptionCode,
-        { code: ErrorCode.UnsupportedFormat },
       );
     }
   }
@@ -153,14 +151,12 @@ export class PhotoManipulatorWeb
       throw new CapacitorException(
         PhotoManipulatorWeb.errorTransformFailed,
         ErrorCode.TransformFailed as unknown as ExceptionCode,
-        { code: ErrorCode.TransformFailed },
       );
     }
     if (blob.type !== mimeType) {
       throw new CapacitorException(
         PhotoManipulatorWeb.errorUnsupportedFormat,
         ErrorCode.UnsupportedFormat as unknown as ExceptionCode,
-        { code: ErrorCode.UnsupportedFormat },
       );
     }
     return blob;
@@ -174,14 +170,12 @@ export class PhotoManipulatorWeb
       throw new CapacitorException(
         PhotoManipulatorWeb.errorFileNotFound,
         ErrorCode.FileNotFound as unknown as ExceptionCode,
-        { code: ErrorCode.FileNotFound },
       );
     }
     if (!response.ok) {
       throw new CapacitorException(
         PhotoManipulatorWeb.errorFileNotFound,
         ErrorCode.FileNotFound as unknown as ExceptionCode,
-        { code: ErrorCode.FileNotFound },
       );
     }
     return await response.blob();
