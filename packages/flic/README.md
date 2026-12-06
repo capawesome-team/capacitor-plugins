@@ -61,17 +61,25 @@ npx cap sync
 
 ### Android
 
-The plugin already declares all required Bluetooth permissions in its manifest, so no additional configuration is required.
+#### Repositories
 
-The [flic2lib-android](https://github.com/50ButtonsEach/flic2lib-android) library is resolved from [JitPack](https://jitpack.io/). The plugin already declares the JitPack repository in its `build.gradle` file. If your project restricts repository declarations to the settings file (e.g. via `dependencyResolutionManagement` with `FAIL_ON_PROJECT_REPOS`), add the JitPack repository to your `settings.gradle` file:
+The [flic2lib-android](https://github.com/50ButtonsEach/flic2lib-android) library is not published on Maven Central. Add the [JitPack](https://jitpack.io/) repository to the `allprojects` block in your project's `android/build.gradle` file:
 
 ```groovy
-dependencyResolutionManagement {
+allprojects {
     repositories {
-        maven { url 'https://jitpack.io' }
+        google()
+        mavenCentral()
+        maven { url = 'https://jitpack.io' }
     }
 }
 ```
+
+If your project declares its repositories in the `android/settings.gradle` file instead (via `dependencyResolutionManagement`), add the repository there.
+
+#### Permissions
+
+The plugin already declares all required Bluetooth permissions in its manifest, so no manual configuration is required.
 
 #### Variables
 

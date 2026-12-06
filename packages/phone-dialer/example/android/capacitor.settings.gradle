@@ -2,5 +2,6 @@
 include ':capacitor-android'
 project(':capacitor-android').projectDir = new File('../node_modules/@capacitor/android/capacitor')
 
+
 include ':capawesome-capacitor-phone-dialer'
 project(':capawesome-capacitor-phone-dialer').projectDir = new File('../../android')

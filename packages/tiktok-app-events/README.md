@@ -69,15 +69,21 @@ This plugin requires a [TikTok for Business](https://ads.tiktok.com/) account. C
 
 ### Android
 
-The [TikTok App Events SDK for Android](https://github.com/tiktok/tiktok-business-android-sdk) is resolved from [JitPack](https://jitpack.io/). The plugin already declares the JitPack repository in its `build.gradle` file. If your project restricts repository declarations to the settings file (e.g. via `dependencyResolutionManagement` with `FAIL_ON_PROJECT_REPOS`), add the JitPack repository to your `settings.gradle` file:
+#### Repositories
+
+The [TikTok App Events SDK for Android](https://github.com/tiktok/tiktok-business-android-sdk) is not published on Maven Central. Add the [JitPack](https://jitpack.io/) repository to the `allprojects` block in your project's `android/build.gradle` file:
 
 ```groovy
-dependencyResolutionManagement {
+allprojects {
     repositories {
-        maven { url 'https://jitpack.io' }
+        google()
+        mavenCentral()
+        maven { url = 'https://jitpack.io' }
     }
 }
 ```
+
+If your project declares its repositories in the `android/settings.gradle` file instead (via `dependencyResolutionManagement`), add the repository there.
 
 #### Variables
 

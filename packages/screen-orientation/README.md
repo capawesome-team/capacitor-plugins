@@ -80,12 +80,12 @@ On iOS you must add the following to your app's `AppDelegate.swift`:
 ```diff
 + import ScreenOrientationPlugin
 
-@UIApplicationMain
-class AppDelegate: UIResponder, UIApplicationDelegate {
+class AppDelegate: NSObject, UIApplicationDelegate {
 
-+ func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
-+   return ScreenOrientation.getSupportedInterfaceOrientations()
-+ }
+    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+-       ApplicationDelegateProxy.shared.application(application, supportedInterfaceOrientationsFor: window)
++       ScreenOrientation.getSupportedInterfaceOrientations()
+    }
 ```
 
 If your project still uses CocoaPods instead of Swift Package Manager (SPM), import `CapawesomeCapacitorScreenOrientation` rather than `ScreenOrientationPlugin`:
