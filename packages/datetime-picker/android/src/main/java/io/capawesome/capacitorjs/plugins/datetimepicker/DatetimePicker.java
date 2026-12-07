@@ -77,7 +77,7 @@ public class DatetimePicker {
 
         final DatePickerDialog dialog = new DatePickerDialog(
             plugin.getContext(),
-            getTheme(options.getTheme(), options.getAndroidDatePickerMode(), options.getAndroidTimePickerMode()),
+            getTheme(options.getTheme(), getAndroidDatePickerMode(options), getAndroidTimePickerMode(options)),
             (view, year, month, dayOfMonth) -> {
                 calendar.set(year, month, dayOfMonth);
                 callback.success(calendar.getTime());
@@ -213,7 +213,7 @@ public class DatetimePicker {
 
         final TimePickerDialog dialog = new TimePickerDialog(
             plugin.getContext(),
-            getTheme(options.getTheme(), options.getAndroidDatePickerMode(), options.getAndroidTimePickerMode()),
+            getTheme(options.getTheme(), getAndroidDatePickerMode(options), getAndroidTimePickerMode(options)),
             (view, hourOfDay, minute) -> {
                 calendar.set(
                     calendar.get(Calendar.YEAR),
@@ -304,6 +304,18 @@ public class DatetimePicker {
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(date);
         return calendar;
+    }
+
+    @NonNull
+    private AndroidDatePickerMode getAndroidDatePickerMode(@NonNull PresentOptions options) {
+        AndroidDatePickerMode androidDatePickerMode = options.getAndroidDatePickerMode();
+        return androidDatePickerMode == null ? config.getAndroidDatePickerMode() : androidDatePickerMode;
+    }
+
+    @NonNull
+    private AndroidTimePickerMode getAndroidTimePickerMode(@NonNull PresentOptions options) {
+        AndroidTimePickerMode androidTimePickerMode = options.getAndroidTimePickerMode();
+        return androidTimePickerMode == null ? config.getAndroidTimePickerMode() : androidTimePickerMode;
     }
 
     private int getTheme(

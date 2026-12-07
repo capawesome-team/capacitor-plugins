@@ -89,6 +89,12 @@ public class DatetimePickerPlugin extends Plugin {
     private DatetimePickerConfig getDatetimePickerConfig() {
         DatetimePickerConfig config = new DatetimePickerConfig();
 
+        String androidDatePickerMode = getConfig().getString("androidDatePickerMode");
+        config.setAndroidDatePickerMode(androidDatePickerMode, config.getAndroidDatePickerMode());
+
+        String androidTimePickerMode = getConfig().getString("androidTimePickerMode");
+        config.setAndroidTimePickerMode(androidTimePickerMode, config.getAndroidTimePickerMode());
+
         String theme = getConfig().getString("theme");
         config.setTheme(theme, config.getTheme());
 
