@@ -68,20 +68,6 @@ public class DatetimePicker {
         }
     }
 
-    private void presentDatetimePicker(@NonNull PresentOptions options, @NonNull PresentResultCallback callback) {
-        PresentResultCallback dateResultCallback = new PresentResultCallback();
-        dateResultCallback.setSuccessListener(selectedDate -> {
-            PresentResultCallback timeResultCallback = new PresentResultCallback();
-            timeResultCallback.setSuccessListener((Date selectedDateAndTime) -> callback.success(selectedDateAndTime));
-            timeResultCallback.setCancelListener(() -> callback.cancel());
-            timeResultCallback.setDismissListener(() -> callback.dismiss());
-            presentTimePicker(options, selectedDate, timeResultCallback);
-        });
-        dateResultCallback.setCancelListener(() -> callback.cancel());
-        dateResultCallback.setDismissListener(() -> callback.dismiss());
-        presentDatePicker(options, dateResultCallback);
-    }
-
     private void presentDatePicker(@NonNull PresentOptions options, @NonNull PresentResultCallback callback) {
         if (options.getLocale() != null) {
             this.updateLocaleConfiguration(options.getLocale());
@@ -130,54 +116,18 @@ public class DatetimePicker {
         dialog.show();
     }
 
-    private void presentTimePicker(@NonNull PresentOptions options, @NonNull Date date, @NonNull PresentResultCallback callback) {
-        if (options.getLocale() != null) {
-            this.updateLocaleConfiguration(options.getLocale());
-        }
-
-        Calendar calendar = this.createCalendarFromDate(date);
-        boolean is24HourView = DateFormat.is24HourFormat(plugin.getContext());
-        if (options.getLocale() != null) {
-            is24HourView = DatetimePickerHelper.is24HourLocale(options.getLocale());
-        }
-
-        final TimePickerDialog dialog = new TimePickerDialog(
-            plugin.getContext(),
-            getTheme(options.getTheme(), options.getAndroidDatePickerMode(), options.getAndroidTimePickerMode()),
-            (view, hourOfDay, minute) -> {
-                calendar.set(
-                    calendar.get(Calendar.YEAR),
-                    calendar.get(Calendar.MONTH),
-                    calendar.get(Calendar.DAY_OF_MONTH),
-                    hourOfDay,
-                    minute
-                );
-                callback.success(calendar.getTime());
-            },
-            calendar.get(Calendar.HOUR_OF_DAY),
-            calendar.get(Calendar.MINUTE),
-            is24HourView
-        );
-        dialog.setOnDismissListener(_dialog -> {
-            if (activeDialog == _dialog) {
-                activeDialog = null;
-            }
-            callback.dismiss();
+    private void presentDatetimePicker(@NonNull PresentOptions options, @NonNull PresentResultCallback callback) {
+        PresentResultCallback dateResultCallback = new PresentResultCallback();
+        dateResultCallback.setSuccessListener(selectedDate -> {
+            PresentResultCallback timeResultCallback = new PresentResultCallback();
+            timeResultCallback.setSuccessListener((Date selectedDateAndTime) -> callback.success(selectedDateAndTime));
+            timeResultCallback.setCancelListener(() -> callback.cancel());
+            timeResultCallback.setDismissListener(() -> callback.dismiss());
+            presentTimePicker(options, selectedDate, timeResultCallback);
         });
-        dialog.create();
-        activeDialog = dialog;
-
-        Button doneButton = dialog.getButton(Dialog.BUTTON_POSITIVE);
-        doneButton.setText(options.getDoneButtonText());
-
-        Button cancelButton = dialog.getButton(Dialog.BUTTON_NEGATIVE);
-        cancelButton.setText(options.getCancelButtonText());
-        cancelButton.setOnClickListener(view -> {
-            callback.cancel();
-            dialog.dismiss();
-        });
-
-        dialog.show();
+        dateResultCallback.setCancelListener(() -> callback.cancel());
+        dateResultCallback.setDismissListener(() -> callback.dismiss());
+        presentDatePicker(options, dateResultCallback);
     }
 
     private void presentMonthPicker(@NonNull PresentOptions options, @NonNull PresentResultCallback callback) {
@@ -247,6 +197,56 @@ public class DatetimePicker {
         });
 
         activeDialog = dialog;
+        dialog.show();
+    }
+
+    private void presentTimePicker(@NonNull PresentOptions options, @NonNull Date date, @NonNull PresentResultCallback callback) {
+        if (options.getLocale() != null) {
+            this.updateLocaleConfiguration(options.getLocale());
+        }
+
+        Calendar calendar = this.createCalendarFromDate(date);
+        boolean is24HourView = DateFormat.is24HourFormat(plugin.getContext());
+        if (options.getLocale() != null) {
+            is24HourView = DatetimePickerHelper.is24HourLocale(options.getLocale());
+        }
+
+        final TimePickerDialog dialog = new TimePickerDialog(
+            plugin.getContext(),
+            getTheme(options.getTheme(), options.getAndroidDatePickerMode(), options.getAndroidTimePickerMode()),
+            (view, hourOfDay, minute) -> {
+                calendar.set(
+                    calendar.get(Calendar.YEAR),
+                    calendar.get(Calendar.MONTH),
+                    calendar.get(Calendar.DAY_OF_MONTH),
+                    hourOfDay,
+                    minute
+                );
+                callback.success(calendar.getTime());
+            },
+            calendar.get(Calendar.HOUR_OF_DAY),
+            calendar.get(Calendar.MINUTE),
+            is24HourView
+        );
+        dialog.setOnDismissListener(_dialog -> {
+            if (activeDialog == _dialog) {
+                activeDialog = null;
+            }
+            callback.dismiss();
+        });
+        dialog.create();
+        activeDialog = dialog;
+
+        Button doneButton = dialog.getButton(Dialog.BUTTON_POSITIVE);
+        doneButton.setText(options.getDoneButtonText());
+
+        Button cancelButton = dialog.getButton(Dialog.BUTTON_NEGATIVE);
+        cancelButton.setText(options.getCancelButtonText());
+        cancelButton.setOnClickListener(view -> {
+            callback.cancel();
+            dialog.dismiss();
+        });
+
         dialog.show();
     }
 
