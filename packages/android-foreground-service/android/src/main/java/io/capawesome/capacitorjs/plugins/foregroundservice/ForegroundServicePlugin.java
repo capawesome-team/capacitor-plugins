@@ -179,6 +179,7 @@ public class ForegroundServicePlugin extends Plugin {
     public void requestManageOverlayPermission(PluginCall call) {
         try {
             if (Settings.canDrawOverlays(getContext().getApplicationContext())) {
+                checkManageOverlayPermission(call);
                 return;
             }
             String packageName = getContext().getPackageName();
