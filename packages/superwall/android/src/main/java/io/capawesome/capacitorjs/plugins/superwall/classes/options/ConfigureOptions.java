@@ -11,6 +11,7 @@ import com.superwall.sdk.logger.LogScope;
 import io.capawesome.capacitorjs.plugins.superwall.classes.CustomExceptions;
 import java.util.EnumSet;
 import org.json.JSONArray;
+import org.json.JSONException;
 
 public class ConfigureOptions {
 
@@ -35,6 +36,55 @@ public class ConfigureOptions {
         return options;
     }
 
+    private static void applyLoggingOptions(@NonNull JSObject source, @NonNull SuperwallOptions options) {
+        SuperwallOptions.Logging logging = new SuperwallOptions.Logging();
+
+        String levelStr = source.getString("level");
+        if (levelStr != null) {
+            logging.setLevel(parseLogLevel(levelStr));
+        }
+
+        try {
+            JSONArray scopesArray = source.getJSONArray("scopes");
+            if (scopesArray != null && scopesArray.length() > 0) {
+                EnumSet<LogScope> scopes = parseLogScopes(scopesArray);
+                if (!scopes.isEmpty()) {
+                    logging.setScopes(scopes);
+                }
+            }
+        } catch (Exception e) {
+            // Skip scopes if array is invalid
+        }
+
+        options.setLogging(logging);
+    }
+
+    private static void applyPaywallOptions(@NonNull JSObject source, @NonNull SuperwallOptions options) {
+        PaywallOptions paywallOptions = new PaywallOptions();
+
+        Boolean isHapticFeedbackEnabled = source.getBool("isHapticFeedbackEnabled");
+        if (isHapticFeedbackEnabled != null) {
+            paywallOptions.setHapticFeedbackEnabled(isHapticFeedbackEnabled);
+        }
+
+        Boolean shouldShowPurchaseFailureAlert = source.getBool("shouldShowPurchaseFailureAlert");
+        if (shouldShowPurchaseFailureAlert != null) {
+            paywallOptions.setShouldShowPurchaseFailureAlert(shouldShowPurchaseFailureAlert);
+        }
+
+        Boolean shouldPreload = source.getBool("shouldPreload");
+        if (shouldPreload != null) {
+            paywallOptions.setShouldPreload(shouldPreload);
+        }
+
+        Boolean automaticallyDismiss = source.getBool("automaticallyDismiss");
+        if (automaticallyDismiss != null) {
+            paywallOptions.setAutomaticallyDismiss(automaticallyDismiss);
+        }
+
+        options.setPaywalls(paywallOptions);
+    }
+
     @Nullable
     private static SuperwallOptions buildSuperwallOptions(@Nullable JSObject optionsObject) {
         if (optionsObject == null) {
@@ -43,116 +93,21 @@ public class ConfigureOptions {
 
         SuperwallOptions superwallOptions = new SuperwallOptions();
 
-        // Paywall options
         JSObject paywallsObj = optionsObject.getJSObject("paywalls");
         if (paywallsObj != null) {
-            PaywallOptions paywallOptions = new PaywallOptions();
-
-            Boolean isHapticFeedbackEnabled = paywallsObj.getBool("isHapticFeedbackEnabled");
-            if (isHapticFeedbackEnabled != null) {
-                paywallOptions.setHapticFeedbackEnabled(isHapticFeedbackEnabled);
-            }
-
-            Boolean shouldShowPurchaseFailureAlert = paywallsObj.getBool("shouldShowPurchaseFailureAlert");
-            if (shouldShowPurchaseFailureAlert != null) {
-                paywallOptions.setShouldShowPurchaseFailureAlert(shouldShowPurchaseFailureAlert);
-            }
-
-            Boolean shouldPreload = paywallsObj.getBool("shouldPreload");
-            if (shouldPreload != null) {
-                paywallOptions.setShouldPreload(shouldPreload);
-            }
-
-            Boolean automaticallyDismiss = paywallsObj.getBool("automaticallyDismiss");
-            if (automaticallyDismiss != null) {
-                paywallOptions.setAutomaticallyDismiss(automaticallyDismiss);
-            }
-
-            superwallOptions.setPaywalls(paywallOptions);
+            applyPaywallOptions(paywallsObj, superwallOptions);
         }
 
-        // Logging options
         JSObject loggingObj = optionsObject.getJSObject("logging");
         if (loggingObj != null) {
-            SuperwallOptions.Logging logging = new SuperwallOptions.Logging();
-
-            String levelStr = loggingObj.getString("level");
-            if (levelStr != null) {
-                switch (levelStr) {
-                    case "DEBUG":
-                        logging.setLevel(LogLevel.debug);
-                        break;
-                    case "INFO":
-                        logging.setLevel(LogLevel.info);
-                        break;
-                    case "WARN":
-                        logging.setLevel(LogLevel.warn);
-                        break;
-                    case "ERROR":
-                        logging.setLevel(LogLevel.error);
-                        break;
-                    default:
-                        logging.setLevel(LogLevel.warn);
-                        break;
-                }
-            }
-
-            try {
-                JSONArray scopesArray = loggingObj.getJSONArray("scopes");
-                if (scopesArray != null && scopesArray.length() > 0) {
-                    EnumSet<LogScope> scopes = EnumSet.noneOf(LogScope.class);
-                    for (int i = 0; i < scopesArray.length(); i++) {
-                        String scopeStr = scopesArray.getString(i);
-                        LogScope scope = null;
-                        switch (scopeStr) {
-                            case "ALL":
-                                scope = LogScope.all;
-                                break;
-                            case "CONFIG":
-                                scope = LogScope.configManager;
-                                break;
-                            case "EVENTS":
-                                scope = LogScope.paywallEvents;
-                                break;
-                            case "PAYWALLS":
-                                scope = LogScope.paywallPresentation;
-                                break;
-                            case "PURCHASES":
-                                scope = LogScope.productsManager;
-                                break;
-                        }
-                        if (scope != null) {
-                            scopes.add(scope);
-                        }
-                    }
-                    if (!scopes.isEmpty()) {
-                        logging.setScopes(scopes);
-                    }
-                }
-            } catch (Exception e) {
-                // Skip scopes if array is invalid
-            }
-
-            superwallOptions.setLogging(logging);
+            applyLoggingOptions(loggingObj, superwallOptions);
         }
 
-        // Network environment
         String networkEnvStr = optionsObject.getString("networkEnvironment");
         if (networkEnvStr != null) {
-            switch (networkEnvStr) {
-                case "RELEASE":
-                    superwallOptions.setNetworkEnvironment(new SuperwallOptions.NetworkEnvironment.Release());
-                    break;
-                case "DEVELOPER":
-                    superwallOptions.setNetworkEnvironment(new SuperwallOptions.NetworkEnvironment.Developer());
-                    break;
-                default:
-                    superwallOptions.setNetworkEnvironment(new SuperwallOptions.NetworkEnvironment.Release());
-                    break;
-            }
+            superwallOptions.setNetworkEnvironment(parseNetworkEnvironment(networkEnvStr));
         }
 
-        // Locale identifier
         String localeIdentifier = optionsObject.getString("localeIdentifier");
         if (localeIdentifier != null) {
             superwallOptions.setLocaleIdentifier(localeIdentifier);
@@ -184,5 +139,63 @@ public class ConfigureOptions {
     @Nullable
     private static JSObject getOptionsFromCall(@NonNull PluginCall call) {
         return call.getObject("options");
+    }
+
+    @NonNull
+    private static LogLevel parseLogLevel(@NonNull String value) {
+        switch (value) {
+            case "DEBUG":
+                return LogLevel.debug;
+            case "INFO":
+                return LogLevel.info;
+            case "WARN":
+                return LogLevel.warn;
+            case "ERROR":
+                return LogLevel.error;
+            default:
+                return LogLevel.warn;
+        }
+    }
+
+    @NonNull
+    private static EnumSet<LogScope> parseLogScopes(@NonNull JSONArray values) throws JSONException {
+        EnumSet<LogScope> scopes = EnumSet.noneOf(LogScope.class);
+        for (int i = 0; i < values.length(); i++) {
+            String scopeStr = values.getString(i);
+            LogScope scope = null;
+            switch (scopeStr) {
+                case "ALL":
+                    scope = LogScope.all;
+                    break;
+                case "CONFIG":
+                    scope = LogScope.configManager;
+                    break;
+                case "EVENTS":
+                    scope = LogScope.paywallEvents;
+                    break;
+                case "PAYWALLS":
+                    scope = LogScope.paywallPresentation;
+                    break;
+                case "PURCHASES":
+                    scope = LogScope.productsManager;
+                    break;
+            }
+            if (scope != null) {
+                scopes.add(scope);
+            }
+        }
+        return scopes;
+    }
+
+    @NonNull
+    private static SuperwallOptions.NetworkEnvironment parseNetworkEnvironment(@NonNull String value) {
+        switch (value) {
+            case "RELEASE":
+                return new SuperwallOptions.NetworkEnvironment.Release();
+            case "DEVELOPER":
+                return new SuperwallOptions.NetworkEnvironment.Developer();
+            default:
+                return new SuperwallOptions.NetworkEnvironment.Release();
+        }
     }
 }
