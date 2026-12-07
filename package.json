@@ -14,7 +14,7 @@
     "e2e:ios": "turbo run e2e:ios --concurrency=1",
     "e2e:electron": "turbo run e2e:electron --concurrency=1",
     "lint": "turbo run lint",
-    "swiftlint": "node-swiftlint lint packages",
+    "swiftlint": "node-swiftlint lint --quiet packages",
     "fmt": "turbo run fmt",
     "docgen": "turbo run docgen",
     "build": "turbo run build",

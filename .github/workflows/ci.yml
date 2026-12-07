@@ -140,15 +140,16 @@ jobs:
       - name: Lint all packages
         if: github.ref == 'refs/heads/main'
         run: npm run lint
-      # ALWAYS after the package lint: the packages lint in parallel, and SwiftLint must not run in parallel.
+      # ALWAYS after the package lint: the packages lint in parallel, and node-swiftlint writes the config
+      # of every package to the same temp file. Without SwiftLint on the PATH that lint skips the Swift code.
       - name: Install SwiftLint
         run: |
-          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/swiftlint.zip" "https://github.com/realm/SwiftLint/releases/download/${{ env.SWIFTLINT_VERSION }}/portable_swiftlint.zip"
+          curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/swiftlint.zip" "https://github.com/realm/SwiftLint/releases/download/${{ env.SWIFTLINT_VERSION }}/portable_swiftlint.zip"
           echo "${{ env.SWIFTLINT_SHA256 }}  $RUNNER_TEMP/swiftlint.zip" | shasum --algorithm 256 --check
           unzip -q "$RUNNER_TEMP/swiftlint.zip" swiftlint -d "$RUNNER_TEMP/swiftlint"
           echo "$RUNNER_TEMP/swiftlint" >> $GITHUB_PATH
       - name: Lint Swift code
-        run: npm run swiftlint
+        run: swiftlint version && npm run swiftlint
   e2e-android:
     name: E2E (Android)
     runs-on: ubuntu-latest
