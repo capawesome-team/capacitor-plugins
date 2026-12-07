@@ -112,11 +112,7 @@ public class Haptics {
 
     public void vibrate(@NonNull VibrateOptions options, @NonNull EmptyCallback callback) {
         if (vibrator != null) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                vibrator.vibrate(VibrationEffect.createOneShot(options.getDuration(), VibrationEffect.DEFAULT_AMPLITUDE));
-            } else {
-                vibrator.vibrate(options.getDuration());
-            }
+            vibrator.vibrate(VibrationEffect.createOneShot(options.getDuration(), VibrationEffect.DEFAULT_AMPLITUDE));
         }
         callback.success();
     }
@@ -308,7 +304,6 @@ public class Haptics {
      * Plays the effect as touch feedback, which follows the system touch
      * feedback setting on Android 13+.
      */
-    @RequiresApi(api = Build.VERSION_CODES.O)
     private void vibrateEffect(@NonNull VibrationEffect effect) {
         if (vibrator == null) {
             return;
@@ -324,11 +319,7 @@ public class Haptics {
         if (vibrator == null) {
             return;
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            vibrateEffect(VibrationEffect.createOneShot(duration, amplitude));
-        } else {
-            vibrator.vibrate(duration);
-        }
+        vibrateEffect(VibrationEffect.createOneShot(duration, amplitude));
     }
 
     @RequiresApi(api = Build.VERSION_CODES.Q)
@@ -340,10 +331,6 @@ public class Haptics {
         if (vibrator == null) {
             return;
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            vibrateEffect(VibrationEffect.createWaveform(timings, amplitudes, -1));
-        } else {
-            vibrator.vibrate(timings, -1);
-        }
+        vibrateEffect(VibrationEffect.createWaveform(timings, amplitudes, -1));
     }
 }

@@ -37,12 +37,7 @@ public class AndroidForegroundService extends Service {
             int serviceType = notificationBundle.getInt("serviceType", 0);
 
             PendingIntent contentIntent = buildContentIntent(id);
-            Notification.Builder builder;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                builder = new Notification.Builder(getApplicationContext(), channelId);
-            } else {
-                builder = new Notification.Builder(getApplicationContext());
-            }
+            Notification.Builder builder = new Notification.Builder(getApplicationContext(), channelId);
             builder
                 .setContentTitle(title)
                 .setContentText(body)
@@ -51,12 +46,8 @@ public class AndroidForegroundService extends Service {
                 .setSmallIcon(icon)
                 .setPriority(Notification.PRIORITY_HIGH)
                 .setOnlyAlertOnce(silent);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                Notification.Action[] actions = convertBundlesToNotificationActions(
-                    buttonsBundle.toArray(new Bundle[buttonsBundle.size()])
-                );
-                builder.setActions(actions);
-            }
+            Notification.Action[] actions = convertBundlesToNotificationActions(buttonsBundle.toArray(new Bundle[buttonsBundle.size()]));
+            builder.setActions(actions);
 
             Notification notification = builder.build();
 

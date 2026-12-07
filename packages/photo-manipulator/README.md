@@ -295,7 +295,7 @@ The formats an image can be decoded from and encoded to depend on the platform:
 | GIF       | ✅               | ✅           | ✅                |
 | BMP       | ✅               | ✅           | ✅                |
 | HEIC/HEIF | ✅ (Android 9+)  | ✅           | ❌                |
-| AVIF      | ✅ (Android 12+) | ✅ (iOS 16+) | Browser-dependent |
+| AVIF      | ✅ (Android 12+) | ✅           | Browser-dependent |
 
 ### Output (Encode)
 
@@ -345,7 +345,7 @@ On iOS, `ImageFormat.Webp` is not supported as an output format and the call rej
 
 ### Why can't I convert HEIC or AVIF images on the Web?
 
-The web implementation is based on the Canvas API, and most browsers cannot decode HEIC and AVIF images. This is exactly why the native implementations exist: on Android (9+ for HEIC/HEIF, 12+ for AVIF) and iOS (16+ for AVIF), the plugin uses the native platform decoders. See the [Format Support](#format-support) section for the complete overview.
+The web implementation is based on the Canvas API, and most browsers cannot decode HEIC and AVIF images. This is exactly why the native implementations exist: on Android (9+ for HEIC/HEIF, 12+ for AVIF) and iOS, the plugin uses the native platform decoders. See the [Format Support](#format-support) section for the complete overview.
 
 ### How does the plugin handle very large images?
 

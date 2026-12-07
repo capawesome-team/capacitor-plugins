@@ -5,7 +5,6 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Context;
-import android.os.Build;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
@@ -68,7 +67,7 @@ public class NotificationBuilder extends ForegroundNotificationBuilder {
      * so the channel is created again here to apply the configured name.
      */
     private void createNotificationChannel(@NonNull String channelId) {
-        if (isNotificationChannelCreated || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+        if (isNotificationChannelCreated) {
             return;
         }
         NotificationManager notificationManager = getContext().getSystemService(NotificationManager.class);

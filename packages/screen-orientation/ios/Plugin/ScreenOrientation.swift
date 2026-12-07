@@ -27,24 +27,20 @@ import Capacitor
             guard let strongSelf = self else {
                 return
             }
-            var nextOrientationValue: Int
-            var nextOrientationMask: UIInterfaceOrientationMask
+            let nextOrientationMask: UIInterfaceOrientationMask
+            let nextOrientationType: String
             if let orientationType {
-                nextOrientationValue = strongSelf.convertOrientationTypeToValue(orientationType)
                 nextOrientationMask = strongSelf.convertOrientationTypeToMask(orientationType)
+                nextOrientationType = orientationType
             } else {
-                nextOrientationValue = UIDevice.current.orientation.rawValue
-                nextOrientationMask = strongSelf.convertOrientationValueToMask(nextOrientationValue)
+                let orientationValue = UIDevice.current.orientation.rawValue
+                nextOrientationMask = strongSelf.convertOrientationValueToMask(orientationValue)
+                nextOrientationType = strongSelf.convertOrientationValueToType(orientationValue)
             }
-            strongSelf.requestGeometryUpdate(orientationValue: nextOrientationValue, orientationMask: nextOrientationMask)
+            strongSelf.requestGeometryUpdate(orientationMask: nextOrientationMask)
             ScreenOrientation.supportedInterfaceOrientations = nextOrientationMask
             UINavigationController.attemptRotationToDeviceOrientation()
-            if let orientationType {
-                strongSelf.notifyOrientationChangeListeners(orientationType)
-            } else {
-                let convertedOrientationType = strongSelf.convertOrientationValueToType(nextOrientationValue)
-                strongSelf.notifyOrientationChangeListeners(convertedOrientationType)
-            }
+            strongSelf.notifyOrientationChangeListeners(nextOrientationType)
             completion()
         }
     }
@@ -58,8 +54,7 @@ import Capacitor
                 completion()
                 return
             }
-            let orientationValue = self.convertOrientationTypeToValue(orientationType)
-            self.requestGeometryUpdate(orientationValue: orientationValue, orientationMask: orientationMask)
+            self.requestGeometryUpdate(orientationMask: orientationMask)
             self.notifyOrientationChangeListeners(orientationType)
             completion()
         }
@@ -73,15 +68,11 @@ import Capacitor
         completion(cachedOrientationType)
     }
 
-    @objc private func requestGeometryUpdate(orientationValue: Int, orientationMask: UIInterfaceOrientationMask) {
-        if #available(iOS 16, *) {
-            let windowScene = self.windowScene
-            windowScene?.keyWindow?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
-            windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: orientationMask)) { error in
-                CAPLog.print("requestGeometryUpdate failed.", error)
-            }
-        } else {
-            UIDevice.current.setValue(orientationValue, forKey: "orientation")
+    @objc private func requestGeometryUpdate(orientationMask: UIInterfaceOrientationMask) {
+        let windowScene = self.windowScene
+        windowScene?.keyWindow?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+        windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: orientationMask)) { error in
+            CAPLog.print("requestGeometryUpdate failed.", error)
         }
     }
 
@@ -148,25 +139,6 @@ import Capacitor
             return UIInterfaceOrientationMask.portraitUpsideDown
         default:
             return UIInterfaceOrientationMask.all
-        }
-    }
-
-    @objc private func convertOrientationTypeToValue(_ orientationType: String) -> Int {
-        switch orientationType {
-        case "landscape":
-            return UIInterfaceOrientation.landscapeRight.rawValue
-        case "landscape-primary":
-            return UIInterfaceOrientation.landscapeLeft.rawValue
-        case "landscape-secondary":
-            return UIInterfaceOrientation.landscapeRight.rawValue
-        case "portrait":
-            return UIInterfaceOrientation.portrait.rawValue
-        case "portrait-primary":
-            return UIInterfaceOrientation.portrait.rawValue
-        case "portrait-secondary":
-            return UIInterfaceOrientation.portraitUpsideDown.rawValue
-        default:
-            return UIInterfaceOrientation.unknown.rawValue
         }
     }
 

@@ -105,7 +105,7 @@ const isAvailable = async () => {
 
 ### Turn the torch on and off
 
-Enable or disable the torch. On Android, these methods require SDK 23 or newer. On the Web, you can optionally pass your own `MediaStream` with a video track via the `stream` option:
+Enable or disable the torch. On the Web, you can optionally pass your own `MediaStream` with a video track via the `stream` option:
 
 ```typescript
 import { Torch } from '@capawesome/capacitor-torch';
@@ -168,7 +168,7 @@ enable(options?: EnableOptions | undefined) => Promise<void>
 
 Enable the torch.
 
-Only available on Android (SDK 23+), iOS and Web.
+Only available on Android, iOS and Web.
 
 | Param         | Type                                                    |
 | ------------- | ------------------------------------------------------- |
@@ -187,7 +187,7 @@ disable(options?: DisableOptions | undefined) => Promise<void>
 
 Disable the torch.
 
-Only available on Android (SDK 23+), iOS and Web.
+Only available on Android, iOS and Web.
 
 | Param         | Type                                                      |
 | ------------- | --------------------------------------------------------- |
@@ -244,7 +244,7 @@ toggle(options?: ToggleOptions | undefined) => Promise<void>
 
 Toggle the torch.
 
-Only available on Android (SDK 23+), iOS and Web.
+Only available on Android, iOS and Web.
 
 | Param         | Type                                                    |
 | ------------- | ------------------------------------------------------- |
@@ -305,7 +305,7 @@ Only available on Android (SDK 23+), iOS and Web.
 
 ### Which platforms are supported by this plugin?
 
-The plugin is available on Android, iOS and Web. On Android, the `enable(...)`, `disable(...)` and `toggle(...)` methods require SDK 23 or newer. On the Web, the plugin uses the MediaStream API to control the torch.
+The plugin is available on Android, iOS and Web. On the Web, the plugin uses the MediaStream API to control the torch.
 
 ### Why does `isAvailable` return false on my device?
 

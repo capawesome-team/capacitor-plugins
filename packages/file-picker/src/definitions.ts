@@ -50,8 +50,6 @@ export interface FilePickerPlugin {
   /**
    * Pick one or more images from the gallery.
    *
-   * On iOS 13 and older it only allows to pick one image.
-   *
    * Only available on Android and iOS.
    *
    * @since 0.5.3
@@ -60,8 +58,6 @@ export interface FilePickerPlugin {
   /**
    * Pick one or more images or videos from the gallery.
    *
-   * On iOS 13 and older it only allows to pick one image or video.
-   *
    * Only available on Android and iOS.
    *
    * @since 0.5.3
@@ -69,8 +65,6 @@ export interface FilePickerPlugin {
   pickMedia(options?: PickMediaOptions): Promise<PickMediaResult>;
   /**
    * Pick one or more videos from the gallery.
-   *
-   * On iOS 13 and older it only allows to pick one video.
    *
    * Only available on Android and iOS.
    *
@@ -355,7 +349,7 @@ export interface PickMediaOptions {
   /**
    * Whether an ordered number is displayed instead of a check mark in the selection badge.
    *
-   * Only available on iOS (15+).
+   * Only available on iOS.
    *
    * @default false
    * @since 5.3.0

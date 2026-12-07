@@ -430,19 +430,16 @@ public class PixlivePlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDelega
     }
 
     private func mapBluetoothPermissionState() -> String {
-        if #available(iOS 13.1, *) {
-            switch CBCentralManager.authorization {
-            case .allowedAlways:
-                return "granted"
-            case .denied, .restricted:
-                return "denied"
-            case .notDetermined:
-                return "prompt"
-            @unknown default:
-                return "prompt"
-            }
+        switch CBCentralManager.authorization {
+        case .allowedAlways:
+            return "granted"
+        case .denied, .restricted:
+            return "denied"
+        case .notDetermined:
+            return "prompt"
+        @unknown default:
+            return "prompt"
         }
-        return "granted"
     }
 
     private func mapLocationPermissionState() -> String {

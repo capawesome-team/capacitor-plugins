@@ -3,7 +3,6 @@ package io.capawesome.capacitorjs.plugins.torch;
 import android.content.pm.PackageManager;
 import android.hardware.camera2.CameraAccessException;
 import android.hardware.camera2.CameraManager;
-import android.os.Build;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.camera.core.CameraControl;
@@ -30,9 +29,6 @@ public class Torch {
     }
 
     public boolean isAvailable() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-            return false;
-        }
         return plugin.getContext().getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH);
     }
 
@@ -63,9 +59,7 @@ public class Torch {
         if (cameraId == null) {
             return;
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            cameraManager.setTorchMode(cameraId, enabled);
-        }
+        cameraManager.setTorchMode(cameraId, enabled);
     }
 
     private void setTorchMode(@NonNull CameraControl cameraControl, boolean enabled) {

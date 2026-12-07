@@ -97,8 +97,6 @@ Replace `com.example.app` with the application ID of your app and the fingerprin
 
 ### iOS
 
-On iOS, passkeys are supported on iOS 15 and higher.
-
 #### Associated Domains
 
 Your app must be associated with the domain of the relying party (`rp.id` / `rpId`). For this, add the [Associated Domains](https://developer.apple.com/documentation/xcode/supporting-associated-domains) capability with the `webcredentials` service type to your app:
@@ -483,7 +481,7 @@ The user verification requirement.
 
 Keep the following in mind when testing your passkey integration:
 
-- **Real device recommended**: Test on a real device with a screen lock set up. On iOS, the Simulator supports passkeys since iOS 16. On Android, the Emulator requires Google Play services and a Google account with Google Password Manager set up.
+- **Real device recommended**: Test on a real device with a screen lock set up. On iOS, the Simulator supports passkeys. On Android, the Emulator requires Google Play services and a Google account with Google Password Manager set up.
 - **WebAuthn server**: The challenges in this plugin's examples are only placeholders. In production, the options must be generated and the results must be verified by a WebAuthn server library such as [SimpleWebAuthn](https://simplewebauthn.dev/) (Node.js) or [java-webauthn-server](https://github.com/Yubico/java-webauthn-server) (Java).
 - **Domain association**: The relying party ID must be associated with your app (see the Installation section). Domain association changes can take some time to propagate, as the files are cached by Apple and Google.
 
@@ -507,7 +505,7 @@ Yes. The challenges shown in the examples are only placeholders. In production, 
 
 ### Which devices support passkeys?
 
-On Android, passkeys are supported on Android 9 (API level 28) and higher with an available credential provider such as Google Password Manager. On iOS, passkeys are supported on iOS 15 and higher. On the web, passkeys are supported in browsers that implement WebAuthn with a user-verifying platform authenticator. Use the `isAvailable()` method to check the availability at runtime.
+On Android, passkeys are supported on Android 9 (API level 28) and higher with an available credential provider such as Google Password Manager. On iOS, passkeys are supported on every version that the plugin supports. On the web, passkeys are supported in browsers that implement WebAuthn with a user-verifying platform authenticator. Use the `isAvailable()` method to check the availability at runtime.
 
 ### Does this plugin support passkey autofill (Conditional UI)?
 

@@ -4,7 +4,7 @@ export interface ForegroundServicePlugin {
   /**
    * Moves the app to the foreground.
    *
-   * On Android SDK 23+, the user must grant the manage overlay permission.
+   * On Android, the user must grant the manage overlay permission.
    * You can use the `requestManageOverlayPermission()` method to request the
    * permission and the `checkManageOverlayPermission()` method to check if the
    * permission is granted.
@@ -81,7 +81,7 @@ export interface ForegroundServicePlugin {
    * Create a notification channel.
    * If not invoked, the plugin creates a channel with name and description set to "Default".
    *
-   * Only available for Android (SDK 26+).
+   * Only available on Android.
    *
    * @since 6.1.0
    */
@@ -91,7 +91,7 @@ export interface ForegroundServicePlugin {
   /**
    * Delete a notification channel.
    *
-   * Only available for Android (SDK 26+).
+   * Only available on Android.
    *
    * @since 6.1.0
    */
@@ -139,7 +139,7 @@ export interface StartForegroundServiceOptions {
   /**
    * The buttons to show on the notification.
    *
-   * Only available on Android (SDK 24+).
+   * Only available on Android.
    *
    * @since 0.2.0
    */
@@ -223,8 +223,6 @@ export interface NotificationButton {
 export interface ManageOverlayPermissionResult {
   /**
    * Whether the permission is granted.
-   *
-   * This is always `true` on Android SDK < 23.
    *
    * @since 0.3.0
    * @example true

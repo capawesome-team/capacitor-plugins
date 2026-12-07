@@ -118,10 +118,6 @@ This can be useful if you encounter dependency conflicts with other plugins in y
 
 The Ferrostar core is only available via Swift Package Manager. Therefore, this plugin only supports Swift Package Manager and your app must use it as well. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate from CocoaPods.
 
-#### Deployment target
-
-The Ferrostar core requires iOS 16 or higher. Set the deployment target of your app to at least `16.0`.
-
 #### Usage description
 
 Add the `NSLocationWhenInUseUsageDescription` key to the `Info.plist` file of your app to explain why your app needs access to the location:
