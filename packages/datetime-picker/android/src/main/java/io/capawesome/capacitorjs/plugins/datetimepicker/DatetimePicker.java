@@ -17,6 +17,7 @@ import android.widget.DatePicker;
 import android.widget.NumberPicker;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import io.capawesome.capacitorjs.plugins.datetimepicker.classes.options.PresentOptions;
 import java.text.DateFormatSymbols;
 import java.util.Calendar;
 import java.util.Date;
@@ -50,75 +51,50 @@ public class DatetimePicker {
         cancel();
     }
 
-    public void presentDateTimePicker(
-        Date date,
-        @Nullable Date minDate,
-        @Nullable Date maxDate,
-        @Nullable Locale locale,
-        String cancelButtonText,
-        String doneButtonText,
-        @Nullable String theme,
-        final PresentResultCallback resultCallback,
-        @Nullable AndroidDatePickerMode androidDatePickerMode,
-        @Nullable AndroidTimePickerMode androidTimePickerMode
-    ) {
+    public void present(@NonNull PresentOptions options, @NonNull PresentResultCallback callback) {
+        switch (options.getMode()) {
+            case "date":
+                presentDatePicker(options, callback);
+                break;
+            case "datetime":
+                presentDatetimePicker(options, callback);
+                break;
+            case "month":
+                presentMonthPicker(options, callback);
+                break;
+            case "time":
+                presentTimePicker(options, options.getDate(), callback);
+                break;
+        }
+    }
+
+    private void presentDatetimePicker(@NonNull PresentOptions options, @NonNull PresentResultCallback callback) {
         PresentResultCallback dateResultCallback = new PresentResultCallback();
         dateResultCallback.setSuccessListener(selectedDate -> {
             PresentResultCallback timeResultCallback = new PresentResultCallback();
-            timeResultCallback.setSuccessListener((Date selectedDateAndTime) -> resultCallback.success(selectedDateAndTime));
-            timeResultCallback.setCancelListener(() -> resultCallback.cancel());
-            timeResultCallback.setDismissListener(() -> resultCallback.dismiss());
-            presentTimePicker(
-                selectedDate,
-                locale,
-                cancelButtonText,
-                doneButtonText,
-                theme,
-                timeResultCallback,
-                androidDatePickerMode,
-                androidTimePickerMode
-            );
+            timeResultCallback.setSuccessListener((Date selectedDateAndTime) -> callback.success(selectedDateAndTime));
+            timeResultCallback.setCancelListener(() -> callback.cancel());
+            timeResultCallback.setDismissListener(() -> callback.dismiss());
+            presentTimePicker(options, selectedDate, timeResultCallback);
         });
-        dateResultCallback.setCancelListener(() -> resultCallback.cancel());
-        dateResultCallback.setDismissListener(() -> resultCallback.dismiss());
-        presentDatePicker(
-            date,
-            minDate,
-            maxDate,
-            locale,
-            cancelButtonText,
-            doneButtonText,
-            theme,
-            dateResultCallback,
-            androidDatePickerMode,
-            androidTimePickerMode
-        );
+        dateResultCallback.setCancelListener(() -> callback.cancel());
+        dateResultCallback.setDismissListener(() -> callback.dismiss());
+        presentDatePicker(options, dateResultCallback);
     }
 
-    public void presentDatePicker(
-        Date date,
-        @Nullable Date minDate,
-        @Nullable Date maxDate,
-        @Nullable Locale locale,
-        String cancelButtonText,
-        String doneButtonText,
-        @Nullable String theme,
-        final PresentResultCallback resultCallback,
-        @Nullable AndroidDatePickerMode androidDatePickerMode,
-        @Nullable AndroidTimePickerMode androidTimePickerMode
-    ) {
-        if (locale != null) {
-            this.updateLocaleConfiguration(locale);
+    private void presentDatePicker(@NonNull PresentOptions options, @NonNull PresentResultCallback callback) {
+        if (options.getLocale() != null) {
+            this.updateLocaleConfiguration(options.getLocale());
         }
 
-        Calendar calendar = this.createCalendarFromDate(date);
+        Calendar calendar = this.createCalendarFromDate(options.getDate());
 
         final DatePickerDialog dialog = new DatePickerDialog(
             plugin.getContext(),
-            getTheme(theme, androidDatePickerMode, androidTimePickerMode),
+            getTheme(options.getTheme(), options.getAndroidDatePickerMode(), options.getAndroidTimePickerMode()),
             (view, year, month, dayOfMonth) -> {
                 calendar.set(year, month, dayOfMonth);
-                resultCallback.success(calendar.getTime());
+                callback.success(calendar.getTime());
             },
             calendar.get(Calendar.YEAR),
             calendar.get(Calendar.MONTH),
@@ -128,55 +104,46 @@ public class DatetimePicker {
             if (activeDialog == _dialog) {
                 activeDialog = null;
             }
-            resultCallback.dismiss();
+            callback.dismiss();
         });
         dialog.create();
         activeDialog = dialog;
 
         Button doneButton = dialog.getButton(Dialog.BUTTON_POSITIVE);
-        doneButton.setText(doneButtonText);
+        doneButton.setText(options.getDoneButtonText());
 
         Button cancelButton = dialog.getButton(Dialog.BUTTON_NEGATIVE);
-        cancelButton.setText(cancelButtonText);
+        cancelButton.setText(options.getCancelButtonText());
         cancelButton.setOnClickListener(view -> {
-            resultCallback.cancel();
+            callback.cancel();
             dialog.dismiss();
         });
 
         DatePicker picker = dialog.getDatePicker();
-        if (minDate != null) {
-            picker.setMinDate(minDate.getTime());
+        if (options.getMinDate() != null) {
+            picker.setMinDate(options.getMinDate().getTime());
         }
-        if (maxDate != null) {
-            picker.setMaxDate(maxDate.getTime());
+        if (options.getMaxDate() != null) {
+            picker.setMaxDate(options.getMaxDate().getTime());
         }
 
         dialog.show();
     }
 
-    public void presentTimePicker(
-        Date date,
-        @Nullable Locale locale,
-        String cancelButtonText,
-        String doneButtonText,
-        @Nullable String theme,
-        final PresentResultCallback resultCallback,
-        @Nullable AndroidDatePickerMode androidDatePickerMode,
-        @Nullable AndroidTimePickerMode androidTimePickerMode
-    ) {
-        if (locale != null) {
-            this.updateLocaleConfiguration(locale);
+    private void presentTimePicker(@NonNull PresentOptions options, @NonNull Date date, @NonNull PresentResultCallback callback) {
+        if (options.getLocale() != null) {
+            this.updateLocaleConfiguration(options.getLocale());
         }
 
         Calendar calendar = this.createCalendarFromDate(date);
         boolean is24HourView = DateFormat.is24HourFormat(plugin.getContext());
-        if (locale != null) {
-            is24HourView = DatetimePickerHelper.is24HourLocale(locale);
+        if (options.getLocale() != null) {
+            is24HourView = DatetimePickerHelper.is24HourLocale(options.getLocale());
         }
 
         final TimePickerDialog dialog = new TimePickerDialog(
             plugin.getContext(),
-            getTheme(theme, androidDatePickerMode, androidTimePickerMode),
+            getTheme(options.getTheme(), options.getAndroidDatePickerMode(), options.getAndroidTimePickerMode()),
             (view, hourOfDay, minute) -> {
                 calendar.set(
                     calendar.get(Calendar.YEAR),
@@ -185,7 +152,7 @@ public class DatetimePicker {
                     hourOfDay,
                     minute
                 );
-                resultCallback.success(calendar.getTime());
+                callback.success(calendar.getTime());
             },
             calendar.get(Calendar.HOUR_OF_DAY),
             calendar.get(Calendar.MINUTE),
@@ -195,39 +162,33 @@ public class DatetimePicker {
             if (activeDialog == _dialog) {
                 activeDialog = null;
             }
-            resultCallback.dismiss();
+            callback.dismiss();
         });
         dialog.create();
         activeDialog = dialog;
 
         Button doneButton = dialog.getButton(Dialog.BUTTON_POSITIVE);
-        doneButton.setText(doneButtonText);
+        doneButton.setText(options.getDoneButtonText());
 
         Button cancelButton = dialog.getButton(Dialog.BUTTON_NEGATIVE);
-        cancelButton.setText(cancelButtonText);
+        cancelButton.setText(options.getCancelButtonText());
         cancelButton.setOnClickListener(view -> {
-            resultCallback.cancel();
+            callback.cancel();
             dialog.dismiss();
         });
 
         dialog.show();
     }
 
-    public void presentMonthPicker(
-        Date date,
-        @Nullable Date minDate,
-        @Nullable Date maxDate,
-        @Nullable Locale locale,
-        String cancelButtonText,
-        String doneButtonText,
-        @Nullable String theme,
-        final PresentResultCallback resultCallback
-    ) {
+    private void presentMonthPicker(@NonNull PresentOptions options, @NonNull PresentResultCallback callback) {
+        Locale locale = options.getLocale();
+        Date minDate = options.getMinDate();
+        Date maxDate = options.getMaxDate();
         if (locale != null) {
             this.updateLocaleConfiguration(locale);
         }
 
-        Calendar selected = this.createCalendarFromDate(date);
+        Calendar selected = this.createCalendarFromDate(options.getDate());
         Locale effectiveLocale = locale != null ? locale : Locale.getDefault();
 
         int currentYear = Calendar.getInstance().get(Calendar.YEAR);
@@ -239,7 +200,7 @@ public class DatetimePicker {
         int initialYear = clamp(selected.get(Calendar.YEAR), minYear, maxYear);
         int initialMonth = selected.get(Calendar.MONTH);
 
-        int themeRes = getTheme(theme, null, null);
+        int themeRes = getTheme(options.getTheme(), null, null);
         Context themedContext = new ContextThemeWrapper(plugin.getContext(), themeRes);
         LayoutInflater inflater = LayoutInflater.from(themedContext);
         View dialogView = inflater.inflate(R.layout.dialog_month_picker, null);
@@ -266,14 +227,14 @@ public class DatetimePicker {
 
         final AlertDialog dialog = new AlertDialog.Builder(themedContext)
             .setView(dialogView)
-            .setPositiveButton(doneButtonText, (DialogInterface d, int which) -> {
+            .setPositiveButton(options.getDoneButtonText(), (DialogInterface d, int which) -> {
                 Calendar result = Calendar.getInstance();
                 result.set(yearPicker.getValue(), monthPicker.getValue(), 1, 0, 0, 0);
                 result.set(Calendar.MILLISECOND, 0);
-                resultCallback.success(result.getTime());
+                callback.success(result.getTime());
             })
-            .setNegativeButton(cancelButtonText, (DialogInterface d, int which) -> {
-                resultCallback.cancel();
+            .setNegativeButton(options.getCancelButtonText(), (DialogInterface d, int which) -> {
+                callback.cancel();
                 d.dismiss();
             })
             .create();
@@ -282,7 +243,7 @@ public class DatetimePicker {
             if (activeDialog == _dialog) {
                 activeDialog = null;
             }
-            resultCallback.dismiss();
+            callback.dismiss();
         });
 
         activeDialog = dialog;

@@ -7,15 +7,13 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
-import java.util.Date;
-import java.util.Locale;
+import io.capawesome.capacitorjs.plugins.datetimepicker.classes.options.PresentOptions;
 
 @CapacitorPlugin(name = "DatetimePicker")
 public class DatetimePickerPlugin extends Plugin {
 
     public static final String TAG = "DatetimePickerPlugin";
 
-    public static final String ERROR_MODE_INVALID = "The provided mode is invalid.";
     public static final String ERROR_PICKER_CANCELED = "The picker was canceled.";
     public static final String ERROR_PICKER_DISMISSED = "The picker was dismissed.";
     public static final String ERROR_CODE_CANCELED = "canceled";
@@ -45,45 +43,10 @@ public class DatetimePickerPlugin extends Plugin {
     @PluginMethod
     public void present(PluginCall call) {
         try {
-            String format = call.getString("format", "yyyy-MM-dd'T'HH:mm:ss.sss'Z'");
-            String localeString = call.getString("locale");
-            String max = call.getString("max");
-            String min = call.getString("min");
-            String mode = call.getString("mode", "datetime");
-            String theme = call.getString("theme");
-            String value = call.getString("value");
-            String cancelButtonText = call.getString("cancelButtonText", "Cancel");
-            String doneButtonText = call.getString("doneButtonText", "Ok");
-            String androidTimePickerModeText = call.getString("androidTimePickerMode", "clock");
-            String androidDatePickerModeText = call.getString("androidDatePickerMode", "calendar");
-
-            AndroidDatePickerMode androidDatePickerMode = null;
-            if (androidDatePickerModeText != null) {
-                androidDatePickerMode = DatetimePickerHelper.convertStringToDatePickerMode(androidDatePickerModeText);
-            }
-            AndroidTimePickerMode androidTimePickerMode = null;
-            if (androidTimePickerModeText != null) {
-                androidTimePickerMode = DatetimePickerHelper.convertStringToTimePickerMode(androidTimePickerModeText);
-            }
-            Locale locale = null;
-            if (localeString != null) {
-                locale = DatetimePickerHelper.convertStringToLocale(localeString);
-            }
-            Date date = new Date();
-            if (value != null) {
-                date = DatetimePickerHelper.convertStringToDate(format, value);
-            }
-            Date minDate = null;
-            if (min != null) {
-                minDate = DatetimePickerHelper.convertStringToDate(format, min);
-            }
-            Date maxDate = null;
-            if (max != null) {
-                maxDate = DatetimePickerHelper.convertStringToDate(format, max);
-            }
+            PresentOptions options = new PresentOptions(call);
             PresentResultCallback resultCallback = new PresentResultCallback();
             resultCallback.setSuccessListener(selectedDate -> {
-                String dateAsString = DatetimePickerHelper.convertDateToString(format, selectedDate);
+                String dateAsString = DatetimePickerHelper.convertDateToString(options.getFormat(), selectedDate);
                 JSObject result = new JSObject();
                 result.put("value", dateAsString);
                 call.resolve(result);
@@ -91,66 +54,9 @@ public class DatetimePickerPlugin extends Plugin {
             resultCallback.setCancelListener(() -> call.reject(ERROR_PICKER_CANCELED, ERROR_CODE_CANCELED));
             resultCallback.setDismissListener(() -> call.reject(ERROR_PICKER_DISMISSED, ERROR_CODE_DISMISSED));
 
-            final Date finalDate = date;
-            final Date finalMinDate = minDate;
-            final Date finalMaxDate = maxDate;
-            final Locale finalLocale = locale;
-            final AndroidDatePickerMode finalAndroidDatePickerMode = androidDatePickerMode;
-            final AndroidTimePickerMode finalAndroidTimePickerMode = androidTimePickerMode;
-
             getActivity().runOnUiThread(() -> {
                 try {
-                    if (mode.equals("datetime")) {
-                        implementation.presentDateTimePicker(
-                            finalDate,
-                            finalMinDate,
-                            finalMaxDate,
-                            finalLocale,
-                            cancelButtonText,
-                            doneButtonText,
-                            theme,
-                            resultCallback,
-                            finalAndroidDatePickerMode,
-                            finalAndroidTimePickerMode
-                        );
-                    } else if (mode.equals("date")) {
-                        implementation.presentDatePicker(
-                            finalDate,
-                            finalMinDate,
-                            finalMaxDate,
-                            finalLocale,
-                            cancelButtonText,
-                            doneButtonText,
-                            theme,
-                            resultCallback,
-                            finalAndroidDatePickerMode,
-                            finalAndroidTimePickerMode
-                        );
-                    } else if (mode.equals("time")) {
-                        implementation.presentTimePicker(
-                            finalDate,
-                            finalLocale,
-                            cancelButtonText,
-                            doneButtonText,
-                            theme,
-                            resultCallback,
-                            finalAndroidDatePickerMode,
-                            finalAndroidTimePickerMode
-                        );
-                    } else if (mode.equals("month")) {
-                        implementation.presentMonthPicker(
-                            finalDate,
-                            finalMinDate,
-                            finalMaxDate,
-                            finalLocale,
-                            cancelButtonText,
-                            doneButtonText,
-                            theme,
-                            resultCallback
-                        );
-                    } else {
-                        call.reject(ERROR_MODE_INVALID);
-                    }
+                    implementation.present(options, resultCallback);
                 } catch (Exception ex) {
                     String message = ex.getLocalizedMessage();
                     Log.e(TAG, message);
