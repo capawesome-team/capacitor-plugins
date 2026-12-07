@@ -65,7 +65,7 @@ The following examples show how to request an in-app review and open the app sto
 
 ### Request an in-app review
 
-Show the native in-app review dialog so the user can rate your app without leaving it. Note that on iOS, review requests are limited to 3 requests per year. Only available on Android, and on iOS 14 and later:
+Show the native in-app review dialog so the user can rate your app without leaving it. Note that on iOS, review requests are limited to 3 requests per year. Only available on Android and iOS:
 
 ```typescript
 import { AppReview } from '@capawesome/capacitor-app-review';
@@ -129,7 +129,7 @@ Request an in-app review.
 
 **Attention**: On iOS, review requests are limited to 3 requests per year.
 
-Only available on Android and iOS (14+).
+Only available on Android and iOS.
 
 **Since:** 6.0.0
 
@@ -175,7 +175,7 @@ You need to follow the instructions provided by the respective platform, since i
 
 ### Which platforms are supported?
 
-The plugin supports Android and iOS. The `requestReview()` method requires iOS 14 or later, and the `openAppStore(...)` method is available on Android and iOS.
+The plugin supports Android and iOS.
 
 ### Can I use this plugin with Ionic, React, Vue or Angular?
 

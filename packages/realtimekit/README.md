@@ -190,7 +190,7 @@ You must add privacy descriptions for Bluetooth, camera, microphone, and photo l
 
 ### Which Android versions are supported?
 
-The plugin is supported on Android SDK 24 and newer. It also uses the `$realtimekitUiVersion` project variable to control the version of the `com.cloudflare.realtimekit:ui-android` dependency.
+The plugin is supported on Android SDK 26 and newer. It also uses the `$realtimekitUiVersion` project variable to control the version of the `com.cloudflare.realtimekit:ui-android` dependency.
 
 ### Is this an official Cloudflare plugin?
 

@@ -60,95 +60,51 @@ import MobileCoreServices
     public func openDirectoryPicker() {
         invokedMethod = "pickDirectory"
         DispatchQueue.main.async {
-            if #available(iOS 14.0, *) {
-                let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.folder])
-                picker.delegate = self
-                picker.modalPresentationStyle = .fullScreen
-                self.presentViewController(picker)
-            } else {
-                let documentTypes = [kUTTypeFolder as String]
-                let picker = UIDocumentPickerViewController(documentTypes: documentTypes, in: .open)
-                picker.delegate = self
-                picker.modalPresentationStyle = .fullScreen
-                self.presentViewController(picker)
-            }
+            let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.folder])
+            picker.delegate = self
+            picker.modalPresentationStyle = .fullScreen
+            self.presentViewController(picker)
         }
     }
 
     public func openImagePicker(limit: Int, skipTranscoding: Bool, ordered: Bool) {
         DispatchQueue.main.async {
-            if #available(iOS 14, *) {
-                var configuration = PHPickerConfiguration(photoLibrary: PHPhotoLibrary.shared())
-                configuration.selectionLimit = limit
-
-                if #available(iOS 15, *) {
-                    configuration.selection = ordered ? .ordered : .default
-                }
-
-                configuration.filter = .images
-                configuration.preferredAssetRepresentationMode = skipTranscoding ? .current : .automatic
-                let picker = PHPickerViewController(configuration: configuration)
-                picker.delegate = self
-                picker.modalPresentationStyle = .fullScreen
-                self.presentViewController(picker)
-            } else {
-                let picker = UIImagePickerController()
-                picker.delegate = self
-                picker.sourceType = .photoLibrary
-                picker.modalPresentationStyle = .fullScreen
-                self.presentViewController(picker)
-            }
+            var configuration = PHPickerConfiguration(photoLibrary: PHPhotoLibrary.shared())
+            configuration.selectionLimit = limit
+            configuration.selection = ordered ? .ordered : .default
+            configuration.filter = .images
+            configuration.preferredAssetRepresentationMode = skipTranscoding ? .current : .automatic
+            let picker = PHPickerViewController(configuration: configuration)
+            picker.delegate = self
+            picker.modalPresentationStyle = .fullScreen
+            self.presentViewController(picker)
         }
     }
 
     public func openMediaPicker(limit: Int, skipTranscoding: Bool, ordered: Bool) {
         DispatchQueue.main.async {
-            if #available(iOS 14, *) {
-                var configuration = PHPickerConfiguration(photoLibrary: PHPhotoLibrary.shared())
-                configuration.selectionLimit = limit
-
-                if #available(iOS 15, *) {
-                    configuration.selection = ordered ? .ordered : .default
-                }
-
-                configuration.preferredAssetRepresentationMode = skipTranscoding ? .current : .automatic
-                let picker = PHPickerViewController(configuration: configuration)
-                picker.delegate = self
-                picker.modalPresentationStyle = .fullScreen
-                self.presentViewController(picker)
-            } else {
-                let picker = UIImagePickerController()
-                picker.delegate = self
-                picker.mediaTypes = ["public.movie", "public.image"]
-                picker.modalPresentationStyle = .fullScreen
-                self.presentViewController(picker)
-            }
+            var configuration = PHPickerConfiguration(photoLibrary: PHPhotoLibrary.shared())
+            configuration.selectionLimit = limit
+            configuration.selection = ordered ? .ordered : .default
+            configuration.preferredAssetRepresentationMode = skipTranscoding ? .current : .automatic
+            let picker = PHPickerViewController(configuration: configuration)
+            picker.delegate = self
+            picker.modalPresentationStyle = .fullScreen
+            self.presentViewController(picker)
         }
     }
 
     public func openVideoPicker(limit: Int, skipTranscoding: Bool, ordered: Bool) {
         DispatchQueue.main.async {
-            if #available(iOS 14, *) {
-                var configuration = PHPickerConfiguration(photoLibrary: PHPhotoLibrary.shared())
-                configuration.selectionLimit = limit
-
-                if #available(iOS 15, *) {
-                    configuration.selection = ordered ? .ordered : .default
-                }
-
-                configuration.filter = .videos
-                configuration.preferredAssetRepresentationMode = skipTranscoding ? .current : .automatic
-                let picker = PHPickerViewController(configuration: configuration)
-                picker.delegate = self
-                picker.modalPresentationStyle = .fullScreen
-                self.presentViewController(picker)
-            } else {
-                let picker = UIImagePickerController()
-                picker.delegate = self
-                picker.mediaTypes = ["public.movie"]
-                picker.modalPresentationStyle = .fullScreen
-                self.presentViewController(picker)
-            }
+            var configuration = PHPickerConfiguration(photoLibrary: PHPhotoLibrary.shared())
+            configuration.selectionLimit = limit
+            configuration.selection = ordered ? .ordered : .default
+            configuration.filter = .videos
+            configuration.preferredAssetRepresentationMode = skipTranscoding ? .current : .automatic
+            let picker = PHPickerViewController(configuration: configuration)
+            picker.delegate = self
+            picker.modalPresentationStyle = .fullScreen
+            self.presentViewController(picker)
         }
     }
 
@@ -265,8 +221,8 @@ import MobileCoreServices
         self.plugin?.bridge?.viewController?.present(viewControllerToPresent, animated: true, completion: nil)
     }
 
-    private func dismissViewController(_ viewControllerToPresent: UIViewController, completion: (() -> Void)? = nil) {
-        viewControllerToPresent.dismiss(animated: true, completion: completion)
+    private func dismissViewController(_ viewControllerToPresent: UIViewController) {
+        viewControllerToPresent.dismiss(animated: true)
         plugin?.notifyPickerDismissedListener()
     }
 
@@ -344,37 +300,6 @@ extension FilePicker: UIDocumentPickerDelegate {
     }
 }
 
-extension FilePicker: UIImagePickerControllerDelegate, UINavigationControllerDelegate, UIPopoverPresentationControllerDelegate {
-    public func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
-        dismissViewController(picker)
-        plugin?.handleDocumentPickerResult(urls: nil, error: nil)
-    }
-
-    public func popoverPresentationControllerDidDismissPopover(_ popoverPresentationController: UIPopoverPresentationController) {
-        plugin?.handleDocumentPickerResult(urls: nil, error: nil)
-    }
-
-    public func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
-        plugin?.handleDocumentPickerResult(urls: nil, error: nil)
-    }
-
-    public func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
-        dismissViewController(picker) {
-            if let url = info[.mediaURL] as? URL {
-                do {
-                    let temporaryUrl = try self.saveTemporaryFile(url)
-                    self.plugin?.handleDocumentPickerResult(urls: [temporaryUrl], error: nil)
-                } catch {
-                    self.plugin?.handleDocumentPickerResult(urls: nil, error: self.plugin?.errorTemporaryCopyFailed)
-                }
-            } else {
-                self.plugin?.handleDocumentPickerResult(urls: nil, error: nil)
-            }
-        }
-    }
-}
-
-@available(iOS 14, *)
 extension FilePicker: PHPickerViewControllerDelegate {
     public func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
         dismissViewController(picker)

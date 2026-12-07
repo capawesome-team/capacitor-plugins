@@ -33,10 +33,6 @@ public class SettingsLauncherPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func openNotificationSettings(_ call: CAPPluginCall) {
-        guard #available(iOS 16.0, *) else {
-            rejectCallAsUnavailable(call)
-            return
-        }
         implementation?.openNotificationSettings { error in
             if let error = error {
                 self.rejectCall(call, error)
@@ -50,10 +46,6 @@ public class SettingsLauncherPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPLog.print("[", SettingsLauncherPlugin.tag, "] ", error)
         let code = (error as? CustomError)?.code
         call.reject(error.localizedDescription, code)
-    }
-
-    private func rejectCallAsUnavailable(_ call: CAPPluginCall) {
-        call.unavailable("This method is not available on this platform.")
     }
 
     private func rejectCallAsUnimplemented(_ call: CAPPluginCall) {

@@ -6,11 +6,9 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
 import androidx.annotation.Nullable;
-import androidx.annotation.RequiresApi;
 import com.getcapacitor.plugin.util.AssetUtil;
 import java.util.ArrayList;
 
@@ -40,10 +38,8 @@ public class ForegroundService {
         boolean silent,
         Integer serviceType
     ) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            if (notificationManager.getNotificationChannels().isEmpty()) {
-                createDefaultNotificationChannel();
-            }
+        if (notificationManager.getNotificationChannels().isEmpty()) {
+            createDefaultNotificationChannel();
         }
         startOrUpdateForegroundService(channelId, body, icon, id, title, buttons, silent, serviceType, false);
     }
@@ -95,11 +91,7 @@ public class ForegroundService {
             intent.setAction(ACTION_UPDATE);
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            context.startForegroundService(intent);
-        } else {
-            context.startService(intent);
-        }
+        context.startForegroundService(intent);
     }
 
     public void stopForegroundService() {
@@ -131,27 +123,21 @@ public class ForegroundService {
     }
 
     private void createDefaultNotificationChannel() {
-        // Create the NotificationChannel, but only on API 26+ because
-        // the NotificationChannel class is new and not in the support library
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            CharSequence name = "Default";
-            String description = "Default";
-            int importance = NotificationManager.IMPORTANCE_DEFAULT;
-            NotificationChannel channel = new NotificationChannel(DEFAULT_NOTIFICATION_CHANNEL_ID, name, importance);
-            channel.setDescription(description);
-            // Register the channel with the system; you can't change the importance
-            // or other notification behaviors after this
-            NotificationManager notificationManager = plugin.getContext().getSystemService(NotificationManager.class);
-            notificationManager.createNotificationChannel(channel);
-        }
+        CharSequence name = "Default";
+        String description = "Default";
+        int importance = NotificationManager.IMPORTANCE_DEFAULT;
+        NotificationChannel channel = new NotificationChannel(DEFAULT_NOTIFICATION_CHANNEL_ID, name, importance);
+        channel.setDescription(description);
+        // Register the channel with the system; you can't change the importance
+        // or other notification behaviors after this
+        NotificationManager notificationManager = plugin.getContext().getSystemService(NotificationManager.class);
+        notificationManager.createNotificationChannel(channel);
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.O)
     public void createNotificationChannel(NotificationChannel notificationChannel) {
         notificationManager.createNotificationChannel(notificationChannel);
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.O)
     public void deleteNotificationChannelById(String id) {
         notificationManager.deleteNotificationChannel(id);
     }

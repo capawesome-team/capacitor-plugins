@@ -203,7 +203,7 @@ Only available on Android and iOS.
 | **`isVirtual`**         | <code>boolean</code>                                        | Whether the app is running on a virtual device (simulator or emulator).                                                                                                                                             | 0.1.0 |
 | **`manufacturer`**      | <code>string</code>                                         | The manufacturer of the device.                                                                                                                                                                                     | 0.1.0 |
 | **`model`**             | <code>string</code>                                         | The model identifier of the device. On **iOS**, this is the internal model identifier (e.g. `iPhone13,4`), not the marketing name.                                                                                  | 0.1.0 |
-| **`name`**              | <code>string \| null</code>                                 | The name of the device. On **iOS 16 and newer**, a generic device name (e.g. `iPhone`) is returned unless the app has the required entitlement. Returns `null` if the name cannot be determined.                    | 0.1.0 |
+| **`name`**              | <code>string \| null</code>                                 | The name of the device. On **iOS**, a generic device name (e.g. `iPhone`) is returned unless the app has the required entitlement. Returns `null` if the name cannot be determined.                                 | 0.1.0 |
 | **`operatingSystem`**   | <code><a href="#operatingsystem">OperatingSystem</a></code> | The operating system of the device.                                                                                                                                                                                 | 0.1.0 |
 | **`osVersion`**         | <code>string</code>                                         | The version of the operating system.                                                                                                                                                                                | 0.1.0 |
 | **`platform`**          | <code><a href="#platform">Platform</a></code>               | The platform the app is running on.                                                                                                                                                                                 | 0.1.0 |
@@ -300,7 +300,7 @@ Yes, this plugin can be used as a replacement for the official `@capacitor/devic
 
 ### Why is the device name always a generic value like `iPhone` on iOS?
 
-On iOS 16 and newer, a generic device name is returned unless the app has the required entitlement from Apple. If the name cannot be determined at all, the `name` property is `null`.
+On iOS, a generic device name is returned unless the app has the required entitlement from Apple. If the name cannot be determined at all, the `name` property is `null`.
 
 ### Why are some fields `null` on my platform?
 

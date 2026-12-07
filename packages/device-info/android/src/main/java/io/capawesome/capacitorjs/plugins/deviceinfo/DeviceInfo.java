@@ -107,9 +107,6 @@ public class DeviceInfo {
 
     @Nullable
     private String determineWebViewVersion() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            return null;
-        }
         PackageInfo packageInfo = WebView.getCurrentWebViewPackage();
         if (packageInfo == null) {
             return null;

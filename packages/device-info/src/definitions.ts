@@ -104,7 +104,7 @@ export interface GetInfoResult {
   /**
    * The name of the device.
    *
-   * On **iOS 16 and newer**, a generic device name (e.g. `iPhone`) is returned
+   * On **iOS**, a generic device name (e.g. `iPhone`) is returned
    * unless the app has the required entitlement.
    *
    * Returns `null` if the name cannot be determined.

@@ -57,18 +57,12 @@ import UserNotifications
             guard let strongSelf = self else {
                 return
             }
-            if #available(iOS 16.0, *) {
-                let center = UNUserNotificationCenter.current()
-                center.setBadgeCount(count) { error in
-                    if let error = error {
-                        completion(error)
-                        return
-                    }
-                    strongSelf.defaults.set(count, forKey: strongSelf.storageKey)
-                    completion(nil)
+            let center = UNUserNotificationCenter.current()
+            center.setBadgeCount(count) { error in
+                if let error = error {
+                    completion(error)
+                    return
                 }
-            } else {
-                UIApplication.shared.applicationIconBadgeNumber = count
                 strongSelf.defaults.set(count, forKey: strongSelf.storageKey)
                 completion(nil)
             }

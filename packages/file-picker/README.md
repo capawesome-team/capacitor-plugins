@@ -433,8 +433,6 @@ pickImages(options?: PickMediaOptions | undefined) => Promise<PickImagesResult>
 
 Pick one or more images from the gallery.
 
-On iOS 13 and older it only allows to pick one image.
-
 Only available on Android and iOS.
 
 | Param         | Type                                                          |
@@ -456,8 +454,6 @@ pickMedia(options?: PickMediaOptions | undefined) => Promise<PickMediaResult>
 
 Pick one or more images or videos from the gallery.
 
-On iOS 13 and older it only allows to pick one image or video.
-
 Only available on Android and iOS.
 
 | Param         | Type                                                          |
@@ -478,8 +474,6 @@ pickVideos(options?: PickMediaOptions | undefined) => Promise<PickVideosResult>
 ```
 
 Pick one or more videos from the gallery.
-
-On iOS 13 and older it only allows to pick one video.
 
 Only available on Android and iOS.
 
@@ -646,7 +640,7 @@ Remove all listeners for this plugin.
 | **`readData`**        | <code>boolean</code> | Whether to read the file data.                                                                                                                                       | <code>false</code> |       |
 | **`skipTranscoding`** | <code>boolean</code> | Whether to avoid transcoding, if possible. On iOS, for example, HEIC images are automatically transcoded to JPEG. Only available on iOS.                             | <code>true</code>  |       |
 | **`limit`**           | <code>number</code>  | The maximum number of files that the user can select. Setting this to `0` sets the selection limit to unlimited. On Android and Web, only `0` and `1` are supported. | <code>0</code>     | 5.2.0 |
-| **`ordered`**         | <code>boolean</code> | Whether an ordered number is displayed instead of a check mark in the selection badge. Only available on iOS (15+).                                                  | <code>false</code> | 5.3.0 |
+| **`ordered`**         | <code>boolean</code> | Whether an ordered number is displayed instead of a check mark in the selection badge. Only available on iOS.                                                        | <code>false</code> | 5.3.0 |
 
 
 #### RequestPermissionsOptions
