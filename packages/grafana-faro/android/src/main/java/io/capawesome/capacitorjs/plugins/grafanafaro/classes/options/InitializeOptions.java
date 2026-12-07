@@ -70,6 +70,25 @@ public class InitializeOptions {
         this.view = view != null ? new ViewMetadata(view) : null;
     }
 
+    public InitializeOptions(
+        @NonNull String url,
+        @Nullable String apiKey,
+        @NonNull AppMetadata app,
+        @NonNull InstrumentationsOptions instrumentations
+    ) {
+        this.apiKey = apiKey;
+        this.app = app;
+        this.ignoreErrors = null;
+        this.ignoreUrls = null;
+        this.instrumentations = instrumentations;
+        this.paused = false;
+        this.sessionAttributes = null;
+        this.sessionSamplingRate = 1.0;
+        this.url = url;
+        this.user = null;
+        this.view = null;
+    }
+
     @Nullable
     public String getApiKey() {
         return apiKey;
