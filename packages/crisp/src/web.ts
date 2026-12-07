@@ -179,9 +179,6 @@ export class CrispWeb extends WebPlugin implements CrispPlugin {
       throw new CapacitorException(
         CrispWeb.errorNotConfigured,
         ErrorCode.NotConfigured as unknown as ExceptionCode,
-        {
-          code: ErrorCode.NotConfigured,
-        },
       );
     }
   }

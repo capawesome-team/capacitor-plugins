@@ -58,9 +58,6 @@ async function createMap(options: CreateMapOptions): Promise<void> {
     throw new CapacitorException(
       errorElementNotFound,
       ErrorCode.ElementNotFound as unknown as ExceptionCode,
-      {
-        code: ErrorCode.ElementNotFound,
-      },
     );
   }
   element.style.background = 'transparent';

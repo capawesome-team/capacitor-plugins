@@ -115,9 +115,7 @@ export class ClipboardWeb extends WebPlugin implements ClipboardPlugin {
     message: string,
     code: ErrorCode,
   ): CapacitorException {
-    return new CapacitorException(message, code as unknown as ExceptionCode, {
-      code,
-    });
+    return new CapacitorException(message, code as unknown as ExceptionCode);
   }
 
   private static resolveTextType(value: string): ClipboardContentType {

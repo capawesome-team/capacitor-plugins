@@ -39,9 +39,6 @@ export class DialogWeb extends WebPlugin implements DialogPlugin {
       throw new CapacitorException(
         DialogWeb.errorCanceled,
         ErrorCode.Canceled as unknown as ExceptionCode,
-        {
-          code: ErrorCode.Canceled,
-        },
       );
     }
     return { value };

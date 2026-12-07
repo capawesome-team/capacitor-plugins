@@ -238,9 +238,6 @@ export class IntercomWeb extends WebPlugin implements IntercomPlugin {
       throw new CapacitorException(
         IntercomWeb.errorNotInitialized,
         ErrorCode.NotInitialized as unknown as ExceptionCode,
-        {
-          code: ErrorCode.NotInitialized,
-        },
       );
     }
   }

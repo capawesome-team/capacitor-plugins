@@ -331,7 +331,6 @@ export class YoutubePlayerWeb extends WebPlugin implements YoutubePlayerPlugin {
     return new CapacitorException(
       message,
       code as unknown as ExceptionCode | undefined,
-      code === undefined ? undefined : { code },
     );
   }
 
