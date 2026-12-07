@@ -120,13 +120,13 @@ public class PresentOptions {
 
     @Nullable
     private static AndroidDatePickerMode getAndroidDatePickerModeFromCall(@NonNull PluginCall call) {
-        String androidDatePickerMode = call.getString("androidDatePickerMode", "calendar");
+        String androidDatePickerMode = call.getString("androidDatePickerMode");
         return DatetimePickerHelper.convertStringToDatePickerMode(androidDatePickerMode);
     }
 
     @Nullable
     private static AndroidTimePickerMode getAndroidTimePickerModeFromCall(@NonNull PluginCall call) {
-        String androidTimePickerMode = call.getString("androidTimePickerMode", "clock");
+        String androidTimePickerMode = call.getString("androidTimePickerMode");
         return DatetimePickerHelper.convertStringToTimePickerMode(androidTimePickerMode);
     }
 

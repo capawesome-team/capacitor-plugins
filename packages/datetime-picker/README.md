@@ -76,7 +76,54 @@ npx cap sync
 
 ## Configuration
 
-No configuration required for this plugin.
+<docgen-config>
+<!--Update the source file JSDoc comments and rerun docgen to update the docs below-->
+
+These configuration values are available:
+
+| Prop                        | Type                                     | Description                                                                                                                                                                                                                                                   | Default                 | Since |
+| --------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | ----- |
+| **`theme`**                 | <code>'auto' \| 'light' \| 'dark'</code> | Choose the theme that the datetime picker should have. With `auto` the system theme is used. On iOS 26 and later, the picker uses the system's Liquid Glass sheet, so the theme only selects its light or dark appearance. Only available on Android and iOS. | <code>'auto'</code>     | 0.0.1 |
+| **`androidTimePickerMode`** | <code>'clock' \| 'spinner'</code>        | Whether to use the spinner or clock mode for the time picker on Android. Only available on Android.                                                                                                                                                           | <code>'clock'</code>    | 5.1.0 |
+| **`androidDatePickerMode`** | <code>'spinner' \| 'calendar'</code>     | Whether to use the calendar or spinner mode for the date picker on Android. Only available on Android.                                                                                                                                                        | <code>'calendar'</code> | 5.1.0 |
+
+### Examples
+
+In `capacitor.config.json`:
+
+```json
+{
+  "plugins": {
+    "DatetimePicker": {
+      "theme": "light",
+      "androidTimePickerMode": "spinner",
+      "androidDatePickerMode": "spinner"
+    }
+  }
+}
+```
+
+In `capacitor.config.ts`:
+
+```ts
+/// <reference types="@capawesome-team/capacitor-datetime-picker" />
+
+import { CapacitorConfig } from '@capacitor/cli';
+
+const config: CapacitorConfig = {
+  plugins: {
+    DatetimePicker: {
+      theme: "light",
+      androidTimePickerMode: "spinner",
+      androidDatePickerMode: "spinner",
+    },
+  },
+};
+
+export default config;
+```
+
+</docgen-config>
 
 ## Usage
 
