@@ -9,17 +9,36 @@ import Foundation
     private var sessionSamplingRate: Double = 1.0
 
     func initialize(_ options: InitializeOptions) throws {
-        try initializeInternal(
+        if transport != nil {
+            throw CustomError.alreadyInitialized
+        }
+        self.sessionSamplingRate = options.getSessionSamplingRate()
+        let meta = FaroMeta(app: options.getApp())
+        let session = FaroSession.create(samplingRate: sessionSamplingRate)
+        if let attrs = options.getSessionAttributes() {
+            session.attributes = attrs
+        }
+        meta.session = session
+        meta.user = options.getUser()
+        meta.view = options.getView()
+
+        let transport = FaroTransport(
             url: options.getUrl(),
             apiKey: options.getApiKey(),
-            app: options.getApp(),
-            sessionSamplingRate: options.getSessionSamplingRate(),
-            sessionAttributes: options.getSessionAttributes(),
-            user: options.getUser(),
-            view: options.getView(),
-            paused: options.isPaused(),
-            nativeCrashReporting: options.getInstrumentations().isNativeCrashReportingEnabled()
+            meta: meta,
+            startPaused: options.isPaused()
         )
+        self.meta = meta
+        self.transport = transport
+
+        if options.getInstrumentations().isNativeCrashReportingEnabled() {
+            let reporter = FaroCrashReporter()
+            if let previous = reporter.collectPreviousCrash() {
+                pushPreviousCrash(previous, transport: transport)
+            }
+            reporter.install()
+            self.crashReporter = reporter
+        }
     }
 
     func initializeFromConfig(_ config: GrafanaFaroConfig) throws {
@@ -30,60 +49,9 @@ import Foundation
         if let value = config.appEnvironment { appObject["environment"] = value }
         if let value = config.appNamespace { appObject["namespace"] = value }
         let app = try AppMetadata(source: appObject)
-        try initializeInternal(
-            url: url,
-            apiKey: config.apiKey,
-            app: app,
-            sessionSamplingRate: 1.0,
-            sessionAttributes: nil,
-            user: nil,
-            view: nil,
-            paused: false,
-            nativeCrashReporting: config.nativeCrashReporting
-        )
-    }
-
-    private func initializeInternal(
-        url: URL,
-        apiKey: String?,
-        app: AppMetadata,
-        sessionSamplingRate: Double,
-        sessionAttributes: [String: String]?,
-        user: UserMetadata?,
-        view: ViewMetadata?,
-        paused: Bool,
-        nativeCrashReporting: Bool
-    ) throws {
-        if transport != nil {
-            throw CustomError.alreadyInitialized
-        }
-        self.sessionSamplingRate = sessionSamplingRate
-        let meta = FaroMeta(app: app)
-        let session = FaroSession.create(samplingRate: sessionSamplingRate)
-        if let attrs = sessionAttributes {
-            session.attributes = attrs
-        }
-        meta.session = session
-        meta.user = user
-        meta.view = view
-
-        let transport = FaroTransport(
-            url: url,
-            apiKey: apiKey,
-            meta: meta,
-            startPaused: paused
-        )
-        self.meta = meta
-        self.transport = transport
-
-        if nativeCrashReporting {
-            let reporter = FaroCrashReporter()
-            if let previous = reporter.collectPreviousCrash() {
-                pushPreviousCrash(previous, transport: transport)
-            }
-            reporter.install()
-            self.crashReporter = reporter
-        }
+        let instrumentations = InstrumentationsOptions(source: ["nativeCrashReporting": config.nativeCrashReporting])
+        let options = InitializeOptions(url: url, apiKey: config.apiKey, app: app, instrumentations: instrumentations)
+        try initialize(options)
     }
 
     func getSession() -> [String: Any] {

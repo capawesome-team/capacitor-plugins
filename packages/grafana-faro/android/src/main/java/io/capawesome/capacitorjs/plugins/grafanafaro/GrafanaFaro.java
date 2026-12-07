@@ -50,22 +50,37 @@ public class GrafanaFaro {
     }
 
     public synchronized void initialize(@NonNull InitializeOptions options) throws Exception {
+        if (transport != null) {
+            throw new Exception(GrafanaFaroPlugin.ERROR_ALREADY_INITIALIZED);
+        }
+        this.sessionSamplingRate = options.getSessionSamplingRate();
+        FaroMeta meta = new FaroMeta(context, options.getApp());
+        FaroSession session = FaroSession.create(sessionSamplingRate);
+        session.setAttributes(options.getSessionAttributes());
+        meta.setSession(session);
+        meta.setUser(options.getUser());
+        meta.setView(options.getView());
+        FaroTransport transport = new FaroTransport(options.getUrl(), options.getApiKey(), meta, options.isPaused());
+        this.meta = meta;
+        this.transport = transport;
+
         InstrumentationsOptions instrumentations = options.getInstrumentations();
-        initializeInternal(
-            options.getUrl(),
-            options.getApiKey(),
-            options.getApp(),
-            options.getSessionSamplingRate(),
-            options.getSessionAttributes(),
-            options.getUser(),
-            options.getView(),
-            options.isPaused(),
-            instrumentations.isNativeCrashReportingEnabled(),
-            instrumentations.isAnrTrackingEnabled()
-        );
+        if (instrumentations.isNativeCrashReportingEnabled()) {
+            CrashReporter reporter = new CrashReporter(context);
+            reporter.install();
+            this.crashReporter = reporter;
+            for (CrashReporter.PreviousCrash crash : reporter.collectPreviousCrashes()) {
+                pushPreviousCrash(crash);
+            }
+        }
+        if (instrumentations.isAnrTrackingEnabled()) {
+            AnrWatchdog watchdog = new AnrWatchdog(this::reportAnr);
+            watchdog.startMonitoring();
+            this.anrWatchdog = watchdog;
+        }
     }
 
-    public synchronized void initializeFromConfig(@NonNull GrafanaFaroConfig config) throws Exception {
+    public void initializeFromConfig(@NonNull GrafanaFaroConfig config) throws Exception {
         if (config.getUrl() == null || config.getAppName() == null) {
             return;
         }
@@ -81,59 +96,12 @@ public class GrafanaFaro {
             appObject.put("namespace", config.getAppNamespace());
         }
         AppMetadata app = new AppMetadata(appObject);
-        initializeInternal(
-            config.getUrl(),
-            config.getApiKey(),
-            app,
-            1.0,
-            null,
-            null,
-            null,
-            false,
-            config.isNativeCrashReportingEnabled(),
-            config.isAnrTrackingEnabled()
-        );
-    }
-
-    private synchronized void initializeInternal(
-        @NonNull String url,
-        @Nullable String apiKey,
-        @NonNull AppMetadata app,
-        double sessionSamplingRate,
-        @Nullable java.util.Map<String, String> sessionAttributes,
-        @Nullable UserMetadata user,
-        @Nullable ViewMetadata view,
-        boolean paused,
-        boolean nativeCrashReporting,
-        boolean anrTracking
-    ) throws Exception {
-        if (transport != null) {
-            throw new Exception(GrafanaFaroPlugin.ERROR_ALREADY_INITIALIZED);
-        }
-        this.sessionSamplingRate = sessionSamplingRate;
-        FaroMeta meta = new FaroMeta(context, app);
-        FaroSession session = FaroSession.create(sessionSamplingRate);
-        session.setAttributes(sessionAttributes);
-        meta.setSession(session);
-        meta.setUser(user);
-        meta.setView(view);
-        FaroTransport transport = new FaroTransport(url, apiKey, meta, paused);
-        this.meta = meta;
-        this.transport = transport;
-
-        if (nativeCrashReporting) {
-            CrashReporter reporter = new CrashReporter(context);
-            reporter.install();
-            this.crashReporter = reporter;
-            for (CrashReporter.PreviousCrash crash : reporter.collectPreviousCrashes()) {
-                pushPreviousCrash(crash);
-            }
-        }
-        if (anrTracking) {
-            AnrWatchdog watchdog = new AnrWatchdog(this::reportAnr);
-            watchdog.startMonitoring();
-            this.anrWatchdog = watchdog;
-        }
+        JSObject instrumentationsObject = new JSObject();
+        instrumentationsObject.put("anrTracking", config.isAnrTrackingEnabled());
+        instrumentationsObject.put("nativeCrashReporting", config.isNativeCrashReportingEnabled());
+        InstrumentationsOptions instrumentations = new InstrumentationsOptions(instrumentationsObject);
+        InitializeOptions options = new InitializeOptions(config.getUrl(), config.getApiKey(), app, instrumentations);
+        initialize(options);
     }
 
     @NonNull
