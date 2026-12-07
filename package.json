@@ -14,6 +14,7 @@
     "e2e:ios": "turbo run e2e:ios --concurrency=1",
     "e2e:electron": "turbo run e2e:electron --concurrency=1",
     "lint": "turbo run lint",
+    "swiftlint": "node-swiftlint lint packages",
     "fmt": "turbo run fmt",
     "docgen": "turbo run docgen",
     "build": "turbo run build",
@@ -51,6 +52,7 @@
     "pkg-pr-new": "0.0.20",
     "prettier": "3.4.2",
     "prettier-plugin-java": "2.9.7",
+    "swiftlint": "2.0.0",
     "turbo": "2.10.7"
   },
   "lint-staged": {
