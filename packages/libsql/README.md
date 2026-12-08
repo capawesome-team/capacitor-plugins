@@ -47,6 +47,12 @@ npm install @capawesome/capacitor-libsql
 npx cap sync
 ```
 
+### iOS
+
+#### CocoaPods
+
+This plugin does not support CocoaPods. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate.
+
 ## Usage
 
 The following examples show how to connect to local and remote databases, query data, execute insert, update, and delete statements, run statements inside a transaction, and synchronize with a remote server.
