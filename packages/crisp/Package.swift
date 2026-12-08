@@ -11,7 +11,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/ionic-team/capacitor.git", from: "9.0.0"),
-        .package(url: "https://github.com/crisp-im/crisp-sdk-ios.git", .upToNextMajor(from: "2.13.0"))
+        .package(url: "https://github.com/crisp-im/crisp-sdk-ios.git", from: "3.1.2")
     ],
     targets: [
         .target(

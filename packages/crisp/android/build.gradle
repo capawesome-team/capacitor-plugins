@@ -52,8 +52,9 @@ dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     implementation project(':capacitor-android')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
-    implementation 'im.crisp:crisp-sdk:2.0.22'
-    implementation 'com.google.firebase:firebase-messaging:24.1.1'
+    implementation 'im.crisp:crisp-sdk:2.0.25'
+    // The Crisp SDK brings Firebase Messaging at runtime. The plugin needs it only to compile its calls to `CrispNotificationClient`.
+    compileOnly 'com.google.firebase:firebase-messaging:26.0.2'
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
