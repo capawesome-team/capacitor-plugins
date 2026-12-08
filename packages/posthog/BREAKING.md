@@ -38,9 +38,9 @@ dependencies {
 }
 ```
 
-### Swift Package Manager
+### CocoaPods
 
-On iOS, this plugin now only supports Swift Package Manager, because the PostHog iOS SDK 4 is no longer published to CocoaPods. If your app still uses CocoaPods, migrate it to Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate.
+This plugin no longer supports CocoaPods on iOS. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate your app from CocoaPods.
 
 ### PostHog SDK 4
 

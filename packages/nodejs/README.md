@@ -78,13 +78,15 @@ If needed, you can define the following project variables in your app's `variabl
 
 ### iOS
 
-This plugin currently only supports **Swift Package Manager**. CocoaPods is not supported.
-
 If you install dependencies with disabled lifecycle scripts (e.g. `npm install --ignore-scripts`), the iOS runtime binaries are not downloaded automatically. In this case, run the download script manually before building your app:
 
 ```bash
 node node_modules/@capawesome/capacitor-nodejs/scripts/postinstall.js
 ```
+
+#### CocoaPods
+
+This plugin does not support CocoaPods. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate.
 
 ## Configuration
 

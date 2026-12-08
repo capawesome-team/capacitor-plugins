@@ -52,9 +52,9 @@ This plugin is supported on Android SDK 26 and newer.
 
 ### iOS
 
-#### Swift Package Manager
+#### CocoaPods
 
-This plugin only supports Swift Package Manager, so your app must use it as well. CocoaPods is not supported. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate from CocoaPods.
+This plugin does not support CocoaPods. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate.
 
 #### Privacy Descriptions
 

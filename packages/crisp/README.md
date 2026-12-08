@@ -154,9 +154,9 @@ You can enable or disable Crisp push notifications at runtime with `setNotificat
 
 ### iOS
 
-#### Swift Package Manager
+#### CocoaPods
 
-The Crisp iOS SDK is no longer published to CocoaPods. Therefore, this plugin only supports Swift Package Manager and your app must use it as well. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate from CocoaPods.
+This plugin does not support CocoaPods. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate.
 
 #### Info.plist
 

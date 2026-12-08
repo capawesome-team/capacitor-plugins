@@ -64,9 +64,9 @@ This can be useful if you encounter dependency conflicts with other plugins in y
 
 ### iOS
 
-#### Swift Package Manager
+#### CocoaPods
 
-The PostHog iOS SDK is only available via Swift Package Manager. Therefore, this plugin only supports Swift Package Manager and your app must use it as well. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate from CocoaPods.
+This plugin does not support CocoaPods. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate.
 
 ## Configuration
 
