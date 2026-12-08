@@ -612,10 +612,6 @@ No. The plugin never calls a routing server. Your app fetches the initial route 
 
 No. The plugin is headless and does not include any UI. Combine it with a map of your choice, for example the [MapLibre](https://capawesome.io/docs/sdks/capacitor/maplibre/) plugin, and use the `location` from the `navigationStateChanged` event to move the map.
 
-### Why does the plugin not support CocoaPods?
-
-The Ferrostar core is only distributed via Swift Package Manager. Capacitor supports Swift Package Manager since version 6, see the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm).
-
 ### Can I use this plugin with Ionic, React, Vue or Angular?
 
 Yes, the plugin is framework-agnostic. It works in any Capacitor app regardless of the web framework, including Ionic with Angular, React, or Vue, as well as plain JavaScript projects.
