@@ -1,5 +1,12 @@
 {
   "appId": "com.example.plugin",
   "appName": "example",
-  "webDir": "dist"
+  "webDir": "dist",
+  "experimental": {
+    "ios": {
+      "spm": {
+        "swiftToolsVersion": "6.0"
+      }
+    }
+  }
 }

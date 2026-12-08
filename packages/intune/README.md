@@ -223,9 +223,35 @@ App protection policies are only applied when the [Company Portal](https://play.
 
 ### iOS
 
-The Microsoft Intune App SDK for iOS requires **iOS 17+** as deployment target and a current Xcode version. This deviates from the usual iOS 16 minimum of the Capawesome plugin collection. Make sure the deployment target of your app is set to iOS 17.0 or later (in `ios/App/App.xcodeproj` and, if you use Swift Package Manager, in `ios/App/CapApp-SPM/Package.swift`).
+The Microsoft Intune App SDK for iOS requires **iOS 18+** as deployment target and **Xcode 27**. This deviates from the usual iOS 16 minimum of the Capawesome plugin collection.
 
 The SDK is consumed from [Microsoft's official GitHub repository](https://github.com/msintuneappsdk/ms-intune-app-sdk-ios): via Swift Package Manager it is resolved like any other package; via CocoaPods it is downloaded automatically during `pod install` (Microsoft does not publish a CocoaPods pod).
+
+#### Deployment Target
+
+Set the deployment target of your app to iOS 18.0 or later in Xcode (`ios/App/App.xcodeproj`).
+
+If you use CocoaPods, also set the platform in your `ios/App/Podfile` file:
+
+```ruby
+platform :ios, '18.0'
+```
+
+If you use Swift Package Manager, also set the Swift tools version to `6.0` or higher in your Capacitor configuration file. Each iOS version needs a minimum Swift tools version: iOS 18 needs `6.0`, iOS 26 needs `6.2` and iOS 27 needs `6.4`. This option is experimental in Capacitor. It only changes the `ios/App/CapApp-SPM/Package.swift` file that the Capacitor CLI generates for your app, not any plugin.
+
+```json
+{
+  "experimental": {
+    "ios": {
+      "spm": {
+        "swiftToolsVersion": "6.0"
+      }
+    }
+  }
+}
+```
+
+Then run `npx cap sync`. The Capacitor CLI writes the deployment target from Xcode and the Swift tools version into `ios/App/CapApp-SPM/Package.swift`, so do not edit that file by hand.
 
 #### Info.plist
 
@@ -385,7 +411,7 @@ platforms:
     targets:
       App:
         buildSettings:
-          IPHONEOS_DEPLOYMENT_TARGET: '17.0'
+          IPHONEOS_DEPLOYMENT_TARGET: '18.0'
         entitlements:
           - keychain-access-groups:
               [
@@ -412,7 +438,7 @@ platforms:
 ```
 
 > [!NOTE]
-> Trapeze cannot edit `gradle.properties`, so the [Gradle Properties](#gradle-properties) step must still be done manually. Review the result after running Trapeze: some list-valued Info.plist entries may be merged rather than replaced, and the Gradle insertions are not idempotent — run them only once.
+> Trapeze cannot edit `gradle.properties`, so the [Gradle Properties](#gradle-properties) step must still be done manually. The `Podfile` platform and the Swift tools version from the [Deployment Target](#deployment-target) step must also be set manually. Review the result after running Trapeze: some list-valued Info.plist entries may be merged rather than replaced, and the Gradle insertions are not idempotent — run them only once.
 
 ### Web
 
@@ -1320,9 +1346,9 @@ It integrates the Microsoft Intune App SDK for Mobile Application Management on 
 
 Yes. This plugin wraps the Microsoft Intune App SDK, which requires a Microsoft Intune tenant, Intune licenses, and an app registration in Microsoft Entra ID (see [Testing](#testing)).
 
-### Why does the plugin require iOS 17?
+### Why does the plugin require iOS 18?
 
-The current Microsoft Intune App SDK for iOS requires iOS 17 or later. Microsoft actively blocks apps built with outdated Intune App SDK versions, so this plugin always tracks Microsoft's current SDK line instead of pinning an older one.
+The current Microsoft Intune App SDK for iOS requires iOS 18 or later. Microsoft actively blocks apps built with outdated Intune App SDK versions, so this plugin always tracks Microsoft's current SDK line instead of pinning an older one.
 
 ### Does this plugin enforce the app protection policies?
 
