@@ -18,6 +18,26 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 
 The `androidxCoreKtxVersion` variable is replaced by `androidxCoreVersion`, because the plugin now depends on `androidx.core:core` and no longer on `androidx.core:core-ktx`. If your app sets `androidxCoreKtxVersion` in its `variables.gradle` file, rename it.
 
+This plugin no longer reads the following variable from your app's `variables.gradle` file:
+
+- `posthogVersion` (`com.posthog:posthog-android`)
+
+If you never set this variable, nothing changes for you. If you did, the plugin now ignores it and you can remove it, unless something else in your app still uses it.
+
+If you need another version of the library, set it in your app's `android/app/build.gradle` file:
+
+```groovy
+dependencies {
+    constraints {
+        implementation('com.posthog:posthog-android') {
+            version {
+                strictly '<version>'
+            }
+        }
+    }
+}
+```
+
 ## Version 8.x.x
 
 ### Capacitor 8

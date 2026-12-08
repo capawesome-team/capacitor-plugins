@@ -78,13 +78,6 @@ npx cap sync
 
 On Android, the plugin uses the [MapLibre Native SDK for Android](https://github.com/maplibre/maplibre-native).
 
-#### Variables
-
-This plugin will use the following project variables (defined in your app's `variables.gradle` file):
-
-- `$mapLibreVersion` version of `org.maplibre.gl:android-sdk-vulkan-opengl` (default: `13.5.0`)
-- `$mapLibreAnnotationVersion` version of `org.maplibre.gl:android-plugin-annotation` (default: `4.0.0`)
-
 #### Permissions
 
 Location permissions are only required if you want to display the location of the user on the map. In that case, add the following elements to your `AndroidManifest.xml` before or after the `application` tag:

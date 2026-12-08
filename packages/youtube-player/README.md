@@ -67,12 +67,6 @@ npx cap sync
 
 On Android, the plugin uses the [android-youtube-player](https://github.com/PierfrancescoSoffritti/android-youtube-player) library, an open-source wrapper around the official YouTube IFrame Player API.
 
-#### Variables
-
-This plugin will use the following project variables (defined in your app's `variables.gradle` file):
-
-- `$androidYoutubePlayerVersion` version of `com.pierfrancescosoffritti.androidyoutubeplayer:core` (default: `13.1.0`)
-
 #### Permissions
 
 The plugin automatically adds the `android.permission.ACCESS_NETWORK_STATE` permission to your app's manifest. It is used to recover the player when the network connection is lost and restored. No action is required on your part.

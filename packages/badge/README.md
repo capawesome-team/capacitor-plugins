@@ -68,16 +68,6 @@ npm install @capawesome/capacitor-badge
 npx cap sync
 ```
 
-### Android
-
-#### Variables
-
-If needed, you can define the following project variable in your app’s `variables.gradle` file to change the default version of the dependency:
-
-- `$shortcutBadgerVersion` version of `me.leolin:ShortcutBadger` (default: `1.1.22`)
-
-This can be useful if you encounter dependency conflicts with other plugins in your project.
-
 ### iOS
 
 #### Privacy manifest

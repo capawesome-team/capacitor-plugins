@@ -47,16 +47,6 @@ npm install @capawesome/capacitor-libsql
 npx cap sync
 ```
 
-### Android
-
-#### Variables
-
-If needed, you can define the following project variable in your app's `variables.gradle` file to change the default version of the dependency:
-
-- `$libsqlVersion` version of `tech.turso.libsql:libsql` (default: `0.1.2`)
-
-This can be useful if you encounter dependency conflicts with other plugins in your project.
-
 ## Usage
 
 The following examples show how to connect to local and remote databases, query data, execute insert, update, and delete statements, run statements inside a transaction, and synchronize with a remote server.

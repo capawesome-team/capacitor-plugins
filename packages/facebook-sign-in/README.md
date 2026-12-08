@@ -69,12 +69,6 @@ This plugin requires a Facebook app. If you don't have one yet, create it in the
 
 ### Android
 
-#### Variables
-
-This plugin will use the following project variables (defined in your app's `variables.gradle` file):
-
-- `$facebookLoginVersion` version of `com.facebook.android:facebook-login` (default: `18.3.0`)
-
 #### Resources
 
 Add the following string resources to the `android/app/src/main/res/values/strings.xml` file:

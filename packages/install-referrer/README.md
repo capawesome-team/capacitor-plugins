@@ -58,14 +58,6 @@ npx cap sync
 
 The `getInstallReferrer(...)` method is only available on **Android**, the `getAttributionToken(...)` method is only available on **iOS**. On all other platforms, the respective method rejects as unimplemented.
 
-### Android
-
-#### Variables
-
-This plugin will use the following project variables (defined in your app's `variables.gradle` file):
-
-- `$installReferrerVersion` version of `com.android.installreferrer:installreferrer` (default: `2.2`)
-
 ## Configuration
 
 No configuration required for this plugin.
@@ -213,7 +205,7 @@ The token returned by `getAttributionToken(...)` is opaque and only the client h
 
 ### Do I need any permissions or special configuration?
 
-No, the plugin does not require any runtime permissions or configuration. On Android, it uses the `com.android.installreferrer:installreferrer` library, whose version can be changed via the `$installReferrerVersion` project variable if needed (see [Installation](#installation)).
+No, the plugin does not require any runtime permissions or configuration.
 
 ### Can I use this plugin with Ionic, React, Vue or Angular?
 

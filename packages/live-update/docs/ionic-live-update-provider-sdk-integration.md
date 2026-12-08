@@ -24,7 +24,7 @@ The SDK integration is **optional** on both platforms, in different ways:
 
 ### Android
 
-Nothing to do. The plugin compiles against `io.ionic:liveupdateprovider` (override the version via the `ionicLiveUpdateProviderVersion` project variable, default: `1.0.0`), and Federated Capacitor / Ionic Portals provide the SDK at runtime.
+Nothing to do. The plugin compiles against `io.ionic:liveupdateprovider`, and Federated Capacitor / Ionic Portals provide the SDK at runtime.
 
 > The Ionic Live Update Provider SDK requires `minSdkVersion` **24** or higher.
 

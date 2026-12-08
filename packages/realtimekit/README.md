@@ -50,12 +50,6 @@ npx cap sync
 
 This plugin is supported on Android SDK +24.
 
-#### Variables
-
-This plugin will use the following project variables (defined in your app’s `variables.gradle` file):
-
-- `$realtimekitUiVersion` version of `com.cloudflare.realtimekit:ui-android` (default: `0.3.1`)
-
 ### iOS
 
 #### Privacy Descriptions
@@ -190,7 +184,7 @@ You must add privacy descriptions for Bluetooth, camera, microphone, and photo l
 
 ### Which Android versions are supported?
 
-The plugin is supported on Android SDK 26 and newer. It also uses the `$realtimekitUiVersion` project variable to control the version of the `com.cloudflare.realtimekit:ui-android` dependency.
+The plugin is supported on Android SDK 26 and newer.
 
 ### Is this an official Cloudflare plugin?
 
