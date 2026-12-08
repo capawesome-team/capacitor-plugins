@@ -24,7 +24,7 @@ target 'Plugin' do
   capacitor_pods
   pod 'Alamofire', '5.10.2'
   pod 'LiveUpdateProvider', '~> 1.0.0'
-  pod 'ZIPFoundation', '~> 0.9'
+  pod 'ZIPFoundation', '~> 0.9.21'
 end
 
 target 'PluginTests' do

@@ -69,7 +69,7 @@ On Android, passkeys are supported on Android 9 (API level 28) and higher with a
 
 This plugin will use the following project variables (defined in your app’s `variables.gradle` file):
 
-- `$androidxCredentialsVersion` version of `androidx.credentials:credentials` and `androidx.credentials:credentials-play-services-auth` (default: `1.5.0`)
+- `$androidxCredentialsVersion` version of `androidx.credentials:credentials` and `androidx.credentials:credentials-play-services-auth` (default: `1.6.0`)
 
 #### Digital Asset Links
 

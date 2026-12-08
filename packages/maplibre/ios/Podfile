@@ -11,7 +11,7 @@ end
 
 target 'Plugin' do
   capacitor_pods
-  pod 'MapLibre', '~> 6.28'
+  pod 'MapLibre', '~> 7.0'
 end
 
 target 'PluginTests' do

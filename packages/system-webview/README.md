@@ -64,7 +64,7 @@ This plugin is only available on **Android**. On iOS and Web, all methods reject
 
 This plugin will use the following project variables (defined in your app's `variables.gradle` file):
 
-- `$androidxWebkitVersion` version of `androidx.webkit:webkit` (default: `1.16.0`)
+- `$androidxWebkitVersion` version of `androidx.webkit:webkit` (default: `1.17.1`)
 
 ### iOS
 

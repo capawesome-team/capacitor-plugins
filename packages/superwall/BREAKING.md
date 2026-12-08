@@ -12,6 +12,14 @@ This is a comprehensive list of the breaking changes introduced in the major ver
 
 This plugin now requires **Capacitor 9**. The minimum Android SDK version is **26** and the iOS deployment target is **16.0**. See the [Capacitor 9 update guide](https://capacitorjs.com/docs/updating/9-0) to update your app.
 
+### Google Play Billing Library
+
+On Android, the Superwall SDK has been updated to version `2.11.0`. Since version `2.8.0`, the SDK uses version `9.1.0` of the Google Play Billing Library. If another library in your app uses an older version of the Google Play Billing Library, Gradle now picks version `9.1.0` for it as well. See the [migration guide](https://developer.android.com/google/play/billing/migrate-gpblv9) for the changes of the library.
+
+### IP address collection
+
+Since version `2.9.0`, the Superwall Android SDK collects the public IP address of the device for apps that use the Superwall MMP or set an AppsFlyer ID. Check whether this changes the data safety form of your app.
+
 ### Android variables
 
 The `androidxCoreKtxVersion` variable is replaced by `androidxCoreVersion`, because the plugin now depends on `androidx.core:core` and no longer on `androidx.core:core-ktx`. If your app sets `androidxCoreKtxVersion` in its `variables.gradle` file, rename it.
