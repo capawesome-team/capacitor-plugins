@@ -402,9 +402,9 @@ public class SquareMobilePayments {
 
             PaymentParameters.Builder paramsBuilder = new PaymentParameters.Builder(
                 amountMoney,
-                params.getPaymentAttemptId(),
                 processingMode,
-                false
+                false,
+                params.getPaymentAttemptId()
             );
 
             paramsBuilder.autocomplete(autocomplete);
@@ -664,7 +664,7 @@ public class SquareMobilePayments {
         String serialNumber = sdkReader.getSerialNumber();
         String model = convertReaderModelToString(sdkReader.getModel());
         String status = convertReaderStatusToString(sdkReader.getStatus());
-        String firmwareVersion = sdkReader.getFirmwareVersion();
+        String firmwareVersion = sdkReader.getFirmwareInfo().getVersion();
 
         Integer batteryLevel = null;
         Boolean isCharging = null;

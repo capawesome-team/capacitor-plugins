@@ -204,7 +204,7 @@ import AVFoundation
             throw CustomError.readerNotFound
         }
 
-        readerManager.retryConnection(reader)
+        _ = readerManager.retryConnection(reader)
         completion(nil)
     }
 

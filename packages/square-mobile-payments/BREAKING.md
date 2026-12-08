@@ -38,3 +38,7 @@ dependencies {
     }
 }
 ```
+
+### `paymentAttemptId` (Android)
+
+On Android, the plugin now passes `paymentAttemptId` to Square as the payment attempt ID, like on iOS. Before, it was passed as the idempotency key. Generate a new `paymentAttemptId` for every payment attempt. If you pass an ID that Square has already recorded, the `paymentDidFail` event now reports the `USAGE_ERROR` code before the payment prompt appears. To retry a declined payment, keep the same `referenceId` and pass a new `paymentAttemptId`.

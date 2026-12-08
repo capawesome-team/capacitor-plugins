@@ -11,7 +11,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/ionic-team/capacitor.git", from: "9.0.0"),
-        .package(url: "https://github.com/square/mobile-payments-sdk-ios.git", exact: "2.3.1")
+        .package(url: "https://github.com/square/mobile-payments-sdk-ios.git", exact: "2.6.0")
     ],
     targets: [
         .target(
