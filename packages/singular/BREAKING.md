@@ -18,7 +18,7 @@ This plugin no longer supports CocoaPods, because the Singular SDK for iOS is no
 
 ### IPv6 address collection
 
-On Android, the Singular SDK has been updated to version `12.18.0`. Since version `12.17.0`, the SDK collects the IPv6 address of the device by default. Check whether this changes the data disclosure of your app.
+The Singular SDK now collects the IPv6 address of the device by default, on Android since version `12.17.0` and on iOS since version `12.16.0`. Check whether this changes the data disclosure of your app.
 
 ### Android Gradle variables
 
