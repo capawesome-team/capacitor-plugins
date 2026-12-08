@@ -127,9 +127,9 @@ Replace `YOUR_SUBDOMAIN` with the subdomain of your Singular Links domain. Singu
 
 ### iOS
 
-#### Swift Package Manager
+#### CocoaPods
 
-The [Singular SDK for iOS](https://github.com/singular-labs/Singular-iOS-SDK) is no longer published to CocoaPods. Therefore, this plugin only supports Swift Package Manager and your app must use it as well. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate from CocoaPods.
+This plugin does not support CocoaPods. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate.
 
 #### App Tracking Transparency
 
