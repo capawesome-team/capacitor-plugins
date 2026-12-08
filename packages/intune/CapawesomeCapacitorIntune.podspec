@@ -24,7 +24,7 @@ Pod::Spec.new do |s|
   s.vendored_frameworks = 'IntuneAppSDK/IntuneMAMSwift.xcframework', 'IntuneAppSDK/IntuneMAMSwiftStub.xcframework'
   s.ios.deployment_target = '18.0'
   s.dependency 'Capacitor'
-  s.dependency 'MSAL', '~> 2.13'
+  s.dependency 'MSAL', '~> 2.19'
   s.static_framework = true
   s.swift_version = '5.1'
 end
