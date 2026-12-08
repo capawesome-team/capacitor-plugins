@@ -24,6 +24,8 @@
     <true/>
     <key>NSCameraUsageDescription</key>
     <string>The app needs access to your camera to send photos in the chat.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>The app needs access to your microphone to send voice messages in the chat.</string>
     <key>NSPhotoLibraryAddUsageDescription</key>
     <string>The app needs access to your photo library to send photos in the chat.</string>
     <key>UIApplicationSceneManifest</key>

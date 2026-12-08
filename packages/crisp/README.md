@@ -22,7 +22,7 @@ The Capacitor Crisp plugin is a comprehensive integration of the Crisp chat SDKs
 - 📡 **Typed Events**: Listen for chat, message, and session events with typed listeners.
 - 🌐 **Typed Web SDK**: Uses the official `crisp-sdk-web` package on the web.
 - 🤝 **Compatibility**: Looking for a different chat SDK? Check out the [Intercom](https://capawesome.io/docs/sdks/capacitor/intercom/) plugin.
-- 📦 **CocoaPods & SPM**: Supports CocoaPods and Swift Package Manager for iOS.
+- 📦 **SPM**: Supports Swift Package Manager for iOS.
 - 🔁 **Up-to-date**: Always supports the latest Capacitor version.
 
 Missing a feature? Just [open an issue](https://github.com/capawesome-team/capacitor-plugins/issues) and we'll take a look!
@@ -154,18 +154,19 @@ You can enable or disable Crisp push notifications at runtime with `setNotificat
 
 ### iOS
 
-The Crisp iOS SDK can be integrated via Swift Package Manager (recommended) or CocoaPods.
+#### Swift Package Manager
 
-> [!NOTE]
-> Crisp will stop publishing new CocoaPods releases in September 2026. We recommend using Swift Package Manager. If your app still uses CocoaPods, plan to migrate to Swift Package Manager before then.
+The Crisp iOS SDK is no longer published to CocoaPods. Therefore, this plugin only supports Swift Package Manager and your app must use it as well. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate from CocoaPods.
 
 #### Info.plist
 
-The Crisp chatbox lets users send image and file attachments. Add the following keys to your `ios/App/App/Info.plist` file so users can attach photos:
+The Crisp chatbox lets users send photos and voice messages. Add the following keys to your `ios/App/App/Info.plist` file. The chat does not start if `NSCameraUsageDescription` or `NSMicrophoneUsageDescription` is missing:
 
 ```xml
 <key>NSCameraUsageDescription</key>
 <string>The app needs access to your camera to send photos in the chat.</string>
+<key>NSMicrophoneUsageDescription</key>
+<string>The app needs access to your microphone to send voice messages in the chat.</string>
 <key>NSPhotoLibraryAddUsageDescription</key>
 <string>The app needs access to your photo library to send photos in the chat.</string>
 ```
@@ -958,7 +959,7 @@ Yes. This plugin wraps the official Crisp SDKs, which require an active [Crisp](
 
 ### How is this plugin different from other similar plugins?
 
-This plugin exposes the Crisp SDKs through a fully typed API, including a strongly typed listener for each event and dedicated helpdesk methods. Identity verification is built in through email-signature HMAC, and push notifications are handled entirely through Crisp's public API. It ships a typed web implementation alongside Android and iOS, supports Swift Package Manager ahead of the CocoaPods sunset, and stays unopinionated by never forcing an automatic show or hide of the chatbox. It is actively maintained and backed by dedicated support.
+This plugin exposes the Crisp SDKs through a fully typed API, including a strongly typed listener for each event and dedicated helpdesk methods. Identity verification is built in through email-signature HMAC, and push notifications are handled entirely through Crisp's public API. It ships a typed web implementation alongside Android and iOS, supports Swift Package Manager, and stays unopinionated by never forcing an automatic show or hide of the chatbox. It is actively maintained and backed by dedicated support.
 
 ### How do I get the session ID?
 
@@ -992,6 +993,6 @@ See [LICENSE](https://github.com/capawesome-team/capacitor-plugins/blob/main/pac
 
 ## Third-Party Notices
 
-The Crisp Android and iOS SDKs are proprietary, closed-source binaries provided by Crisp IM SAS. This plugin only declares them as dependencies (via Maven, CocoaPods, and Swift Package Manager) and does not bundle or modify them. Using the plugin requires an active Crisp account and website ID. The MIT license of this plugin covers the wrapper code only, not the Crisp SDKs.
+The Crisp Android and iOS SDKs are proprietary, closed-source binaries provided by Crisp IM SAS. This plugin only declares them as dependencies (via Maven and Swift Package Manager) and does not bundle or modify them. Using the plugin requires an active Crisp account and website ID. The MIT license of this plugin covers the wrapper code only, not the Crisp SDKs.
 
 [^1]: This project is not affiliated with, endorsed by, sponsored by, or approved by Crisp IM SAS or any of its affiliates or subsidiaries. "Crisp" is a trademark of Crisp IM SAS.
