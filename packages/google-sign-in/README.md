@@ -117,7 +117,7 @@ No configuration required for this plugin.
 
 ## Usage
 
-The following examples show how to initialize the plugin, sign in and sign out a user, and complete the sign-in flow on the Web.
+The following examples show how to initialize the plugin, sign in and sign out a user, get an access token, and complete the sign-in flow on the Web.
 
 ### Initialize the plugin
 
@@ -164,6 +164,29 @@ const signIn = async () => {
 };
 ```
 
+### Get an access token
+
+Get an access token for the given scopes, for example to call a Google API after the previous access token has expired. No UI is shown if the user has already granted the scopes. Otherwise, the consent screen is shown, so only call this method while the app is in the foreground. Only available on Android and iOS:
+
+```typescript
+import { ErrorCode, GoogleSignIn } from '@capawesome/capacitor-google-sign-in';
+
+const authorize = async () => {
+  try {
+    const result = await GoogleSignIn.authorize({
+      scopes: ['https://www.googleapis.com/auth/drive.appdata'],
+    });
+    console.log(result.accessToken);
+  } catch (error) {
+    if (error.code === ErrorCode.AuthorizationCanceled) {
+      console.log('The user canceled the authorization flow.');
+    } else {
+      console.log('Another error occurred:', error);
+    }
+  }
+};
+```
+
 ### Complete the sign-in flow on the Web
 
 On Web, the app is redirected back to the `redirectUrl` after the user signs in. Call `handleRedirectCallback()` there to exchange the authorization code for tokens and complete the sign-in flow. Only available on Web:
@@ -202,6 +225,7 @@ const signOut = async () => {
 
 <docgen-index>
 
+* [`authorize(...)`](#authorize)
 * [`handleRedirectCallback()`](#handleredirectcallback)
 * [`initialize(...)`](#initialize)
 * [`signIn(...)`](#signin)
@@ -212,6 +236,41 @@ const signOut = async () => {
 
 <docgen-api>
 <!--Update the source file JSDoc comments and rerun docgen to update the docs below-->
+
+### authorize(...)
+
+```typescript
+authorize(options: AuthorizeOptions) => Promise<AuthorizeResult>
+```
+
+Request an access token for the given scopes.
+
+No UI is shown if the user has already granted the scopes.
+Otherwise, the consent screen is shown.
+Use this method to get a new access token after the previous one has expired,
+without having to sign in again.
+
+On iOS, the previous sign-in is restored. If there is no previous sign-in
+or it is no longer valid, the sign-in screen is shown.
+
+Since the consent screen may be shown, this method should only be called
+while the app is in the foreground.
+
+Only one `signIn()` or `authorize(...)` call can run at a time.
+A call made while another one is running rejects.
+
+Only available on Android and iOS.
+
+| Param         | Type                                                          |
+| ------------- | ------------------------------------------------------------- |
+| **`options`** | <code><a href="#authorizeoptions">AuthorizeOptions</a></code> |
+
+**Returns:** <code>Promise&lt;<a href="#authorizeresult">AuthorizeResult</a>&gt;</code>
+
+**Since:** 9.0.0
+
+--------------------
+
 
 ### handleRedirectCallback()
 
@@ -265,6 +324,9 @@ The promise will never resolve on Web. After the user signs in,
 the app will be redirected back to the `redirectUrl`.
 Use `handleRedirectCallback()` to complete the sign-in flow.
 
+On Android and iOS, only one `signIn()` or `authorize(...)` call can run
+at a time. A call made while another one is running rejects.
+
 | Param         | Type                                                    |
 | ------------- | ------------------------------------------------------- |
 | **`options`** | <code><a href="#signinoptions">SignInOptions</a></code> |
@@ -294,6 +356,20 @@ On Web, this is a no-op.
 
 
 ### Interfaces
+
+
+#### AuthorizeResult
+
+| Prop              | Type                | Description                                 | Since |
+| ----------------- | ------------------- | ------------------------------------------- | ----- |
+| **`accessToken`** | <code>string</code> | The access token for accessing Google APIs. | 9.0.0 |
+
+
+#### AuthorizeOptions
+
+| Prop         | Type                  | Description                  | Since |
+| ------------ | --------------------- | ---------------------------- | ----- |
+| **`scopes`** | <code>string[]</code> | The OAuth scopes to request. | 9.0.0 |
 
 
 #### SignInResult
@@ -359,6 +435,8 @@ On Web, the plugin uses a redirect-based OAuth flow. The `signIn(...)` method re
 ### How do I get an access token for Google APIs?
 
 Configure the `scopes` option in the `initialize(...)` method. The plugin then requests authorization in addition to authentication, which enables the `accessToken` and `serverAuthCode` properties in the sign-in result. If you need access and refresh tokens on your backend, exchange the `serverAuthCode` there, never client-side, as described in the [Security](#security) section.
+
+To get a new access token later without signing in again, for example after the previous one has expired, use the `authorize(...)` method. It is only available on Android and iOS.
 
 ### Why does the sign-in flow fail on Android right after picking an account?
 
