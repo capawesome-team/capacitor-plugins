@@ -62,9 +62,11 @@ android {
 
 ### iOS
 
-#### Swift Package Manager
+#### CocoaPods
 
-The Formbricks iOS SDK is no longer published to CocoaPods. Therefore, this plugin only supports Swift Package Manager and your app must use it as well. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate from CocoaPods.
+This plugin does not support CocoaPods. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate.
+
+#### Swift Package Manager
 
 Make sure that you use version `9.1.1` or later of the Capacitor CLI (`@capacitor/cli`). Then run `npx cap sync ios` once. Older versions of the Capacitor CLI cannot resolve the Formbricks iOS SDK.
 
