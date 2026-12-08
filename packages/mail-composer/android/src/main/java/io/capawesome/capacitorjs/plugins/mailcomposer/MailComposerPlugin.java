@@ -88,7 +88,7 @@ public class MailComposerPlugin extends Plugin {
     }
 
     private void rejectCallAsUnavailable(@NonNull PluginCall call) {
-        call.unavailable("This method is not available on this platform.");
+        call.unavailable("This method is not available on this device.");
     }
 
     private void resolveCall(@NonNull PluginCall call, @Nullable Result result) {

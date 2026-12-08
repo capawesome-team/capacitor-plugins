@@ -58,7 +58,7 @@ public class ShakePlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     private func rejectCallAsUnavailable(_ call: CAPPluginCall) {
-        call.unavailable("This method is not available on this platform.")
+        call.unavailable("This method is not available on this device.")
     }
 
     private func resolveCall(_ call: CAPPluginCall) {

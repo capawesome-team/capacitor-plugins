@@ -99,7 +99,7 @@ public class AppIntegrityPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     private func rejectCallAsUnavailable(_ call: CAPPluginCall) {
-        call.unavailable("This method is not available on this platform.")
+        call.unavailable("This method is not available on this device.")
     }
 
     private func rejectCallAsUnimplemented(_ call: CAPPluginCall) {
