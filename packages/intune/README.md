@@ -223,7 +223,21 @@ App protection policies are only applied when the [Company Portal](https://play.
 
 ### iOS
 
-The Microsoft Intune App SDK for iOS requires **iOS 17+** as deployment target and a current Xcode version. This deviates from the usual iOS 16 minimum of the Capawesome plugin collection. Make sure the deployment target of your app is set to iOS 17.0 or later (in `ios/App/App.xcodeproj` and, if you use Swift Package Manager, in `ios/App/CapApp-SPM/Package.swift`).
+The Microsoft Intune App SDK for iOS requires **iOS 18+** as deployment target and a current Xcode version. This deviates from the usual iOS 16 minimum of the Capawesome plugin collection. Make sure the deployment target of your app is set to iOS 18.0 or later (in `ios/App/App.xcodeproj` and, if you use Swift Package Manager, in `ios/App/CapApp-SPM/Package.swift`).
+
+If you use Swift Package Manager, also set the Swift tools version to `6.0` in your Capacitor configuration file. The default version `5.9` does not know iOS 18, so the generated `ios/App/CapApp-SPM/Package.swift` would fail to load:
+
+```json
+{
+  "experimental": {
+    "ios": {
+      "spm": {
+        "swiftToolsVersion": "6.0"
+      }
+    }
+  }
+}
+```
 
 The SDK is consumed from [Microsoft's official GitHub repository](https://github.com/msintuneappsdk/ms-intune-app-sdk-ios): via Swift Package Manager it is resolved like any other package; via CocoaPods it is downloaded automatically during `pod install` (Microsoft does not publish a CocoaPods pod).
 
@@ -385,7 +399,7 @@ platforms:
     targets:
       App:
         buildSettings:
-          IPHONEOS_DEPLOYMENT_TARGET: '17.0'
+          IPHONEOS_DEPLOYMENT_TARGET: '18.0'
         entitlements:
           - keychain-access-groups:
               [
@@ -1320,9 +1334,9 @@ It integrates the Microsoft Intune App SDK for Mobile Application Management on 
 
 Yes. This plugin wraps the Microsoft Intune App SDK, which requires a Microsoft Intune tenant, Intune licenses, and an app registration in Microsoft Entra ID (see [Testing](#testing)).
 
-### Why does the plugin require iOS 17?
+### Why does the plugin require iOS 18?
 
-The current Microsoft Intune App SDK for iOS requires iOS 17 or later. Microsoft actively blocks apps built with outdated Intune App SDK versions, so this plugin always tracks Microsoft's current SDK line instead of pinning an older one.
+The current Microsoft Intune App SDK for iOS requires iOS 18 or later. Microsoft actively blocks apps built with outdated Intune App SDK versions, so this plugin always tracks Microsoft's current SDK line instead of pinning an older one.
 
 ### Does this plugin enforce the app protection policies?
 

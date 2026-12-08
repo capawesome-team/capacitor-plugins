@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "CapawesomeCapacitorIntune",
-    platforms: [.iOS(.v17)],
+    platforms: [.iOS("18.0")], // .v18 needs swift-tools-version 6.0
     products: [
         .library(
             name: "CapawesomeCapacitorIntune",
@@ -11,8 +11,8 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/ionic-team/capacitor.git", from: "9.0.0"),
-        .package(url: "https://github.com/msintuneappsdk/ms-intune-app-sdk-ios.git", exact: "21.7.1"),
-        .package(url: "https://github.com/AzureAD/microsoft-authentication-library-for-objc.git", exact: "2.16.0")
+        .package(url: "https://github.com/msintuneappsdk/ms-intune-app-sdk-ios.git", exact: "22.2.0"),
+        .package(url: "https://github.com/AzureAD/microsoft-authentication-library-for-objc.git", exact: "2.19.2")
     ],
     targets: [
         .target(

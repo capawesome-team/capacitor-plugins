@@ -79,7 +79,7 @@ dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     implementation project(':capacitor-android')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
-    implementation 'com.microsoft.identity.client:msal:8.4.0'
+    implementation 'com.microsoft.identity.client:msal:8.7.1'
     implementation "com.microsoft.intune.mam:Microsoft.Intune.MAM.SDK:$intuneMamSdkVersion@aar"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
