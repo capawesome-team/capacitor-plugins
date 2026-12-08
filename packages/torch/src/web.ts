@@ -73,7 +73,7 @@ export class TorchWeb extends WebPlugin implements TorchPlugin {
   public async isEnabled(options?: IsEnabledOptions): Promise<IsEnabledResult> {
     const { available } = await this.isAvailable();
     if (!available) {
-      return { enabled: false };
+      throw this.createUnavailableException();
     }
     const stream = options?.stream || this.stream;
     if (stream?.active) {

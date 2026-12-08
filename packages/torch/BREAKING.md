@@ -17,9 +17,9 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 
 - On Android, the `androidxCameraCoreVersion` variable has been updated to `1.7.0`.
 
-### `isAvailable` and `isEnabled` on Web
+### `isAvailable` on Web
 
-On Web, the `isEnabled` method now resolves with `enabled: false` instead of rejecting with `UNAVAILABLE` if the browser does not support the torch. The `isAvailable` method now resolves with `available: false` instead of rejecting with an error if the browser does not provide `navigator.mediaDevices`. In such a browser, the `enable`, `disable` and `toggle` methods now reject with `UNAVAILABLE` instead of a `TypeError`. If your app catches the errors of `isAvailable` or `isEnabled`, read the result instead.
+On Web, the `isAvailable` method now resolves with `available: false` instead of rejecting with an error if the browser does not provide `navigator.mediaDevices`. In such a browser, the `enable`, `disable`, `toggle` and `isEnabled` methods now reject with `UNAVAILABLE` instead of a `TypeError`. If your app catches the error of `isAvailable`, read the result instead.
 
 ## Version 8.x.x
 
