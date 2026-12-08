@@ -191,7 +191,7 @@ beginTransaction(options: BeginTransactionOptions) => Promise<BeginTransactionRe
 
 Begin a transaction on the specified database connection.
 
-Only available on Android.
+Only available on Android and iOS.
 
 | Param         | Type                                                                        |
 | ------------- | --------------------------------------------------------------------------- |
@@ -212,7 +212,7 @@ commitTransaction(options: CommitTransactionOptions) => Promise<void>
 
 Commit the current transaction on the specified database connection.
 
-Only available on Android.
+Only available on Android and iOS.
 
 | Param         | Type                                                                          |
 | ------------- | ----------------------------------------------------------------------------- |
@@ -232,6 +232,8 @@ connect(options: ConnectOptions) => Promise<ConnectResult>
 Connect to a database.
 
 This method must be called before any other methods that interact with the database.
+
+Only available on Android and iOS.
 
 | Param         | Type                                                      |
 | ------------- | --------------------------------------------------------- |
@@ -255,6 +257,8 @@ Execute a single SQL statement on the specified database connection.
 This method can be used to execute any SQL statement, including
 `INSERT`, `UPDATE`, `DELETE`, and `CREATE TABLE`.
 
+Only available on Android and iOS.
+
 | Param         | Type                                                      |
 | ------------- | --------------------------------------------------------- |
 | **`options`** | <code><a href="#executeoptions">ExecuteOptions</a></code> |
@@ -273,6 +277,8 @@ executeBatch(options: ExecuteBatchOptions) => Promise<void>
 Execute a batch of SQL statements on the specified database connection.
 
 This method can be used to execute multiple SQL statements in a single call.
+
+Only available on Android and iOS.
 
 | Param         | Type                                                                |
 | ------------- | ------------------------------------------------------------------- |
@@ -293,6 +299,8 @@ Query the database and return the result set.
 
 This method can be used to execute `SELECT` statements
 and retrieve the result set.
+
+Only available on Android and iOS.
 
 | Param         | Type                                                  |
 | ------------- | ----------------------------------------------------- |
@@ -315,7 +323,7 @@ Rollback the current transaction on the specified database connection.
 
 This method will undo all changes made in the current transaction.
 
-Only available on Android.
+Only available on Android and iOS.
 
 | Param         | Type                                                                              |
 | ------------- | --------------------------------------------------------------------------------- |
@@ -334,7 +342,7 @@ sync(options: SyncOptions) => Promise<void>
 
 Synchronize the database with the remote server.
 
-Available on iOS and Android.
+Only available on Android and iOS.
 
 | Param         | Type                                                |
 | ------------- | --------------------------------------------------- |

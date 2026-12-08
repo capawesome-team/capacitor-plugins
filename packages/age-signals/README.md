@@ -263,6 +263,8 @@ has dismissed or declined it a few times.
 On **iOS**, the prompt is not shown in regions where age assurance is
 mandatory. In that case the age range is shared without user interaction.
 
+Only available on Android and iOS.
+
 | Param         | Type                                                                      |
 | ------------- | ------------------------------------------------------------------------- |
 | **`options`** | <code><a href="#requestagerangeoptions">RequestAgeRangeOptions</a></code> |

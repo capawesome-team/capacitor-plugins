@@ -14,7 +14,7 @@ export class AppIconWeb extends WebPlugin implements AppIconPlugin {
   }
 
   async isAvailable(): Promise<IsAvailableResult> {
-    throw this.unimplemented('Not implemented on web.');
+    return { available: false };
   }
 
   async resetIcon(_options?: ResetIconOptions): Promise<void> {

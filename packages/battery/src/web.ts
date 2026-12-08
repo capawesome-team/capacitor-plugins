@@ -45,7 +45,7 @@ export class BatteryWeb extends WebPlugin implements BatteryPlugin {
   private async getBatteryManager(): Promise<BatteryManager> {
     const getBattery = (navigator as NavigatorWithBattery).getBattery;
     if (!getBattery) {
-      throw this.unimplemented(BatteryWeb.errorNotSupported);
+      throw this.unavailable(BatteryWeb.errorNotSupported);
     }
     if (!this.batteryManagerPromise) {
       this.batteryManagerPromise = getBattery.call(navigator);

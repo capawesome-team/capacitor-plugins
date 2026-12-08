@@ -58,8 +58,6 @@ export interface AlarmPlugin {
    * alarms is installed. On iOS, this returns `true` if the
    * device runs iOS 26 or later.
    *
-   * Only available on Android and iOS.
-   *
    * @since 0.1.0
    */
   isAvailable(): Promise<IsAvailableResult>;

@@ -108,8 +108,7 @@ export class MapLibreWeb extends WebPlugin implements MapLibrePlugin {
   private static readonly errorStyleInvalid =
     'exactly one of json and url must be provided.';
   private static readonly errorStyleLoadFailed = 'style load failed.';
-  private static readonly errorUnavailable =
-    'This method is not available on this platform.';
+  private static readonly errorUnimplemented = 'Not implemented on web.';
   private static readonly eventCameraIdle = 'cameraIdle';
   private static readonly eventCameraMoveStarted = 'cameraMoveStarted';
   private static readonly eventMapClick = 'mapClick';
@@ -251,7 +250,7 @@ export class MapLibreWeb extends WebPlugin implements MapLibrePlugin {
   }
 
   async elementFromPointResult(): Promise<void> {
-    throw this.unavailable(MapLibreWeb.errorUnavailable);
+    throw this.unimplemented(MapLibreWeb.errorUnimplemented);
   }
 
   async enableUserLocation(options: EnableUserLocationOptions): Promise<void> {
@@ -421,7 +420,7 @@ export class MapLibreWeb extends WebPlugin implements MapLibrePlugin {
   }
 
   async setFrame(): Promise<void> {
-    throw this.unavailable(MapLibreWeb.errorUnavailable);
+    throw this.unimplemented(MapLibreWeb.errorUnimplemented);
   }
 
   async setGesturesEnabled(options: SetGesturesEnabledOptions): Promise<void> {

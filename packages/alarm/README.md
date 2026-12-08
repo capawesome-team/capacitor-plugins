@@ -305,8 +305,6 @@ On Android, this checks whether an app that can handle
 alarms is installed. On iOS, this returns `true` if the
 device runs iOS 26 or later.
 
-Only available on Android and iOS.
-
 **Returns:** <code>Promise&lt;<a href="#isavailableresult">IsAvailableResult</a>&gt;</code>
 
 **Since:** 0.1.0

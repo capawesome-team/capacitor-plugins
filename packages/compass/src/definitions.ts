@@ -15,8 +15,6 @@ export interface CompassPlugin {
   /**
    * Check if the compass sensor is available on the device.
    *
-   * Only available on Android and iOS.
-   *
    * @since 0.1.0
    */
   isAvailable(): Promise<IsAvailableResult>;

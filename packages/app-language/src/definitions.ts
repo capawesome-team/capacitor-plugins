@@ -5,6 +5,8 @@ export interface AppLanguagePlugin {
    * The language override is independent of the device language and only
    * affects natively rendered strings (e.g. permission dialogs).
    *
+   * Only available on Android and iOS.
+   *
    * @since 0.1.0
    */
   getLanguage(): Promise<GetLanguageResult>;
@@ -13,6 +15,8 @@ export interface AppLanguagePlugin {
    *
    * On iOS, this is where the user can change the app's language (the language
    * row is only shown if the app bundle provides more than one localization).
+   *
+   * Only available on Android and iOS.
    *
    * @since 0.1.0
    */

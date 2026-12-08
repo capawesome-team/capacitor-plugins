@@ -248,8 +248,6 @@ Check if changing the app icon is supported on the current device.
 On Android, this always resolves to `true`.
 On iOS, this resolves to the value of `supportsAlternateIcons`.
 
-Only available on Android and iOS.
-
 **Returns:** <code>Promise&lt;<a href="#isavailableresult">IsAvailableResult</a>&gt;</code>
 
 **Since:** 0.1.0

@@ -17,8 +17,6 @@ export interface ProximitySensorPlugin {
   /**
    * Check if the proximity sensor is available on the device.
    *
-   * Only available on Android and iOS.
-   *
    * @since 0.1.0
    */
   isAvailable(): Promise<IsAvailableResult>;

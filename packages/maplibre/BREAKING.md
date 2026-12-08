@@ -44,6 +44,10 @@ dependencies {
 }
 ```
 
+### Error code
+
+On Web, the `setFrame` method now returns `UNIMPLEMENTED` instead of `UNAVAILABLE`. If your app checks for `UNAVAILABLE` from this method, check for `UNIMPLEMENTED` instead.
+
 ## Version 0.2.x
 
 ### `maplibre-gl` dependency

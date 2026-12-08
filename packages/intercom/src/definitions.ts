@@ -96,6 +96,8 @@ export interface IntercomPlugin {
    * On Android, pass the Firebase Cloud Messaging (FCM) token. On iOS, pass
    * the hexadecimal APNs device token.
    *
+   * Only available on Android and iOS.
+   *
    * @since 0.1.0
    */
   sendPushTokenToIntercom(

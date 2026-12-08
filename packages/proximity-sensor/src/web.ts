@@ -15,7 +15,7 @@ export class ProximitySensorWeb
   }
 
   async isAvailable(): Promise<IsAvailableResult> {
-    throw this.unimplemented('Not implemented on web.');
+    return { available: false };
   }
 
   async startMeasurementUpdates(): Promise<void> {

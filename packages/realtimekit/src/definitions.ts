@@ -4,6 +4,8 @@ export interface RealtimeKitPlugin {
    *
    * This method must be called before using any other methods in the plugin.
    *
+   * Only available on Android and iOS.
+   *
    * @since 0.0.0
    */
   initialize(): Promise<void>;
