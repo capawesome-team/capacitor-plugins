@@ -1,7 +1,6 @@
 package io.capawesome.capacitorjs.plugins.googlesignin;
 
 import android.app.PendingIntent;
-import android.util.Base64;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.credentials.ClearCredentialStateRequest;
@@ -29,7 +28,6 @@ import io.capawesome.capacitorjs.plugins.googlesignin.interfaces.EmptyCallback;
 import io.capawesome.capacitorjs.plugins.googlesignin.interfaces.NonEmptyResultCallback;
 import java.util.Arrays;
 import java.util.List;
-import org.json.JSONObject;
 
 public class GoogleSignIn {
 
@@ -193,15 +191,17 @@ public class GoogleSignIn {
             return;
         }
 
-        GoogleIdTokenCredential googleCredential = GoogleIdTokenCredential.createFrom(customCredential.getData());
-        String idToken = googleCredential.getIdToken();
-        String userId = parseUserIdFromIdToken(idToken);
-        if (userId == null) {
-            callback.error(new Exception("Failed to parse user ID from ID token."));
+        GoogleIdTokenCredential googleCredential;
+        try {
+            googleCredential = GoogleIdTokenCredential.createFrom(customCredential.getData());
+        } catch (Exception exception) {
+            callback.error(exception);
             return;
         }
 
-        String email = googleCredential.getId();
+        String idToken = googleCredential.getIdToken();
+        String userId = googleCredential.getUniqueId();
+        String email = googleCredential.getEmail();
         String displayName = googleCredential.getDisplayName();
         String givenName = googleCredential.getGivenName();
         String familyName = googleCredential.getFamilyName();
@@ -298,22 +298,6 @@ public class GoogleSignIn {
             }
         }
         return false;
-    }
-
-    @Nullable
-    private String parseUserIdFromIdToken(@NonNull String idToken) {
-        try {
-            String[] parts = idToken.split("\\.");
-            if (parts.length != 3) {
-                return null;
-            }
-            byte[] decodedBytes = Base64.decode(parts[1], Base64.URL_SAFE | Base64.NO_PADDING | Base64.NO_WRAP);
-            String payload = new String(decodedBytes, "UTF-8");
-            JSONObject json = new JSONObject(payload);
-            return json.optString("sub", null);
-        } catch (Exception e) {
-            return null;
-        }
     }
 
     private void savePendingState(
