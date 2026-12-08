@@ -15,7 +15,7 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 
 ### CocoaPods
 
-This plugin no longer supports CocoaPods, because the MapLibre Native SDK for iOS is no longer published to CocoaPods as of version `7.1.0`. If your app uses CocoaPods, [move it to Swift Package Manager](https://capacitorjs.com/docs/ios/spm) before you update.
+This plugin no longer supports CocoaPods on iOS. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate your app from CocoaPods.
 
 ### `error.data.code` removed
 
