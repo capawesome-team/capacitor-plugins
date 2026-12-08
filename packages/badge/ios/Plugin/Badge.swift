@@ -83,8 +83,8 @@ import UserNotifications
         return true
     }
 
-    // Clearing the badge works without permission, so only prompt when a badge will be shown
     private func requestPermissionsIfNeeded(count: Int, completion: @escaping (Error?) -> Void) {
+        // Clearing the badge works without permission.
         guard count > 0 else {
             completion(nil)
             return
