@@ -64,22 +64,9 @@ android {
 
 #### Swift Package Manager
 
-If you are using **Swift Package Manager**, make sure that you use version `9.1.1` or later of the Capacitor CLI (`@capacitor/cli`). Then run `npx cap sync ios` once. Older versions of the Capacitor CLI cannot resolve the Formbricks iOS SDK.
+The Formbricks iOS SDK is no longer published to CocoaPods. Therefore, this plugin only supports Swift Package Manager and your app must use it as well. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate from CocoaPods.
 
-#### Minimum Deployment Target
-
-If you are using **Swift Package Manager**, make sure that your iOS deployment target is set to at least `16.6` in your Xcode project settings (usually in `ios/App/App.xcodeproj`):
-
-```diff
--IPHONEOS_DEPLOYMENT_TARGET = 15.0
-+IPHONEOS_DEPLOYMENT_TARGET = 16.6
-```
-
-If you are using **CocoaPods**, make sure that your iOS deployment target is set to at least `16.6` in your `Podfile`:
-
-```ruby
-platform :ios, '16.6'
-```
+Make sure that you use version `9.1.1` or later of the Capacitor CLI (`@capacitor/cli`). Then run `npx cap sync ios` once. Older versions of the Capacitor CLI cannot resolve the Formbricks iOS SDK.
 
 ## Configuration
 
@@ -377,7 +364,7 @@ Make sure that `setup(...)` has been called first, since it must be called befor
 
 ### Why does my iOS build fail after installing the plugin?
 
-The Formbricks iOS SDK requires an iOS deployment target of at least `16.6`. Make sure that your deployment target is set accordingly in your Xcode project settings or `Podfile`, as described in the [Installation](#installation) section.
+Make sure that your app uses Swift Package Manager and version `9.1.1` or later of the Capacitor CLI, as described in the [Installation](#installation) section.
 
 ### Why does my Android build fail after installing the plugin?
 

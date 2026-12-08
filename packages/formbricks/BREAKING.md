@@ -10,7 +10,11 @@ This is a comprehensive list of the breaking changes introduced in the major ver
 
 ### Capacitor 9
 
-This plugin now requires **Capacitor 9**. The minimum Android SDK version is **26** and the iOS deployment target is **16.6**. See the [Capacitor 9 update guide](https://capacitorjs.com/docs/updating/9-0) to update your app.
+This plugin now requires **Capacitor 9**. The minimum Android SDK version is **26** and the iOS deployment target is **16.0**. See the [Capacitor 9 update guide](https://capacitorjs.com/docs/updating/9-0) to update your app.
+
+### CocoaPods
+
+This plugin no longer supports CocoaPods, because the Formbricks iOS SDK is no longer published to CocoaPods as of version `2.3.1`. If your app uses CocoaPods, [move it to Swift Package Manager](https://capacitorjs.com/docs/ios/spm) before you update.
 
 ### Android Gradle variables
 
