@@ -33,3 +33,7 @@ dependencies {
     }
 }
 ```
+
+### `isAvailable` on iOS and Web
+
+On iOS and Web, the `isAvailable` method now resolves with `available: false` instead of rejecting with `UNIMPLEMENTED`. If your app catches this error, read `available` instead. `Capacitor.isPluginAvailable('GooglePlayServices')` now returns `true` on iOS and Web. If your app uses it to find out whether the plugin works, check the platform with `Capacitor.getPlatform()` instead.
