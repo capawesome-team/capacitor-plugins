@@ -37,3 +37,10 @@ dependencies {
     }
 }
 ```
+
+### iOS Dependencies
+
+The Facebook SDK is now limited to version `18.0.x` on iOS. Swift Package Manager and CocoaPods resolve version `18.0.3`. See the [changelog](https://github.com/facebook/facebook-ios-sdk/blob/main/CHANGELOG.md) of the Facebook SDK. Check these two cases:
+
+- If your app already uses version `18.1.0` or `18.1.1` of the Facebook SDK, it goes back to version `18.0.3` and loses the changes and fixes of these versions, for example Limited Login Refresh.
+- If your app or another package needs a newer version of the Facebook SDK, the dependencies cannot be resolved.

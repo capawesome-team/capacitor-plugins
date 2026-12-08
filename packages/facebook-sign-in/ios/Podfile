@@ -11,7 +11,7 @@ end
 
 target 'Plugin' do
   capacitor_pods
-  pod 'FBSDKLoginKit', '~> 18.1'
+  pod 'FBSDKLoginKit', '~> 18.0.0'
 end
 
 target 'PluginTests' do
