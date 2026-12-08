@@ -41,4 +41,8 @@ dependencies {
 
 ### `paymentAttemptId` (Android)
 
-On Android, the plugin now passes `paymentAttemptId` to Square as the payment attempt ID, like on iOS. Before, it was passed as the idempotency key. Generate a new `paymentAttemptId` for every payment attempt. If you pass an ID that Square has already recorded, the `paymentDidFail` event now reports the `USAGE_ERROR` code before the payment prompt appears. To retry a declined payment, keep the same `referenceId` and pass a new `paymentAttemptId`.
+On Android, the plugin now passes `paymentAttemptId` to Square as the payment attempt ID, like on iOS. Before, it was passed as the idempotency key. Generate a new `paymentAttemptId` for every payment attempt. If the SDK has already recorded the ID, the payment fails with `USAGE_ERROR` before the payment prompt appears. To retry a declined payment, keep the same `referenceId` and pass a new `paymentAttemptId`.
+
+### `readerDidChange` event (iOS)
+
+On iOS, your app can get more `readerDidChange` events with the change `STATUS_DID_CHANGE`, because the SDK now also reports when the firmware update status or the scheduled firmware update time of a reader changes.
