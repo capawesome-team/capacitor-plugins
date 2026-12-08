@@ -49,6 +49,8 @@ The plugin now uses version `22.0.0` of `com.google.android.gms:play-services-au
 
 Version `22.0.0` of `play-services-auth` no longer contains the legacy Google Sign-In API. If another library in your app still uses this API, set version `21.6.0` of `com.google.android.gms:play-services-auth` with the snippet in [Android Gradle variables](#android-gradle-variables).
 
+On Android, the `email` property in the result of `signIn(...)` can now be `null` if the ID token contains no email address. Before, it was always a string on Android.
+
 ### iOS Dependencies
 
 The Google Sign-In SDK has been updated to version `10.1.0`. It uses AppAuth 3 and GTMAppAuth 6. If another package in your app needs an older major version of AppAuth or GTMAppAuth, the dependencies cannot be resolved. See the [release notes](https://github.com/google/GoogleSignIn-iOS/releases) of the Google Sign-In SDK.
