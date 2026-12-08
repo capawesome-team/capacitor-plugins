@@ -20,7 +20,7 @@ The Capacitor Singular plugin is a modern integration of the Singular Mobile SDK
 - 🍎 **SKAdNetwork**: Let the SDK manage the conversion value or update it yourself.
 - 🔒 **Privacy**: Comply with GDPR and CCPA using the built-in consent and opt-out controls.
 - 🗑️ **Uninstall Tracking**: Measure uninstalls using push notification device tokens.
-- 📦 **CocoaPods & SPM**: Supports CocoaPods and Swift Package Manager for iOS.
+- 📦 **SPM**: Supports Swift Package Manager for iOS.
 - 🔁 **Up-to-date**: Always supports the latest Capacitor version.
 
 Missing a feature? Just [open an issue](https://github.com/capawesome-team/capacitor-plugins/issues) and we'll take a look!
@@ -67,7 +67,7 @@ npx cap sync
 This plugin requires a [Singular](https://www.singular.net/) account. You can find the **SDK Key** and the **SDK Secret** of your app in the Singular dashboard under **Developer Tools → SDK Integration → SDK Keys**. Do not use the Singular Reporting API key, otherwise no SDK data is received.
 
 > [!IMPORTANT]
-> Use of the Singular SDKs is governed by the [Singular Terms & Conditions of Service](https://www.singular.net/terms/), which limit the use of the service to your own advertising and promotions and prohibit sending Protected Health Information (as defined under HIPAA) to Singular (see [Third-Party Notices](#third-party-notices)). This plugin declares the SDKs as dependencies and downloads them from Singular's Maven repository, CocoaPods or Swift Package Manager at build time. It does not bundle or modify them.
+> Use of the Singular SDKs is governed by the [Singular Terms & Conditions of Service](https://www.singular.net/terms/), which limit the use of the service to your own advertising and promotions and prohibit sending Protected Health Information (as defined under HIPAA) to Singular (see [Third-Party Notices](#third-party-notices)). This plugin declares the SDKs as dependencies and downloads them from Singular's Maven repository or Swift Package Manager at build time. It does not bundle or modify them.
 
 ### Android
 
@@ -127,7 +127,9 @@ Replace `YOUR_SUBDOMAIN` with the subdomain of your Singular Links domain. Singu
 
 ### iOS
 
-The [Singular SDK for iOS](https://github.com/singular-labs/Singular-iOS-SDK) can be integrated via Swift Package Manager (recommended) or CocoaPods.
+#### Swift Package Manager
+
+The [Singular SDK for iOS](https://github.com/singular-labs/Singular-iOS-SDK) is no longer published to CocoaPods. Therefore, this plugin only supports Swift Package Manager and your app must use it as well. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate from CocoaPods.
 
 #### App Tracking Transparency
 
@@ -1252,6 +1254,6 @@ See [LICENSE](https://github.com/capawesome-team/capacitor-plugins/blob/main/pac
 
 ## Third-Party Notices
 
-The Singular SDK for iOS is licensed under the [MIT license](https://github.com/singular-labs/Singular-iOS-SDK/blob/master/LICENSE) and is distributed via CocoaPods and Swift Package Manager. The Singular SDK for Android is distributed as a binary artifact from Singular's Maven repository and does not declare a license. Use of both SDKs is additionally governed by the [Singular Terms & Conditions of Service](https://www.singular.net/terms/), which limit the use of the service to your own advertising and promotions and prohibit sending Protected Health Information (as defined under HIPAA) to Singular. This plugin only declares these SDKs as dependencies and does not bundle or modify them. The MIT license of this plugin covers the wrapper code only, not the Singular SDKs.
+The Singular SDK for iOS is licensed under the [MIT license](https://github.com/singular-labs/Singular-iOS-SDK/blob/master/LICENSE) and is distributed via Swift Package Manager. The Singular SDK for Android is distributed as a binary artifact from Singular's Maven repository and does not declare a license. Use of both SDKs is additionally governed by the [Singular Terms & Conditions of Service](https://www.singular.net/terms/), which limit the use of the service to your own advertising and promotions and prohibit sending Protected Health Information (as defined under HIPAA) to Singular. This plugin only declares these SDKs as dependencies and does not bundle or modify them. The MIT license of this plugin covers the wrapper code only, not the Singular SDKs.
 
 [^1]: This project is not affiliated with, endorsed by, sponsored by, or approved by Singular Labs, Inc. or any of their affiliates or subsidiaries.
