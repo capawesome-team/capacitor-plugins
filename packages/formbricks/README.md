@@ -68,6 +68,8 @@ The Formbricks iOS SDK is no longer published to CocoaPods. Therefore, this plug
 
 Make sure that you use version `9.1.1` or later of the Capacitor CLI (`@capacitor/cli`). Then run `npx cap sync ios` once. Older versions of the Capacitor CLI cannot resolve the Formbricks iOS SDK.
 
+Formbricks names iOS 16.4 as the minimum version for its iOS SDK.
+
 ## Configuration
 
 No configuration required for this plugin.
