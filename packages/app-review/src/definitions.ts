@@ -12,7 +12,7 @@ export interface AppReviewPlugin {
    *
    * **Attention**: On iOS, review requests are limited to 3 requests per year.
    *
-   * Only available on Android and iOS (14+).
+   * Only available on Android and iOS.
    *
    * @since 6.0.0
    */

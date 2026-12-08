@@ -1,6 +1,6 @@
 {
   "name": "@capawesome/capacitor-in-app-browser",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Capacitor plugin to open URLs in the external browser, the system browser or an embedded web view on Android, iOS, and Web.",
   "main": "dist/plugin.cjs.js",
   "module": "dist/esm/index.js",
@@ -9,6 +9,7 @@
   "files": [
     "android/src/main/",
     "android/build.gradle",
+    "android/proguard-rules.pro",
     "dist/",
     "ios/Plugin/",
     "CapawesomeCapacitorInAppBrowser.podspec",
@@ -66,11 +67,11 @@
     "prepublishOnly": "npm run build"
   },
   "devDependencies": {
-    "@capacitor/android": "8.0.0",
-    "@capacitor/cli": "8.4.2",
-    "@capacitor/core": "8.0.0",
+    "@capacitor/android": "9.0.0",
+    "@capacitor/cli": "9.0.0",
+    "@capacitor/core": "9.0.0",
     "@capacitor/docgen": "0.3.1",
-    "@capacitor/ios": "8.0.0",
+    "@capacitor/ios": "9.0.0",
     "@ionic/eslint-config": "0.4.0",
     "eslint": "8.57.0",
     "prettier-plugin-java": "2.9.7",
@@ -80,7 +81,7 @@
     "typescript": "5.9.3"
   },
   "peerDependencies": {
-    "@capacitor/core": ">=8.0.0"
+    "@capacitor/core": ">=9.0.0"
   },
   "eslintConfig": {
     "extends": "@ionic/eslint-config/recommended"

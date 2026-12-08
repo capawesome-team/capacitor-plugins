@@ -22,7 +22,7 @@ The Capacitor Crisp plugin is a comprehensive integration of the Crisp chat SDKs
 - 📡 **Typed Events**: Listen for chat, message, and session events with typed listeners.
 - 🌐 **Typed Web SDK**: Uses the official `crisp-sdk-web` package on the web.
 - 🤝 **Compatibility**: Looking for a different chat SDK? Check out the [Intercom](https://capawesome.io/docs/sdks/capacitor/intercom/) plugin.
-- 📦 **CocoaPods & SPM**: Supports CocoaPods and Swift Package Manager for iOS.
+- 📦 **SPM**: Supports Swift Package Manager for iOS.
 - 🔁 **Up-to-date**: Always supports the latest Capacitor version.
 
 Missing a feature? Just [open an issue](https://github.com/capawesome-team/capacitor-plugins/issues) and we'll take a look!
@@ -41,21 +41,16 @@ The Crisp plugin is typically used wherever you want to offer live chat and cust
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.x.x          | >=8.x.x           | Active support |
+| 0.2.x          | >=9.x.x           | Active support |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Installation
 
 You can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
-Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome/capacitor-crisp` plugin in my project.
+Install the `@capawesome/capacitor-crisp` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/crisp.md. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -68,17 +63,6 @@ npx cap sync
 This plugin requires a [Crisp](https://crisp.chat/) account. You can find your **Website ID** in the Crisp dashboard under **Settings → Website Settings → Setup & Integrations**.
 
 ### Android
-
-#### Variables
-
-This plugin will use the following project variables (defined in your app's `variables.gradle` file):
-
-- `$crispSdkVersion` version of `im.crisp:crisp-sdk` (default: `2.0.22`)
-- `$firebaseMessagingVersion` version of `com.google.firebase:firebase-messaging` (default: `24.1.1`)
-
-#### Minimum SDK Version
-
-The Crisp Android SDK requires a minimum SDK version of `24`. Make sure the `minSdkVersion` in your app's `variables.gradle` file is set to `24` or higher.
 
 #### Multidex
 
@@ -94,7 +78,36 @@ android {
 
 #### FileProvider
 
-The Crisp Android SDK ships its own `FileProvider` (used for chat attachments) with the authority `${applicationId}.im.crisp.client.uploadfileprovider`. This authority is merged automatically and does not conflict with your app's own `FileProvider`, so no additional configuration is required.
+The Crisp Android SDK declares the same `FileProvider` as your Capacitor app (used for chat attachments). Add the authority of the Crisp SDK to the `FileProvider` of your app in the `android/app/src/main/AndroidManifest.xml` file:
+
+```xml
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider;${applicationId}.im.crisp.client.uploadfileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true"
+            tools:replace="android:authorities">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths"
+                tools:replace="android:resource" />
+        </provider>
+    </application>
+</manifest>
+```
+
+Then add the path of the Crisp SDK to the `android/app/src/main/res/xml/file_paths.xml` file:
+
+```xml
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <external-path name="my_images" path="." />
+    <cache-path name="my_cache_images" path="." />
+    <files-path name="crisp_sdk_attachments" path="im.crisp.client/attachments/" />
+</paths>
+```
 
 #### Push Notifications
 
@@ -135,18 +148,19 @@ You can enable or disable Crisp push notifications at runtime with `setNotificat
 
 ### iOS
 
-The Crisp iOS SDK can be integrated via Swift Package Manager (recommended) or CocoaPods.
+#### CocoaPods
 
-> [!NOTE]
-> Crisp will stop publishing new CocoaPods releases in September 2026. We recommend using Swift Package Manager. If your app still uses CocoaPods, plan to migrate to Swift Package Manager before then.
+This plugin does not support CocoaPods. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate.
 
 #### Info.plist
 
-The Crisp chatbox lets users send image and file attachments. Add the following keys to your `ios/App/App/Info.plist` file so users can attach photos:
+The Crisp chatbox lets users send photos and voice messages and take audio and video calls from an operator. Add the following keys to your `ios/App/App/Info.plist` file. The chat does not start if `NSCameraUsageDescription` or `NSMicrophoneUsageDescription` is missing:
 
 ```xml
 <key>NSCameraUsageDescription</key>
 <string>The app needs access to your camera to send photos in the chat.</string>
+<key>NSMicrophoneUsageDescription</key>
+<string>The app needs access to your microphone to send voice messages in the chat.</string>
 <key>NSPhotoLibraryAddUsageDescription</key>
 <string>The app needs access to your photo library to send photos in the chat.</string>
 ```
@@ -929,7 +943,7 @@ On iOS, the Crisp SDK detects and handles its own push notifications internally 
 
 The Crisp Android and iOS SDKs do not provide a locale override, so the `setLocale(...)` method is only available on the web. The native chatbox follows the language of the app. To change it at runtime, change the language of the app, e.g. with the [App Language](https://capawesome.io/docs/sdks/capacitor/app-language/) plugin.
 
-The following features of the Crisp SDKs are intentionally not part of this plugin's initial release: unread message count, bot scenarios, and audio/video calls. [Open an issue](https://github.com/capawesome-team/capacitor-plugins/issues) if you need any of them.
+The following features of the Crisp SDKs are intentionally not part of this plugin's initial release: unread message count, bot scenarios, and an API for audio/video calls. On iOS, the chatbox itself supports calls that an operator starts. [Open an issue](https://github.com/capawesome-team/capacitor-plugins/issues) if you need any of them.
 
 ## FAQ
 
@@ -939,7 +953,7 @@ Yes. This plugin wraps the official Crisp SDKs, which require an active [Crisp](
 
 ### How is this plugin different from other similar plugins?
 
-This plugin exposes the Crisp SDKs through a fully typed API, including a strongly typed listener for each event and dedicated helpdesk methods. Identity verification is built in through email-signature HMAC, and push notifications are handled entirely through Crisp's public API. It ships a typed web implementation alongside Android and iOS, supports Swift Package Manager ahead of the CocoaPods sunset, and stays unopinionated by never forcing an automatic show or hide of the chatbox. It is actively maintained and backed by dedicated support.
+This plugin exposes the Crisp SDKs through a fully typed API, including a strongly typed listener for each event and dedicated helpdesk methods. Identity verification is built in through email-signature HMAC, and push notifications are handled entirely through Crisp's public API. It ships a typed web implementation alongside Android and iOS, supports Swift Package Manager, and stays unopinionated by never forcing an automatic show or hide of the chatbox. It is actively maintained and backed by dedicated support.
 
 ### How do I get the session ID?
 
@@ -973,6 +987,6 @@ See [LICENSE](https://github.com/capawesome-team/capacitor-plugins/blob/main/pac
 
 ## Third-Party Notices
 
-The Crisp Android and iOS SDKs are proprietary, closed-source binaries provided by Crisp IM SAS. This plugin only declares them as dependencies (via Maven, CocoaPods, and Swift Package Manager) and does not bundle or modify them. Using the plugin requires an active Crisp account and website ID. The MIT license of this plugin covers the wrapper code only, not the Crisp SDKs.
+The Crisp Android and iOS SDKs are proprietary, closed-source binaries provided by Crisp IM SAS. This plugin only declares them as dependencies (via Maven and Swift Package Manager) and does not bundle or modify them. Using the plugin requires an active Crisp account and website ID. The MIT license of this plugin covers the wrapper code only, not the Crisp SDKs.
 
 [^1]: This project is not affiliated with, endorsed by, sponsored by, or approved by Crisp IM SAS or any of its affiliates or subsidiaries. "Crisp" is a trademark of Crisp IM SAS.

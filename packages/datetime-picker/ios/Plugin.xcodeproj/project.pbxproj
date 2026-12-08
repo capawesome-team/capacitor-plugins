@@ -22,6 +22,8 @@
 		7CE32AE328A6810C0064C6BE /* DatetimePickerStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CE32AE228A6810C0064C6BE /* DatetimePickerStyle.swift */; };
 		A1B2C3D428A3D7D9000D55CD /* MonthPickerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D328A3D7D9000D55CD /* MonthPickerViewController.swift */; };
 		C5D6E7F92EA1B2C300D55CD1 /* PickerSheetPresentable.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5D6E7F82EA1B2C300D55CD1 /* PickerSheetPresentable.swift */; };
+		D1A2B3C52F1E5D6000A1B2C3 /* PresentOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A2B3C42F1E5D6000A1B2C3 /* PresentOptions.swift */; };
+		D1A2B3C92F1E5D6000A1B2C3 /* CustomError.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A2B3C82F1E5D6000A1B2C3 /* CustomError.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -53,6 +55,8 @@
 		7CE32AE228A6810C0064C6BE /* DatetimePickerStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatetimePickerStyle.swift; sourceTree = "<group>"; };
 		A1B2C3D328A3D7D9000D55CD /* MonthPickerViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MonthPickerViewController.swift; sourceTree = "<group>"; };
 		C5D6E7F82EA1B2C300D55CD1 /* PickerSheetPresentable.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PickerSheetPresentable.swift; sourceTree = "<group>"; };
+		D1A2B3C42F1E5D6000A1B2C3 /* PresentOptions.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PresentOptions.swift; sourceTree = "<group>"; };
+		D1A2B3C82F1E5D6000A1B2C3 /* CustomError.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CustomError.swift; sourceTree = "<group>"; };
 		91781294A431A2A7CC6EB714 /* Pods-Plugin.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Plugin.release.xcconfig"; path = "Pods/Target Support Files/Pods-Plugin/Pods-Plugin.release.xcconfig"; sourceTree = "<group>"; };
 		96ED1B6440D6672E406C8D19 /* Pods-PluginTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PluginTests.debug.xcconfig"; path = "Pods/Target Support Files/Pods-PluginTests/Pods-PluginTests.debug.xcconfig"; sourceTree = "<group>"; };
 		F65BB2953ECE002E1EF3E424 /* Pods-PluginTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PluginTests.release.xcconfig"; path = "Pods/Target Support Files/Pods-PluginTests/Pods-PluginTests.release.xcconfig"; sourceTree = "<group>"; };
@@ -104,6 +108,8 @@
 		50ADFF8A201F53D600D50D53 /* Plugin */ = {
 			isa = PBXGroup;
 			children = (
+				D1A2B3C62F1E5D6000A1B2C3 /* Classes */,
+				D1A2B3CA2F1E5D6000A1B2C3 /* Enums */,
 				50E1A94720377CB70090CE1A /* DatetimePickerPlugin.swift */,
 				7C0CB8CD28A3D7D9000D55CD /* RPicker.swift */,
 				2F98D68124C9AAE400613A4C /* DatetimePicker.swift */,
@@ -126,6 +132,30 @@
 				50ADFF98201F53D600D50D53 /* Info.plist */,
 			);
 			path = PluginTests;
+			sourceTree = "<group>";
+		};
+		D1A2B3C62F1E5D6000A1B2C3 /* Classes */ = {
+			isa = PBXGroup;
+			children = (
+				D1A2B3C72F1E5D6000A1B2C3 /* Options */,
+			);
+			path = Classes;
+			sourceTree = "<group>";
+		};
+		D1A2B3C72F1E5D6000A1B2C3 /* Options */ = {
+			isa = PBXGroup;
+			children = (
+				D1A2B3C42F1E5D6000A1B2C3 /* PresentOptions.swift */,
+			);
+			path = Options;
+			sourceTree = "<group>";
+		};
+		D1A2B3CA2F1E5D6000A1B2C3 /* Enums */ = {
+			isa = PBXGroup;
+			children = (
+				D1A2B3C82F1E5D6000A1B2C3 /* CustomError.swift */,
+			);
+			path = Enums;
 			sourceTree = "<group>";
 		};
 		8C8E7744173064A9F6D438E3 /* Pods */ = {
@@ -333,6 +363,8 @@
 				7CD7816928A3976B001BEAAE /* DatetimePickerConfig.swift in Sources */,
 				A1B2C3D428A3D7D9000D55CD /* MonthPickerViewController.swift in Sources */,
 				C5D6E7F92EA1B2C300D55CD1 /* PickerSheetPresentable.swift in Sources */,
+				D1A2B3C52F1E5D6000A1B2C3 /* PresentOptions.swift in Sources */,
+				D1A2B3C92F1E5D6000A1B2C3 /* CustomError.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -410,7 +442,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
@@ -470,7 +502,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				SWIFT_OPTIMIZATION_LEVEL = "-Owholemodule";
@@ -493,7 +525,7 @@
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
 				INFOPLIST_FILE = Plugin/Info.plist;
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks $(FRAMEWORK_SEARCH_PATHS)\n$(FRAMEWORK_SEARCH_PATHS)\n$(FRAMEWORK_SEARCH_PATHS)";
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.getcapacitor.Plugin;
@@ -519,7 +551,7 @@
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
 				INFOPLIST_FILE = Plugin/Info.plist;
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks $(FRAMEWORK_SEARCH_PATHS)";
 				ONLY_ACTIVE_ARCH = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = com.getcapacitor.Plugin;

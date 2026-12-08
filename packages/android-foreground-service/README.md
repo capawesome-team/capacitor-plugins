@@ -22,7 +22,8 @@ The Android Foreground Service plugin is typically used whenever an app needs to
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 8.x.x          | >=8.x.x           | Active support |
+| 9.x.x          | >=9.x.x           | Active support |
+| 8.x.x          | 8.x.x             | Deprecated     |
 
 ## Demo
 
@@ -35,16 +36,10 @@ A working example can be found here: [robingenz/capacitor-plugin-demo](https://g
 ## Installation
 
 You can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
-Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome-team/capacitor-android-foreground-service` plugin in my project.
+Install the `@capawesome-team/capacitor-android-foreground-service` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/android-foreground-service.md. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -146,7 +141,7 @@ const stopForegroundService = async () => {
 
 ### Create and delete notification channels
 
-Create a notification channel for the foreground service notification. If not invoked, the plugin creates a channel with name and description set to "Default". Only available on Android (SDK 26+):
+Create a notification channel for the foreground service notification. If not invoked, the plugin creates a channel with name and description set to "Default". Only available on Android:
 
 ```typescript
 import { ForegroundService, Importance } from '@capawesome-team/capacitor-android-foreground-service';
@@ -201,7 +196,7 @@ moveToForeground() => Promise<void>
 
 Moves the app to the foreground.
 
-On Android SDK 23+, the user must grant the manage overlay permission.
+On Android, the user must grant the manage overlay permission.
 You can use the `requestManageOverlayPermission()` method to request the
 permission and the `checkManageOverlayPermission()` method to check if the
 permission is granted.
@@ -347,7 +342,7 @@ createNotificationChannel(options: CreateNotificationChannelOptions) => Promise<
 Create a notification channel.
 If not invoked, the plugin creates a channel with name and description set to "Default".
 
-Only available for Android (SDK 26+).
+Only available on Android.
 
 | Param         | Type                                                                                          |
 | ------------- | --------------------------------------------------------------------------------------------- |
@@ -366,7 +361,7 @@ deleteNotificationChannel(options: DeleteNotificationChannelOptions) => Promise<
 
 Delete a notification channel.
 
-Only available for Android (SDK 26+).
+Only available on Android.
 
 | Param         | Type                                                                                          |
 | ------------- | --------------------------------------------------------------------------------------------- |
@@ -442,7 +437,7 @@ Remove all listeners for this plugin.
 | Prop                        | Type                                                | Description                                                                                                                                                                                                     | Default            | Since |
 | --------------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----- |
 | **`body`**                  | <code>string</code>                                 | The body of the notification, shown below the title.                                                                                                                                                            |                    | 0.0.1 |
-| **`buttons`**               | <code>NotificationButton[]</code>                   | The buttons to show on the notification. Only available on Android (SDK 24+).                                                                                                                                   |                    | 0.2.0 |
+| **`buttons`**               | <code>NotificationButton[]</code>                   | The buttons to show on the notification. Only available on Android.                                                                                                                                             |                    | 0.2.0 |
 | **`id`**                    | <code>number</code>                                 | The notification identifier.                                                                                                                                                                                    |                    | 0.0.1 |
 | **`serviceType`**           | <code><a href="#servicetype">ServiceType</a></code> | The foreground service type. Only available on Android (SDK 29+).                                                                                                                                               |                    | 6.2.0 |
 | **`smallIcon`**             | <code>string</code>                                 | The status bar icon for the notification. Icons should be placed in your app's `res/drawable` folder. The value for this option should be the drawable resource ID, which is the filename without an extension. |                    | 0.0.1 |
@@ -468,9 +463,9 @@ Remove all listeners for this plugin.
 
 #### ManageOverlayPermissionResult
 
-| Prop          | Type                 | Description                                                                      | Since |
-| ------------- | -------------------- | -------------------------------------------------------------------------------- | ----- |
-| **`granted`** | <code>boolean</code> | Whether the permission is granted. This is always `true` on Android SDK &lt; 23. | 0.3.0 |
+| Prop          | Type                 | Description                        | Since |
+| ------------- | -------------------- | ---------------------------------- | ----- |
+| **`granted`** | <code>boolean</code> | Whether the permission is granted. | 0.3.0 |
 
 
 #### CreateNotificationChannelOptions
@@ -569,7 +564,7 @@ You need to add the `FOREGROUND_SERVICE` permission along with the permission fo
 
 ### Why does `moveToForeground` not work?
 
-On Android SDK 23+, the user must grant the manage overlay permission before the app can be moved to the foreground. Use the `requestManageOverlayPermission()` method to request the permission and the `checkManageOverlayPermission()` method to check whether it has been granted.
+On Android, the user must grant the manage overlay permission before the app can be moved to the foreground. Use the `requestManageOverlayPermission()` method to request the permission and the `checkManageOverlayPermission()` method to check whether it has been granted.
 
 ### Which foreground service types are supported?
 

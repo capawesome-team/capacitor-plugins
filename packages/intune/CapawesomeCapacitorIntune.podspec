@@ -1,7 +1,7 @@
 require 'json'
 
 package = JSON.parse(File.read(File.join(__dir__, 'package.json')))
-intune_mam_sdk_version = '21.7.1'
+intune_mam_sdk_version = '22.2.0'
 
 Pod::Spec.new do |s|
   s.name = 'CapawesomeCapacitorIntune'
@@ -22,9 +22,9 @@ Pod::Spec.new do |s|
     git sparse-checkout set IntuneMAMSwift.xcframework IntuneMAMSwiftStub.xcframework
   CMD
   s.vendored_frameworks = 'IntuneAppSDK/IntuneMAMSwift.xcframework', 'IntuneAppSDK/IntuneMAMSwiftStub.xcframework'
-  s.ios.deployment_target = '17.0'
+  s.ios.deployment_target = '18.0'
   s.dependency 'Capacitor'
-  s.dependency 'MSAL', '~> 2.13'
+  s.dependency 'MSAL', '~> 2.19'
   s.static_framework = true
   s.swift_version = '5.1'
 end

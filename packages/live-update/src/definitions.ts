@@ -103,7 +103,7 @@ declare module '@capacitor/cli' {
        *
        * @since 7.0.0
        * @default 'api.cloud.capawesome.io'
-       * @example 'api.cloud.capawesome.eu'
+       * @example 'api.example.com'
        */
       serverDomain?: string;
     };
@@ -132,6 +132,9 @@ export interface LiveUpdatePlugin {
   deleteBundle(options: DeleteBundleOptions): Promise<void>;
   /**
    * Download a bundle.
+   *
+   * The call fails with the error code `BUNDLE_ALREADY_EXISTS` if a bundle with the same identifier
+   * is already on the device. Use `getBundles()` to check this first.
    *
    * Only available on Android, iOS and Electron.
    *
@@ -390,6 +393,9 @@ export interface LiveUpdatePlugin {
   sync(options?: SyncOptions): Promise<SyncResult>;
   /**
    * Listen for the download progress of a bundle.
+   *
+   * On Android and iOS, the event is only sent if there is something to download and its size is known.
+   * For a zip bundle, the server must report the size of the file.
    *
    * Only available on Android, iOS and Electron.
    *
@@ -966,6 +972,15 @@ export interface SyncOptions {
  */
 export interface SyncResult {
   /**
+   * Custom properties that are associated with the next bundle.
+   *
+   * Only set if `nextBundleId` is not `null` and the bundle has custom properties.
+   *
+   * @since 8.9.0
+   * @example { "key": "value" }
+   */
+  customProperties?: { [key: string]: string };
+  /**
    * The identifier of the next bundle to use.
    *
    * If `null`, the app is up-to-date and no new bundle is available.
@@ -1047,3 +1062,33 @@ export interface NextBundleSetEvent {
  * @since 7.4.0
  */
 export type ReloadedListener = () => void;
+
+/**
+ * @since 8.9.0
+ */
+export enum ErrorCode {
+  /**
+   * A bundle with the given identifier already exists on the device.
+   *
+   * @since 8.9.0
+   */
+  BundleAlreadyExists = 'BUNDLE_ALREADY_EXISTS',
+  /**
+   * No bundle with the given identifier exists on the device.
+   *
+   * @since 8.9.0
+   */
+  BundleNotFound = 'BUNDLE_NOT_FOUND',
+  /**
+   * A request to the server failed. This happens if the device has no connection, the request timed out, the server answered with an error or a bundle could not be downloaded.
+   *
+   * @since 8.9.0
+   */
+  RequestFailed = 'REQUEST_FAILED',
+  /**
+   * A sync is already in progress.
+   *
+   * @since 8.9.0
+   */
+  SyncInProgress = 'SYNC_IN_PROGRESS',
+}

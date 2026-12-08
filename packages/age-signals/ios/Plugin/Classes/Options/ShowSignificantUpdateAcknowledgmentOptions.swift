@@ -1,5 +1,6 @@
 import Capacitor
 
+// swiftlint:disable:next type_name
 @objc class ShowSignificantUpdateAcknowledgmentOptions: NSObject {
     let updateDescription: String
 

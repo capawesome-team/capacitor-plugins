@@ -1,5 +1,75 @@
 # Changelog
 
+## 8.10.0
+
+### Minor Changes
+
+- [`a9c4c7d2c7a4a03808e0b74506286034e4555d84`](https://github.com/capawesome-team/capacitor-plugins/commit/a9c4c7d2c7a4a03808e0b74506286034e4555d84) ([#1250](https://github.com/capawesome-team/capacitor-plugins/pull/1250)): feat(electron): reject `sync(...)` and `fetchLatestBundle(...)` with `REQUEST_FAILED` when the server answers the update check with an error instead of resolving with no update
+
+- [`a9c4c7d2c7a4a03808e0b74506286034e4555d84`](https://github.com/capawesome-team/capacitor-plugins/commit/a9c4c7d2c7a4a03808e0b74506286034e4555d84) ([#1250](https://github.com/capawesome-team/capacitor-plugins/pull/1250)): feat(electron): support the new update check of Capawesome Cloud and report failed updates
+
+### Patch Changes
+
+- [`6fbb74e308f40d33701c9ace151e08dab075ac43`](https://github.com/capawesome-team/capacitor-plugins/commit/6fbb74e308f40d33701c9ace151e08dab075ac43) ([#1251](https://github.com/capawesome-team/capacitor-plugins/pull/1251)): fix(android,ios): resolve `sync(...)` and `fetchLatestBundle(...)` without an update when the server answers the update check with the status 503
+
+- [`a9c4c7d2c7a4a03808e0b74506286034e4555d84`](https://github.com/capawesome-team/capacitor-plugins/commit/a9c4c7d2c7a4a03808e0b74506286034e4555d84) ([#1250](https://github.com/capawesome-team/capacitor-plugins/pull/1250)): fix(electron): read a `publicKey` that is written in one line
+
+- [`8fb0d63b54ad6f961de8713c8ba69e20f0d06fe6`](https://github.com/capawesome-team/capacitor-plugins/commit/8fb0d63b54ad6f961de8713c8ba69e20f0d06fe6) ([#1248](https://github.com/capawesome-team/capacitor-plugins/pull/1248)): fix(android,ios): resolve `ready(...)` with `rollback: false` and the stored `previousBundleId` when the ready timeout ran out while the built-in bundle was in use
+
+- [`8fb0d63b54ad6f961de8713c8ba69e20f0d06fe6`](https://github.com/capawesome-team/capacitor-plugins/commit/8fb0d63b54ad6f961de8713c8ba69e20f0d06fe6) ([#1248](https://github.com/capawesome-team/capacitor-plugins/pull/1248)): fix(android,ios): block a rolled back bundle at the rollback, so that a `sync(...)` before the next `ready(...)` call does not apply it again
+
+## 8.9.0
+
+### Minor Changes
+
+- [`b9b52e58db5fef92f83190f4d1d985f315df4224`](https://github.com/capawesome-team/capacitor-plugins/commit/b9b52e58db5fef92f83190f4d1d985f315df4224) ([#1233](https://github.com/capawesome-team/capacitor-plugins/pull/1233)): feat(android,ios): reject `downloadBundle(...)` with `BUNDLE_ALREADY_EXISTS` if the bundle already exists
+
+- [`308bd83cafbd88b148933cc705c57c0d723f0e93`](https://github.com/capawesome-team/capacitor-plugins/commit/308bd83cafbd88b148933cc705c57c0d723f0e93) ([#1228](https://github.com/capawesome-team/capacitor-plugins/pull/1228)): feat(android,ios): reject `sync(...)` and `fetchLatestBundle(...)` with `REQUEST_FAILED` when the server answers the update check with an error instead of resolving with no update
+
+- [`308bd83cafbd88b148933cc705c57c0d723f0e93`](https://github.com/capawesome-team/capacitor-plugins/commit/308bd83cafbd88b148933cc705c57c0d723f0e93) ([#1228](https://github.com/capawesome-team/capacitor-plugins/pull/1228)): feat(android,ios): support the new update check of Capawesome Cloud
+
+- [`f2f551b5a3e526bc58bc2a2ac0b6a5d76bee3db0`](https://github.com/capawesome-team/capacitor-plugins/commit/f2f551b5a3e526bc58bc2a2ac0b6a5d76bee3db0) ([#1239](https://github.com/capawesome-team/capacitor-plugins/pull/1239)): feat(electron): return `customProperties` from `sync(...)` and use the same error codes as on Android and iOS. A failed request now has the code `REQUEST_FAILED`.
+
+- [`1b91cf003c161e8ffd29c8bd82cd9edaa615cf2c`](https://github.com/capawesome-team/capacitor-plugins/commit/1b91cf003c161e8ffd29c8bd82cd9edaa615cf2c) ([#1237](https://github.com/capawesome-team/capacitor-plugins/pull/1237)): feat(android,ios): add the error codes `BUNDLE_NOT_FOUND`, `REQUEST_FAILED` and `SYNC_IN_PROGRESS`
+
+- [`1ce6faae833fe2fd26f378b42205000666fee3c9`](https://github.com/capawesome-team/capacitor-plugins/commit/1ce6faae833fe2fd26f378b42205000666fee3c9) ([#1234](https://github.com/capawesome-team/capacitor-plugins/pull/1234)): feat(android,ios): return the custom properties of the next bundle from `sync(...)`
+
+- [`308bd83cafbd88b148933cc705c57c0d723f0e93`](https://github.com/capawesome-team/capacitor-plugins/commit/308bd83cafbd88b148933cc705c57c0d723f0e93) ([#1228](https://github.com/capawesome-team/capacitor-plugins/pull/1228)): feat(android,ios): send a `User-Agent` header with the name and the version of the plugin
+
+### Patch Changes
+
+- [`56b78d684eed764b748dec338e02c10e4bf454fa`](https://github.com/capawesome-team/capacitor-plugins/commit/56b78d684eed764b748dec338e02c10e4bf454fa) ([#1230](https://github.com/capawesome-team/capacitor-plugins/pull/1230)): fix(android): return the result of the first method call after a page reload
+
+- [`308bd83cafbd88b148933cc705c57c0d723f0e93`](https://github.com/capawesome-team/capacitor-plugins/commit/308bd83cafbd88b148933cc705c57c0d723f0e93) ([#1228](https://github.com/capawesome-team/capacitor-plugins/pull/1228)): fix(android): return an empty `versionName` from `getVersionName()` if the app has no version name
+
+- [`47fcca9092690f37938391ddf0de1d0ae96ab318`](https://github.com/capawesome-team/capacitor-plugins/commit/47fcca9092690f37938391ddf0de1d0ae96ab318) ([#1243](https://github.com/capawesome-team/capacitor-plugins/pull/1243)): fix(android,ios): reject a manifest with a file path outside of the bundle
+
+- [`a1e12e96595706deb1413822db0006e9a71b1ca0`](https://github.com/capawesome-team/capacitor-plugins/commit/a1e12e96595706deb1413822db0006e9a71b1ca0) ([#1232](https://github.com/capawesome-team/capacitor-plugins/pull/1232)): fix(android,ios): do not send `downloadBundleProgress` events for a download without a known size
+
+## 8.8.2
+
+### Patch Changes
+
+- [`6b9be87a217e4712a39b2e0fdbb777d75cff8269`](https://github.com/capawesome-team/capacitor-plugins/commit/6b9be87a217e4712a39b2e0fdbb777d75cff8269) ([#1221](https://github.com/capawesome-team/capacitor-plugins/pull/1221)): fix(ios): report the active bundle in the automatic update check on app start
+
+## 8.8.1
+
+### Patch Changes
+
+- [`0dde414785dca3a985a8a426a7150030df674810`](https://github.com/capawesome-team/capacitor-plugins/commit/0dde414785dca3a985a8a426a7150030df674810) ([#1210](https://github.com/capawesome-team/capacitor-plugins/pull/1210)): fix(android): point the Maven POM project URL and organization to capawesome.io
+
+## 8.8.0
+
+### Minor Changes
+
+- [`f28459ccb3a5b59476da2211a90866d495ed4795`](https://github.com/capawesome-team/capacitor-plugins/commit/f28459ccb3a5b59476da2211a90866d495ed4795) ([#1208](https://github.com/capawesome-team/capacitor-plugins/pull/1208)): feat: publish the Android library to Maven Central as `io.capawesome:capacitor-live-update`
+
+## 8.7.1
+
+### Patch Changes
+
+- [`cceb241eb4046b6d715c164ca4aaebbc71de883f`](https://github.com/capawesome-team/capacitor-plugins/commit/cceb241eb4046b6d715c164ca4aaebbc71de883f) ([#1153](https://github.com/capawesome-team/capacitor-plugins/pull/1153)): fix: pause the `readyTimeout` rollback timer while the app is in the background
+
 ## 8.7.0
 
 ### Minor Changes

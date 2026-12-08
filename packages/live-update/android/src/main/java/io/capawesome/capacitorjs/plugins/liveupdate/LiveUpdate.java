@@ -9,6 +9,7 @@ import android.content.res.AssetManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Base64;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -16,10 +17,16 @@ import androidx.core.content.pm.PackageInfoCompat;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.Logger;
 import com.getcapacitor.plugin.WebView;
+import io.capawesome.capacitorjs.plugins.liveupdate.classes.CustomException;
+import io.capawesome.capacitorjs.plugins.liveupdate.classes.CustomExceptions;
 import io.capawesome.capacitorjs.plugins.liveupdate.classes.Manifest;
 import io.capawesome.capacitorjs.plugins.liveupdate.classes.ManifestItem;
+import io.capawesome.capacitorjs.plugins.liveupdate.classes.UpdateFailure;
+import io.capawesome.capacitorjs.plugins.liveupdate.classes.UrlTemplate;
+import io.capawesome.capacitorjs.plugins.liveupdate.classes.api.CreateCheckRequest;
+import io.capawesome.capacitorjs.plugins.liveupdate.classes.api.CreateCheckResponse;
+import io.capawesome.capacitorjs.plugins.liveupdate.classes.api.CreateCheckResponseBundle;
 import io.capawesome.capacitorjs.plugins.liveupdate.classes.api.GetChannelsResponseItem;
-import io.capawesome.capacitorjs.plugins.liveupdate.classes.api.GetLatestBundleResponse;
 import io.capawesome.capacitorjs.plugins.liveupdate.classes.events.DownloadBundleProgressEvent;
 import io.capawesome.capacitorjs.plugins.liveupdate.classes.events.NextBundleSetEvent;
 import io.capawesome.capacitorjs.plugins.liveupdate.classes.options.DeleteBundleOptions;
@@ -49,9 +56,15 @@ import io.capawesome.capacitorjs.plugins.liveupdate.classes.results.IsSyncingRes
 import io.capawesome.capacitorjs.plugins.liveupdate.classes.results.ReadyResult;
 import io.capawesome.capacitorjs.plugins.liveupdate.classes.results.SyncResult;
 import io.capawesome.capacitorjs.plugins.liveupdate.enums.ArtifactType;
+import io.capawesome.capacitorjs.plugins.liveupdate.enums.CheckResult;
+import io.capawesome.capacitorjs.plugins.liveupdate.enums.FailureReason;
+import io.capawesome.capacitorjs.plugins.liveupdate.interfaces.Callback;
+import io.capawesome.capacitorjs.plugins.liveupdate.interfaces.CallbackStep;
 import io.capawesome.capacitorjs.plugins.liveupdate.interfaces.DownloadProgressCallback;
 import io.capawesome.capacitorjs.plugins.liveupdate.interfaces.EmptyCallback;
+import io.capawesome.capacitorjs.plugins.liveupdate.interfaces.FileVerifier;
 import io.capawesome.capacitorjs.plugins.liveupdate.interfaces.NonEmptyCallback;
+import io.capawesome.capacitorjs.plugins.liveupdate.interfaces.ResponseBodyHandler;
 import io.capawesome.capacitorjs.plugins.liveupdate.interfaces.Result;
 import java.io.File;
 import java.io.FileInputStream;
@@ -66,18 +79,21 @@ import java.security.Signature;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import net.lingala.zip4j.ZipFile;
+import net.lingala.zip4j.exception.ZipException;
 import net.lingala.zip4j.model.FileHeader;
 import okhttp3.Call;
 import okhttp3.HttpUrl;
 import okhttp3.Response;
-import okhttp3.ResponseBody;
 import okio.Buffer;
 import okio.BufferedSource;
 import okio.Okio;
@@ -85,6 +101,12 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 public class LiveUpdate {
+
+    /**
+     * Per app ID, the `SystemClock.elapsedRealtime()` before which no check is made.
+     * Shared by every instance and kept in memory only, so a restart of the app always checks.
+     */
+    private static final Map<String, Long> checkWaitEndsAt = new ConcurrentHashMap<>();
 
     private static final AtomicBoolean downloadsDirectoryDeleted = new AtomicBoolean(false);
 
@@ -115,8 +137,18 @@ public class LiveUpdate {
     private final Handler rollbackHandler = new Handler(Looper.getMainLooper());
     private final String manifestFileName = "capawesome-live-update-manifest.json"; // DO NOT CHANGE!
 
+    private boolean activityStopped = false;
     private boolean initialPageLoaded = false;
     private long lastAutoUpdateCheckTimestamp = 0;
+
+    /** Milliseconds left on the rollback timer while it is paused in the background. */
+    @Nullable
+    private Long remainingRollbackTimeout = null;
+
+    /** Uptime at which the scheduled rollback fires, or {@code null} if none is scheduled. */
+    @Nullable
+    private Long rollbackDeadline = null;
+
     private boolean rollbackPerformed = false;
     private boolean syncInProgress = false;
 
@@ -167,8 +199,7 @@ public class LiveUpdate {
         String bundleId = options.getBundleId();
 
         if (!hasBundleById(bundleId)) {
-            Exception exception = new Exception(LiveUpdatePlugin.ERROR_BUNDLE_NOT_FOUND);
-            callback.error(exception);
+            callback.error(CustomExceptions.BUNDLE_NOT_FOUND);
             return;
         }
         deleteBundleById(bundleId);
@@ -177,25 +208,12 @@ public class LiveUpdate {
     }
 
     public void downloadBundle(@NonNull DownloadBundleOptions options, @NonNull EmptyCallback callback) {
-        ArtifactType artifactType = options.getArtifactType();
-        String bundleId = options.getBundleId();
-        String checksum = options.getChecksum();
-        String signature = options.getSignature();
-        String url = options.getUrl();
-
         // Check if the bundle already exists
-        if (hasBundleById(bundleId)) {
-            Exception exception = new Exception(LiveUpdatePlugin.ERROR_BUNDLE_EXISTS);
-            callback.error(exception);
+        if (hasBundleById(options.getBundleId())) {
+            callback.error(CustomExceptions.BUNDLE_ALREADY_EXISTS);
             return;
         }
-
-        // Download the bundle
-        if (artifactType == ArtifactType.MANIFEST) {
-            downloadBundleOfTypeManifest(bundleId, url, callback);
-        } else {
-            downloadBundleOfTypeZip(bundleId, checksum, signature, url, callback);
-        }
+        downloadBundleAndRecordFailure(options, callback);
     }
 
     public void fetchChannels(@NonNull FetchChannelsOptions options, @NonNull NonEmptyCallback<FetchChannelsResult> callback) {
@@ -218,7 +236,7 @@ public class LiveUpdate {
             }
             String url = urlBuilder.build().toString();
 
-            httpClient.enqueue(
+            httpClient.enqueueWithDeviceId(
                 url,
                 new NonEmptyCallback<Response>() {
                     @Override
@@ -237,8 +255,10 @@ public class LiveUpdate {
                             } else if (response.code() == 401) {
                                 callback.error(new Exception("Unauthorized. Channel Discovery may not be enabled for this app."));
                             } else {
-                                callback.error(new Exception(responseBodyString));
+                                callback.error(CustomExceptions.requestFailed(responseBodyString));
                             }
+                        } catch (IOException e) {
+                            handleRequestFailure(e, callback);
                         } catch (Exception e) {
                             callback.error(e);
                         }
@@ -246,7 +266,7 @@ public class LiveUpdate {
 
                     @Override
                     public void error(@NonNull Exception exception) {
-                        callback.error(exception);
+                        handleRequestFailure(exception, callback);
                     }
                 }
             );
@@ -255,29 +275,32 @@ public class LiveUpdate {
         }
     }
 
+    public void fetchCheck(@NonNull FetchLatestBundleOptions options, @NonNull NonEmptyCallback<CreateCheckResponse> callback) {
+        try {
+            String appId = requireAppId(options.getAppId());
+            if (isCheckWaiting(appId)) {
+                Logger.debug(LiveUpdatePlugin.TAG, "No update available. No check was made because the server asked to wait.");
+                callback.success(CreateCheckResponse.createWithoutUpdate());
+                return;
+            }
+            UpdateFailure pendingFailure = getPendingFailure(appId);
+            JSONObject body = buildCreateCheckRequest(options, pendingFailure).toJSONObject();
+            String url = buildCheckUrl(appId);
+            Logger.debug(LiveUpdatePlugin.TAG, "Creating check: " + url + " " + body);
+
+            httpClient.enqueuePost(url, body, buildCheckCallback(appId, pendingFailure, callback));
+        } catch (Exception e) {
+            callback.error(e);
+        }
+    }
+
     public void fetchLatestBundle(@NonNull FetchLatestBundleOptions options, @NonNull NonEmptyCallback<FetchLatestBundleResult> callback) {
-        fetchLatestBundleInternal(
+        fetchCheck(
             options,
-            new NonEmptyCallback<GetLatestBundleResponse>() {
+            new NonEmptyCallback<CreateCheckResponse>() {
                 @Override
-                public void success(@Nullable GetLatestBundleResponse response) {
-                    ArtifactType artifactType = response == null ? null : response.getArtifactType();
-                    String bundleId = response == null ? null : response.getBundleId();
-                    String channel = response == null ? null : response.getChannelName();
-                    String checksum = response == null ? null : response.getChecksum();
-                    JSONObject customProperties = response == null ? null : response.getCustomProperties();
-                    String downloadUrl = response == null ? null : response.getUrl();
-                    String signature = response == null ? null : response.getSignature();
-                    FetchLatestBundleResult result = new FetchLatestBundleResult(
-                        artifactType,
-                        bundleId,
-                        channel,
-                        checksum,
-                        customProperties,
-                        downloadUrl,
-                        signature
-                    );
-                    callback.success(result);
+                public void success(@NonNull CreateCheckResponse response) {
+                    callback.success(new FetchLatestBundleResult(response));
                 }
 
                 @Override
@@ -421,6 +444,16 @@ public class LiveUpdate {
         }
     }
 
+    public synchronized void handleOnStart() {
+        activityStopped = false;
+        resumeRollbackTimer();
+    }
+
+    public synchronized void handleOnStop() {
+        activityStopped = true;
+        pauseRollbackTimer();
+    }
+
     public void ready(@NonNull NonEmptyCallback callback) {
         Logger.debug(LiveUpdatePlugin.TAG, "App is ready.");
         if (config.getReadyTimeout() <= 0) {
@@ -435,10 +468,6 @@ public class LiveUpdate {
         // Get the current and previous bundle IDs
         String currentBundleId = getCurrentBundleId();
         String previousBundleId = getPreviousBundleId();
-        // Block the rolled back bundle if enabled
-        if (config.getAutoBlockRolledBackBundles() && rollbackPerformed && previousBundleId != null) {
-            addBlockedBundleId(previousBundleId);
-        }
         // Return the result
         ReadyResult result = new ReadyResult(currentBundleId, previousBundleId, rollbackPerformed);
         callback.success(result);
@@ -490,8 +519,7 @@ public class LiveUpdate {
             if (hasBundleById(bundleId)) {
                 setNextBundleById(bundleId);
             } else {
-                Exception exception = new Exception(LiveUpdatePlugin.ERROR_BUNDLE_NOT_FOUND);
-                callback.error(exception);
+                callback.error(CustomExceptions.BUNDLE_NOT_FOUND);
                 return;
             }
         }
@@ -500,94 +528,28 @@ public class LiveUpdate {
 
     public void sync(@NonNull SyncOptions options, @NonNull NonEmptyCallback<Result> callback) {
         if (syncInProgress) {
-            Exception exception = new Exception(LiveUpdatePlugin.ERROR_SYNC_IN_PROGRESS);
-            callback.error(exception);
+            callback.error(CustomExceptions.SYNC_IN_PROGRESS);
             return;
         }
         syncInProgress = true;
 
-        String channel = options.getChannel();
-        // Fetch the latest bundle
-        FetchLatestBundleOptions fetchLatestBundleOptions = new FetchLatestBundleOptions(channel);
-        fetchLatestBundleInternal(
+        NonEmptyCallback<Result> syncCallback = finishSyncOnCompletion(callback);
+        FetchLatestBundleOptions fetchLatestBundleOptions = new FetchLatestBundleOptions(options.getChannel());
+        fetchCheck(
             fetchLatestBundleOptions,
-            new NonEmptyCallback<GetLatestBundleResponse>() {
+            new NonEmptyCallback<CreateCheckResponse>() {
                 @Override
-                public void success(@Nullable GetLatestBundleResponse response) {
+                public void success(@NonNull CreateCheckResponse response) {
                     try {
-                        if (response == null) {
-                            Logger.debug(LiveUpdatePlugin.TAG, "No update available.");
-                            syncInProgress = false;
-                            SyncResult syncResult = new SyncResult(null);
-                            callback.success(syncResult);
-                            return;
-                        }
-                        ArtifactType artifactType = response.getArtifactType();
-                        String latestBundleId = response.getBundleId();
-                        String checksum = response.getChecksum();
-                        String signature = response.getSignature();
-                        String url = response.getUrl();
-                        // Check if the bundle is blocked
-                        if (isBlockedBundleId(latestBundleId)) {
-                            Logger.warn(LiveUpdatePlugin.TAG, "Bundle is blocked and will not be downloaded.");
-                            syncInProgress = false;
-                            SyncResult syncResult = new SyncResult(null);
-                            callback.success(syncResult);
-                            return;
-                        }
-                        // Check if the bundle already exists
-                        if (hasBundleById(latestBundleId)) {
-                            String nextBundleId = null;
-                            String currentBundleId = getCurrentBundleId();
-                            if (!latestBundleId.equals(currentBundleId)) {
-                                // Set the next bundle
-                                setNextBundleById(latestBundleId);
-                                nextBundleId = latestBundleId;
-                            }
-                            syncInProgress = false;
-                            SyncResult syncResult = new SyncResult(nextBundleId);
-                            callback.success(syncResult);
-                            return;
-                        }
-
-                        // Download the bundle
-                        EmptyCallback downloadCallback = new EmptyCallback() {
-                            @Override
-                            public void success() {
-                                try {
-                                    // Set the next bundle
-                                    setNextBundleById(latestBundleId);
-                                    syncInProgress = false;
-                                    SyncResult syncResult = new SyncResult(latestBundleId);
-                                    callback.success(syncResult);
-                                } catch (Exception e) {
-                                    syncInProgress = false;
-                                    callback.error(e);
-                                }
-                            }
-
-                            @Override
-                            public void error(@NonNull Exception exception) {
-                                syncInProgress = false;
-                                callback.error(exception);
-                            }
-                        };
-
-                        if (artifactType == ArtifactType.MANIFEST) {
-                            downloadBundleOfTypeManifest(latestBundleId, url, downloadCallback);
-                        } else {
-                            downloadBundleOfTypeZip(latestBundleId, checksum, signature, url, downloadCallback);
-                        }
+                        handleSyncCheckResponse(response, syncCallback);
                     } catch (Exception e) {
-                        syncInProgress = false;
-                        callback.error(e);
+                        syncCallback.error(e);
                     }
                 }
 
                 @Override
                 public void error(@NonNull Exception exception) {
-                    syncInProgress = false;
-                    callback.error(exception);
+                    syncCallback.error(exception);
                 }
             }
         );
@@ -632,7 +594,15 @@ public class LiveUpdate {
 
     private void addBundleOfTypeZip(@NonNull String bundleId, @NonNull File zipFile) throws Exception {
         // Unzip the file to the bundle directory
-        File unzippedDirectory = unzipDownloadedBundle(zipFile);
+        File unzippedDirectory;
+        try {
+            unzippedDirectory = unzipDownloadedBundle(zipFile);
+        } catch (ZipException exception) {
+            throw exception;
+        } catch (Exception exception) {
+            // Every error of the unzip step counts as an invalid bundle, with the message of the original error.
+            throw new ZipException(exception.getMessage(), exception);
+        }
         // Add the bundle
         addBundle(bundleId, unzippedDirectory);
     }
@@ -645,49 +615,167 @@ public class LiveUpdate {
         return new File(context.getFilesDir(), bundlesDirectory + "/" + bundleId);
     }
 
+    /**
+     * Applies the wait of a 429 or a 503 and clears the reported failure after a 200.
+     */
+    @NonNull
+    private NonEmptyCallback<Response> buildCheckCallback(
+        @NonNull String appId,
+        @Nullable UpdateFailure pendingFailure,
+        @NonNull NonEmptyCallback<CreateCheckResponse> callback
+    ) {
+        return new NonEmptyCallback<Response>() {
+            @Override
+            public void success(@NonNull Response response) {
+                try {
+                    CreateCheckResponse checkResponse = parseCheckResponse(response);
+                    Long retryAfterMs = checkResponse.getRetryAfterMs();
+                    if (retryAfterMs != null) {
+                        startCheckWait(appId, retryAfterMs);
+                    }
+                    if (pendingFailure != null && response.code() == 200) {
+                        preferences.removeReportedFailure(pendingFailure);
+                    }
+                    callback.success(checkResponse);
+                } catch (IOException e) {
+                    handleRequestFailure(e, callback);
+                } catch (Exception e) {
+                    callback.error(e);
+                }
+            }
+
+            @Override
+            public void error(@NonNull Exception exception) {
+                handleRequestFailure(exception, callback);
+            }
+        };
+    }
+
+    @NonNull
+    private String buildCheckUrl(@NonNull String appId) {
+        return new HttpUrl.Builder()
+            .scheme("https")
+            .host(config.getServerDomain())
+            .addPathSegment("v1")
+            .addPathSegment("live-updates")
+            .addPathSegment("apps")
+            .addPathSegment(appId)
+            .addPathSegment("checks")
+            .build()
+            .toString();
+    }
+
+    @NonNull
+    private CreateCheckRequest buildCreateCheckRequest(@NonNull FetchLatestBundleOptions options, @Nullable UpdateFailure pendingFailure)
+        throws PackageManager.NameNotFoundException {
+        String bundleId = options.getBundleId() == null ? getCurrentBundleId() : options.getBundleId();
+        String channel = options.getChannel() == null ? getChannel() : options.getChannel();
+        return new CreateCheckRequest()
+            .setAppVersionCode(getVersionCodeAsString())
+            .setAppVersionName(getVersionName())
+            .setBundleId(bundleId)
+            .setChannelName(channel)
+            .setCustomId(preferences.getCustomId())
+            .setDeviceId(getDeviceId())
+            .setFailure(pendingFailure)
+            .setOsVersion(String.valueOf(Build.VERSION.SDK_INT))
+            .setPlatform("android")
+            .setPluginVersion(LiveUpdatePlugin.VERSION)
+            .setRuntime("capacitor");
+    }
+
+    @NonNull
+    private DownloadProgressCallback buildDownloadProgressCallback(@NonNull String bundleId) {
+        return (downloadedBytes, totalBytes) -> {
+            DownloadBundleProgressEvent event = new DownloadBundleProgressEvent(bundleId, downloadedBytes, totalBytes);
+            notifyDownloadBundleProgressListeners(event);
+        };
+    }
+
     private File buildDownloadsDirectory() {
         return new File(context.getCacheDir(), downloadsDirectory);
     }
 
-    private void copyCurrentBundleFile(@NonNull ManifestItem fileToCopy, @NonNull File destinationDirectory) throws IOException {
-        String href = fileToCopy.getHref();
+    /**
+     * Handles the answer to the download of a file from the URL template, without reading any response header.
+     */
+    @NonNull
+    private NonEmptyCallback<Response> buildDownloadWithUrlTemplateCallback(
+        @NonNull File file,
+        @NonNull FileVerifier verifier,
+        @Nullable DownloadProgressCallback progressCallback,
+        @NonNull EmptyCallback completionCallback
+    ) {
+        return new NonEmptyCallback<Response>() {
+            @Override
+            public void success(@NonNull Response response) {
+                handleDownloadResponse(
+                    response,
+                    body -> {
+                        LiveUpdateHttpClient.writeResponseBodyToFile(body, file, progressCallback);
+                        verifier.verify(file);
+                    },
+                    completionCallback
+                );
+            }
+
+            @Override
+            public void error(@NonNull Exception exception) {
+                handleRequestFailure(exception, completionCallback);
+            }
+        };
+    }
+
+    @NonNull
+    private String buildHrefUrl(@NonNull String baseUrl, @NonNull String href) {
+        HttpUrl.Builder urlBuilder = HttpUrl.parse(baseUrl).newBuilder();
+        urlBuilder.addQueryParameter("href", href);
+        return urlBuilder.build().toString();
+    }
+
+    /**
+     * Sets the next bundle once the download completed.
+     */
+    @NonNull
+    private EmptyCallback buildSyncDownloadCallback(@NonNull CreateCheckResponseBundle bundle, @NonNull NonEmptyCallback<Result> callback) {
+        return new EmptyCallback() {
+            @Override
+            public void success() {
+                try {
+                    setNextBundleById(bundle.getId());
+                    SyncResult syncResult = new SyncResult(bundle.getCustomProperties(), bundle.getId());
+                    callback.success(syncResult);
+                } catch (Exception e) {
+                    callback.error(e);
+                }
+            }
+
+            @Override
+            public void error(@NonNull Exception exception) {
+                callback.error(exception);
+            }
+        };
+    }
+
+    private void copyCurrentBundleFile(@NonNull String sourceHref, @NonNull File destination) throws IOException {
         String currentBundleId = getCurrentBundleId();
         if (currentBundleId == null) {
             // Create the source input stream
             AssetManager assets = context.getAssets();
-            InputStream inputStream = assets.open(defaultWebAssetDir + "/" + href);
-            // Create the destination file
-            File destination = new File(destinationDirectory, href);
+            InputStream inputStream = assets.open(defaultWebAssetDir + "/" + sourceHref);
             // Create all destination directories if they do not exist
             destination.getParentFile().mkdirs();
             // Copy the file
             copyFile(inputStream, destination);
         } else {
             File currentBundleDirectory = buildBundleDirectoryFor(currentBundleId);
-            // Create the source and destination files
-            File source = new File(currentBundleDirectory, href);
-            File destination = new File(destinationDirectory, href);
+            // Create the source file
+            File source = new File(currentBundleDirectory, sourceHref);
             // Create all destination directories if they do not exist
             destination.getParentFile().mkdirs();
             // Copy the file
             copyFile(source, destination);
         }
-    }
-
-    private List<ManifestItem> copyCurrentBundleFilesAndReturnFailures(
-        @NonNull List<ManifestItem> filesToCopy,
-        @NonNull File destinationDirectory
-    ) {
-        List<ManifestItem> missingItems = new ArrayList<>();
-        for (ManifestItem fileToCopy : filesToCopy) {
-            boolean success = tryCopyCurrentBundleFile(fileToCopy, destinationDirectory);
-            if (!success) {
-                Logger.warn(LiveUpdatePlugin.TAG, "Failed to copy file: " + fileToCopy.getHref());
-                // If the file could not be copied, add it to the list of missing items
-                missingItems.add(fileToCopy);
-            }
-        }
-        return missingItems;
     }
 
     private void copyFile(File input, File output) throws IOException {
@@ -711,6 +799,30 @@ public class LiveUpdate {
         }
         out.close();
         input.close();
+    }
+
+    /**
+     * A file is copied from the first path of the current bundle with the same checksum. A file that cannot be copied is downloaded.
+     *
+     * @return The files of the new manifest that must be downloaded, in the order of the new manifest.
+     */
+    @NonNull
+    private List<ManifestItem> copyUnchangedFilesAndListFilesToDownload(
+        @NonNull Manifest latestManifest,
+        @NonNull File destinationDirectory
+    ) {
+        Manifest currentManifest = tryLoadCurrentManifest();
+        Map<String, String> currentHrefsByChecksum = currentManifest == null ? new HashMap<>() : currentManifest.mapFirstHrefsByChecksum();
+        List<ManifestItem> itemsToDownload = new ArrayList<>();
+        for (ManifestItem item : latestManifest.getItems()) {
+            String sourceHref = currentHrefsByChecksum.get(item.getChecksum());
+            File destination = new File(destinationDirectory, item.getHref());
+            boolean isCopied = sourceHref != null && tryCopyCurrentBundleFile(sourceHref, destination);
+            if (!isCopied) {
+                itemsToDownload.add(item);
+            }
+        }
+        return itemsToDownload;
     }
 
     private void createBundlesDirectory() {
@@ -796,15 +908,15 @@ public class LiveUpdate {
         @Nullable DownloadProgressCallback progressCallback,
         @NonNull EmptyCallback completionCallback
     ) {
-        return httpClient.enqueue(
+        return httpClient.enqueueWithDeviceId(
             url,
             new NonEmptyCallback<Response>() {
                 @Override
                 public void success(@NonNull Response response) {
-                    try {
-                        if (response.isSuccessful()) {
-                            ResponseBody responseBody = response.body();
-                            LiveUpdateHttpClient.writeResponseBodyToFile(responseBody, file, progressCallback);
+                    handleDownloadResponse(
+                        response,
+                        body -> {
+                            LiveUpdateHttpClient.writeResponseBodyToFile(body, file, progressCallback);
 
                             // Extract checksum/signature from headers
                             String finalChecksum = checksum == null ? LiveUpdateHttpClient.getChecksumFromResponse(response) : checksum;
@@ -812,55 +924,83 @@ public class LiveUpdate {
 
                             // Verify file
                             verifyFile(file, finalChecksum, finalSignature);
-                            completionCallback.success();
-                        } else {
-                            String errorMessage = response.body().string();
-                            Exception exception = new Exception(LiveUpdatePlugin.ERROR_DOWNLOAD_FAILED);
-                            Logger.error(LiveUpdatePlugin.TAG, errorMessage, exception);
-                            completionCallback.error(exception);
-                        }
-                    } catch (IOException e) {
-                        handleDownloadFailure(e, completionCallback);
-                    } catch (Exception e) {
-                        completionCallback.error(e);
-                    }
+                        },
+                        completionCallback
+                    );
                 }
 
                 @Override
                 public void error(@NonNull Exception exception) {
-                    handleDownloadFailure(exception, completionCallback);
+                    handleRequestFailure(exception, completionCallback);
                 }
             }
         );
     }
 
+    /**
+     * Records a failed download as the pending failure of the app of the options, or else of the configured app, so that the next check reports it.
+     */
+    private void downloadBundleAndRecordFailure(@NonNull DownloadBundleOptions options, @NonNull EmptyCallback callback) {
+        EmptyCallback recordingCallback = new EmptyCallback() {
+            @Override
+            public void success() {
+                callback.success();
+            }
+
+            @Override
+            public void error(@NonNull Exception exception) {
+                String appId = options.getAppId() == null ? getAppId() : options.getAppId();
+                FailureReason reason = FailureReason.fromException(exception);
+                if (appId != null && reason != null) {
+                    preferences.trySetPendingFailure(
+                        new UpdateFailure().setAppId(appId).setBundleId(options.getBundleId()).setReason(reason)
+                    );
+                }
+                callback.error(exception);
+            }
+        };
+        if (options.getArtifactType() == ArtifactType.MANIFEST) {
+            downloadBundleOfTypeManifest(options, recordingCallback);
+        } else {
+            downloadBundleOfTypeZip(options, recordingCallback);
+        }
+    }
+
     private Call downloadBundleFile(
-        @NonNull String baseUrl,
-        @NonNull String href,
+        @NonNull DownloadBundleOptions options,
+        @NonNull ManifestItem item,
         @NonNull File destinationDirectory,
         @Nullable DownloadProgressCallback progressCallback,
         @NonNull EmptyCallback completionCallback
     ) {
-        HttpUrl.Builder urlBuilder = HttpUrl.parse(baseUrl).newBuilder();
-        urlBuilder.addQueryParameter("href", href);
-        String url = urlBuilder.build().toString();
-
-        File destinationFile = new File(destinationDirectory, href);
+        File destinationFile = new File(destinationDirectory, item.getHref());
         destinationFile.getParentFile().mkdirs();
-        return downloadAndVerifyFile(url, destinationFile, null, null, progressCallback, completionCallback);
+        UrlTemplate urlTemplate = options.getUrlTemplate();
+        if (urlTemplate == null) {
+            String url = buildHrefUrl(options.getUrl(), item.getHref());
+            return downloadAndVerifyFile(url, destinationFile, null, null, progressCallback, completionCallback);
+        }
+        String checksum = item.getChecksum();
+        String url = urlTemplate.buildFileUrl(checksum);
+        return httpClient.enqueue(
+            url,
+            buildDownloadWithUrlTemplateCallback(
+                destinationFile,
+                file -> verifyChecksum(file, checksum),
+                progressCallback,
+                completionCallback
+            )
+        );
     }
 
     private void downloadBundleFiles(
-        @NonNull String baseUrl,
+        @NonNull DownloadBundleOptions options,
         @NonNull List<ManifestItem> filesToDownload,
         @NonNull File destinationDirectory,
         @Nullable DownloadProgressCallback progressCallback,
         @NonNull EmptyCallback completionCallback
     ) {
         if (filesToDownload.isEmpty()) {
-            if (progressCallback != null) {
-                progressCallback.onProgress(0, 0);
-            }
             completionCallback.success();
             return;
         }
@@ -882,8 +1022,8 @@ public class LiveUpdate {
         // Start all downloads asynchronously (OkHttp's dispatcher handles parallelization)
         for (ManifestItem item : filesToDownload) {
             Call call = downloadBundleFile(
-                baseUrl,
-                item.getHref(),
+                options,
+                item,
                 destinationDirectory,
                 (downloadedBytes, totalBytes) -> {
                     // Per-file progress
@@ -946,114 +1086,43 @@ public class LiveUpdate {
         }
     }
 
-    private void downloadBundleOfTypeManifest(
-        @NonNull String bundleId,
-        @NonNull String downloadUrl,
-        @NonNull EmptyCallback completionCallback
-    ) {
+    private void downloadBundleOfTypeManifest(@NonNull DownloadBundleOptions options, @NonNull EmptyCallback completionCallback) {
+        String bundleId = options.getBundleId();
         // Create a temporary directory that is deleted once the download completed or failed
         File temporaryDirectory = createTemporaryDownloadDirectory();
         EmptyCallback callback = deleteTemporaryDirectoryOnCompletion(temporaryDirectory, completionCallback);
+        File latestManifestFile = new File(temporaryDirectory, manifestFileName);
+        EmptyCallback addBundleCallback = runOnSuccess(callback, () -> {
+            addBundleOfTypeManifest(bundleId, temporaryDirectory);
+            callback.success();
+        });
+        EmptyCallback downloadFilesCallback = runOnSuccess(callback, () -> {
+            Manifest latestManifest = loadManifest(latestManifestFile);
+            if (latestManifest == null) {
+                throw new Exception(LiveUpdatePlugin.ERROR_MANIFEST_INVALID);
+            }
+            List<ManifestItem> itemsToDownload = copyUnchangedFilesAndListFilesToDownload(latestManifest, temporaryDirectory);
+            downloadBundleFiles(options, itemsToDownload, temporaryDirectory, buildDownloadProgressCallback(bundleId), addBundleCallback);
+        });
         try {
-            // Download the latest manifest
-            downloadBundleFile(
-                downloadUrl,
-                manifestFileName,
-                temporaryDirectory,
-                null,
-                new EmptyCallback() {
-                    @Override
-                    public void success() {
-                        try {
-                            File latestManifestFile = new File(temporaryDirectory, manifestFileName);
-                            Manifest latestManifest = loadManifest(latestManifestFile);
-                            // Load the current manifest
-                            Manifest currentManifest = loadCurrentManifest();
-                            // Compare the manifests
-                            List<ManifestItem> itemsToCopy = new ArrayList<>();
-                            List<ManifestItem> itemsToDownload = new ArrayList<>();
-                            if (currentManifest == null) {
-                                itemsToDownload.addAll(latestManifest.getItems());
-                            } else {
-                                itemsToCopy.addAll(Manifest.findDuplicateItems(latestManifest, currentManifest));
-                                itemsToDownload.addAll(Manifest.findMissingItems(latestManifest, currentManifest));
-                            }
-                            // Copy the files
-                            List<ManifestItem> missingItems = copyCurrentBundleFilesAndReturnFailures(itemsToCopy, temporaryDirectory);
-                            // If items could not be copied, add them to the list of items to download
-                            if (!missingItems.isEmpty()) {
-                                itemsToDownload.addAll(missingItems);
-                            }
-
-                            // Download the files
-                            downloadBundleFiles(
-                                downloadUrl,
-                                itemsToDownload,
-                                temporaryDirectory,
-                                (downloadedBytes, totalBytes) -> {
-                                    DownloadBundleProgressEvent event = new DownloadBundleProgressEvent(
-                                        bundleId,
-                                        downloadedBytes,
-                                        totalBytes
-                                    );
-                                    notifyDownloadBundleProgressListeners(event);
-                                },
-                                new EmptyCallback() {
-                                    @Override
-                                    public void success() {
-                                        try {
-                                            // Add the bundle
-                                            addBundleOfTypeManifest(bundleId, temporaryDirectory);
-                                            callback.success();
-                                        } catch (Exception e) {
-                                            callback.error(e);
-                                        }
-                                    }
-
-                                    @Override
-                                    public void error(@NonNull Exception exception) {
-                                        callback.error(exception);
-                                    }
-                                }
-                            );
-                        } catch (Exception e) {
-                            callback.error(e);
-                        }
-                    }
-
-                    @Override
-                    public void error(@NonNull Exception exception) {
-                        callback.error(exception);
-                    }
-                }
-            );
+            downloadManifestFile(options, latestManifestFile, downloadFilesCallback);
         } catch (Exception e) {
             callback.error(e);
         }
     }
 
-    private void downloadBundleOfTypeZip(
-        @NonNull String bundleId,
-        @Nullable String checksum,
-        @Nullable String signature,
-        @NonNull String downloadUrl,
-        @NonNull EmptyCallback completionCallback
-    ) {
+    private void downloadBundleOfTypeZip(@NonNull DownloadBundleOptions options, @NonNull EmptyCallback completionCallback) {
+        String bundleId = options.getBundleId();
         // Create a temporary directory that is deleted once the download completed or failed
         File temporaryDirectory = createTemporaryDownloadDirectory();
         EmptyCallback callback = deleteTemporaryDirectoryOnCompletion(temporaryDirectory, completionCallback);
         File zipFile = new File(temporaryDirectory, "bundle.zip");
         try {
             // Download the bundle
-            downloadAndVerifyFile(
-                downloadUrl,
+            downloadZipFile(
+                options,
                 zipFile,
-                checksum,
-                signature,
-                (downloadedBytes, totalBytes) -> {
-                    DownloadBundleProgressEvent event = new DownloadBundleProgressEvent(bundleId, downloadedBytes, totalBytes);
-                    notifyDownloadBundleProgressListeners(event);
-                },
+                buildDownloadProgressCallback(bundleId),
                 new EmptyCallback() {
                     @Override
                     public void success() {
@@ -1077,64 +1146,63 @@ public class LiveUpdate {
         }
     }
 
-    private void fetchLatestBundleInternal(
-        @NonNull FetchLatestBundleOptions options,
-        @NonNull NonEmptyCallback<GetLatestBundleResponse> callback
-    ) {
-        try {
-            String appId = requireAppId(options.getAppId());
-            String bundleId = options.getBundleId() == null ? getCurrentBundleId() : options.getBundleId();
-            String channel = options.getChannel() == null ? getChannel() : options.getChannel();
-            String url = new HttpUrl.Builder()
-                .scheme("https")
-                .host(config.getServerDomain())
-                .addPathSegment("v1")
-                .addPathSegment("apps")
-                .addPathSegment(appId)
-                .addPathSegment("bundles")
-                .addPathSegment("latest")
-                .addQueryParameter("appVersionCode", getVersionCodeAsString())
-                .addQueryParameter("appVersionName", getVersionName())
-                .addQueryParameter("bundleId", bundleId)
-                .addQueryParameter("channelName", channel)
-                .addQueryParameter("customId", preferences.getCustomId())
-                .addQueryParameter("deviceId", getDeviceId())
-                .addQueryParameter("osVersion", String.valueOf(Build.VERSION.SDK_INT))
-                .addQueryParameter("platform", "0")
-                .addQueryParameter("pluginVersion", LiveUpdatePlugin.VERSION)
-                .build()
-                .toString();
-            Logger.debug(LiveUpdatePlugin.TAG, "Fetching latest bundle: " + url);
-
-            httpClient.enqueue(
-                url,
-                new NonEmptyCallback<Response>() {
-                    @Override
-                    public void success(@NonNull Response response) {
-                        try {
-                            String responseBodyString = response.body().string();
-                            Logger.debug(LiveUpdatePlugin.TAG, "Latest bundle response: " + responseBodyString);
-                            if (response.isSuccessful()) {
-                                JSONObject responseJson = new JSONObject(responseBodyString);
-                                GetLatestBundleResponse result = new GetLatestBundleResponse(responseJson);
-                                callback.success(result);
-                            } else {
-                                callback.success(null);
-                            }
-                        } catch (Exception e) {
-                            callback.error(e);
-                        }
-                    }
-
-                    @Override
-                    public void error(@NonNull Exception exception) {
-                        callback.error(exception);
-                    }
-                }
-            );
-        } catch (Exception e) {
-            callback.error(e);
+    private void downloadManifestFile(@NonNull DownloadBundleOptions options, @NonNull File manifestFile, @NonNull EmptyCallback callback) {
+        UrlTemplate urlTemplate = options.getUrlTemplate();
+        if (urlTemplate == null) {
+            String url = buildHrefUrl(options.getUrl(), manifestFileName);
+            downloadAndVerifyFile(url, manifestFile, null, null, null, callback);
+            return;
         }
+        httpClient.enqueue(
+            urlTemplate.buildFileUrl(options.getChecksum()),
+            buildDownloadWithUrlTemplateCallback(manifestFile, file -> verifyFirstFileWithUrlTemplate(file, options), null, callback)
+        );
+    }
+
+    private void downloadZipFile(
+        @NonNull DownloadBundleOptions options,
+        @NonNull File zipFile,
+        @NonNull DownloadProgressCallback progressCallback,
+        @NonNull EmptyCallback completionCallback
+    ) {
+        UrlTemplate urlTemplate = options.getUrlTemplate();
+        if (urlTemplate == null) {
+            downloadAndVerifyFile(
+                options.getUrl(),
+                zipFile,
+                options.getChecksum(),
+                options.getSignature(),
+                progressCallback,
+                completionCallback
+            );
+            return;
+        }
+        httpClient.enqueueWithoutCompression(
+            urlTemplate.buildFileUrl(options.getChecksum()),
+            buildDownloadWithUrlTemplateCallback(
+                zipFile,
+                file -> verifyFirstFileWithUrlTemplate(file, options),
+                progressCallback,
+                completionCallback
+            )
+        );
+    }
+
+    @NonNull
+    private NonEmptyCallback<Result> finishSyncOnCompletion(@NonNull NonEmptyCallback<Result> callback) {
+        return new NonEmptyCallback<Result>() {
+            @Override
+            public void success(@NonNull Result result) {
+                syncInProgress = false;
+                callback.success(result);
+            }
+
+            @Override
+            public void error(@NonNull Exception exception) {
+                syncInProgress = false;
+                callback.error(exception);
+            }
+        };
     }
 
     private String[] getDownloadedBundleIds() {
@@ -1250,6 +1318,15 @@ public class LiveUpdate {
         return path;
     }
 
+    @Nullable
+    private UpdateFailure getPendingFailure(@NonNull String appId) {
+        UpdateFailure failure = preferences.getPendingFailure();
+        if (failure == null || !appId.equals(failure.getAppId())) {
+            return null;
+        }
+        return failure;
+    }
+
     /**
      * @return The previous bundle ID or `null` if the default bundle was used.
      */
@@ -1262,17 +1339,68 @@ public class LiveUpdate {
         return (int) PackageInfoCompat.getLongVersionCode(getPackageInfo());
     }
 
+    @NonNull
     private String getVersionName() throws PackageManager.NameNotFoundException {
-        return getPackageInfo().versionName;
+        String versionName = getPackageInfo().versionName;
+        return versionName == null ? "" : versionName;
     }
 
-    private void handleDownloadFailure(@NonNull Exception exception, @NonNull EmptyCallback callback) {
+    private void handleDownloadResponse(
+        @NonNull Response response,
+        @NonNull ResponseBodyHandler bodyHandler,
+        @NonNull EmptyCallback completionCallback
+    ) {
+        try {
+            if (response.isSuccessful()) {
+                bodyHandler.handle(response.body());
+                completionCallback.success();
+            } else {
+                String errorMessage = response.body().string();
+                CustomException exception = CustomExceptions.requestFailed(LiveUpdatePlugin.ERROR_DOWNLOAD_FAILED);
+                Logger.error(LiveUpdatePlugin.TAG, errorMessage, exception);
+                completionCallback.error(exception);
+            }
+        } catch (IOException e) {
+            handleRequestFailure(e, completionCallback);
+        } catch (Exception e) {
+            completionCallback.error(e);
+        }
+    }
+
+    private void handleRequestFailure(@NonNull Exception exception, @NonNull Callback callback) {
         Logger.error(LiveUpdatePlugin.TAG, exception.getMessage(), exception);
         if (exception instanceof SocketTimeoutException) {
-            callback.error(exception);
+            callback.error(CustomExceptions.requestFailed(LiveUpdatePlugin.ERROR_HTTP_TIMEOUT));
+        } else if (exception.getMessage() == null) {
+            callback.error(CustomExceptions.requestFailed(LiveUpdatePlugin.ERROR_UNKNOWN_ERROR));
         } else {
-            callback.error(new Exception(LiveUpdatePlugin.ERROR_DOWNLOAD_FAILED));
+            callback.error(CustomExceptions.requestFailed(exception.getMessage()));
         }
+    }
+
+    private void handleSyncCheckResponse(@NonNull CreateCheckResponse response, @NonNull NonEmptyCallback<Result> callback)
+        throws Exception {
+        CreateCheckResponseBundle bundle = response.getBundle();
+        if (response.getResult() != CheckResult.AVAILABLE || bundle == null) {
+            callback.success(new SyncResult(null, null));
+            return;
+        }
+        String latestBundleId = bundle.getId();
+        if (isBlockedBundleId(latestBundleId)) {
+            Logger.warn(LiveUpdatePlugin.TAG, "Bundle is blocked and will not be downloaded.");
+            callback.success(new SyncResult(null, null));
+            return;
+        }
+        if (hasBundleById(latestBundleId)) {
+            if (latestBundleId.equals(getCurrentBundleId())) {
+                callback.success(new SyncResult(null, null));
+                return;
+            }
+            setNextBundleById(latestBundleId);
+            callback.success(new SyncResult(bundle.getCustomProperties(), latestBundleId));
+            return;
+        }
+        downloadBundleAndRecordFailure(new DownloadBundleOptions(bundle, requireAppId()), buildSyncDownloadCallback(bundle, callback));
     }
 
     private boolean hasBundleById(@NonNull String bundleId) {
@@ -1286,46 +1414,112 @@ public class LiveUpdate {
         return bundleId.equals(currentBundleId) || bundleId.equals(nextBundleId);
     }
 
+    private boolean isChecksumValid(@NonNull File file, @NonNull String checksum) throws Exception {
+        String receivedChecksum = getChecksumForFileAsString(file);
+        return checksum.equals(receivedChecksum);
+    }
+
+    /**
+     * The wait is the time that the server asked for after a 429 or a 503.
+     */
+    private boolean isCheckWaiting(@NonNull String appId) {
+        Long waitEndsAt = checkWaitEndsAt.get(appId);
+        return waitEndsAt != null && SystemClock.elapsedRealtime() < waitEndsAt;
+    }
+
+    private boolean isSignatureValid(@NonNull File file, @NonNull String signature, @NonNull String keyAsString) throws Exception {
+        PublicKey key = createPublicKeyFromString(keyAsString);
+        return isSignatureValid(file, signature, key);
+    }
+
+    private boolean isSignatureValid(@NonNull File file, @NonNull String signature, @NonNull PublicKey key) throws Exception {
+        try {
+            byte[] signatureBytes = Base64.decode(signature, Base64.DEFAULT);
+            Signature sig = Signature.getInstance("SHA256withRSA");
+            sig.initVerify(key);
+            BufferedSource source = Okio.buffer(Okio.source(file));
+            Buffer buffer = new Buffer();
+            for (long bytesRead; (bytesRead = source.read(buffer, 2048)) != -1; ) {
+                sig.update(buffer.readByteArray());
+            }
+            source.close();
+            return sig.verify(signatureBytes);
+        } catch (Exception exception) {
+            Logger.error(LiveUpdatePlugin.TAG, exception.getMessage(), exception);
+            throw new Exception(LiveUpdatePlugin.ERROR_SIGNATURE_VERIFICATION_FAILED);
+        }
+    }
+
+    /**
+     * @return The manifest of the current bundle, or `null` if it has none or it cannot be used.
+     */
     @Nullable
-    private Manifest loadCurrentManifest() throws Exception {
+    private Manifest loadCurrentManifest() throws IOException {
         String currentBundleId = getCurrentBundleId();
         if (currentBundleId == null) {
             AssetManager assets = context.getAssets();
             boolean manifestFileExists = Arrays.asList(assets.list(defaultWebAssetDir)).contains(manifestFileName);
-            if (manifestFileExists) {
-                InputStream inputStream = assets.open(defaultWebAssetDir + "/" + manifestFileName);
-                BufferedSource source = Okio.buffer(Okio.source(inputStream));
-                return loadManifest(source);
-            } else {
+            if (!manifestFileExists) {
                 return null;
             }
-        } else {
-            File currentBundleDirectory = buildBundleDirectoryFor(currentBundleId);
-            File manifestFile = new File(currentBundleDirectory, manifestFileName);
-            if (manifestFile.exists()) {
-                return loadManifest(manifestFile);
-            } else {
-                return null;
-            }
+            return Manifest.parse(readText(Okio.buffer(Okio.source(assets.open(defaultWebAssetDir + "/" + manifestFileName)))));
         }
+        File manifestFile = new File(buildBundleDirectoryFor(currentBundleId), manifestFileName);
+        if (!manifestFile.exists()) {
+            return null;
+        }
+        return loadManifest(manifestFile);
     }
 
-    private Manifest loadManifest(@NonNull BufferedSource source) throws Exception {
-        String jsonAsString = source.readUtf8();
-        JSONArray jsonArray = new JSONArray(jsonAsString);
-        return new Manifest(jsonArray);
+    /**
+     * @return The manifest, or `null` if it cannot be used.
+     */
+    @Nullable
+    private Manifest loadManifest(@NonNull File manifestFile) throws IOException {
+        return Manifest.parse(readText(Okio.buffer(Okio.source(manifestFile))));
     }
 
-    private Manifest loadManifest(@NonNull File file) throws Exception {
-        BufferedSource source = Okio.buffer(Okio.source(file));
-        return loadManifest(source);
+    private void logNoUpdateReason(@NonNull CreateCheckResponse response, int statusCode) {
+        if (statusCode != 200) {
+            Logger.debug(LiveUpdatePlugin.TAG, "No update available. The server answered with status " + statusCode + ".");
+        } else if (response.getResult() == CheckResult.SKIPPED) {
+            Logger.debug(LiveUpdatePlugin.TAG, "No update available. The check was skipped with the reason " + response.getReason() + ".");
+        } else if (response.getResult() == CheckResult.UP_TO_DATE) {
+            Logger.debug(LiveUpdatePlugin.TAG, "The app is up to date.");
+        } else {
+            Logger.debug(LiveUpdatePlugin.TAG, "No update available.");
+        }
     }
 
     private void notifyDownloadBundleProgressListeners(@NonNull final DownloadBundleProgressEvent event) {
         if (plugin == null) {
             return;
         }
+        // The progress cannot be computed without a positive total
+        if (event.getTotalBytes() <= 0) {
+            return;
+        }
         plugin.notifyDownloadBundleProgressListeners(event);
+    }
+
+    @NonNull
+    private CreateCheckResponse parseCheckResponse(@NonNull Response response) throws CustomException, IOException {
+        String body = response.body().string();
+        Logger.debug(LiveUpdatePlugin.TAG, "Check response: " + response.code() + " " + body);
+        CreateCheckResponse checkResponse = CreateCheckResponse.parse(response.code(), response.header("Retry-After"), body);
+        if (checkResponse.getResult() != CheckResult.AVAILABLE) {
+            logNoUpdateReason(checkResponse, response.code());
+        }
+        return checkResponse;
+    }
+
+    private void pauseRollbackTimer() {
+        if (rollbackDeadline == null) {
+            return;
+        }
+        rollbackHandler.removeCallbacksAndMessages(null);
+        remainingRollbackTimeout = Math.max(0, rollbackDeadline - SystemClock.uptimeMillis());
+        rollbackDeadline = null;
     }
 
     private void performAutoUpdate() {
@@ -1357,6 +1551,21 @@ public class LiveUpdate {
     }
 
     @NonNull
+    private String readText(@NonNull BufferedSource source) throws IOException {
+        try (source) {
+            return source.readUtf8();
+        }
+    }
+
+    private void resumeRollbackTimer() {
+        if (remainingRollbackTimeout == null) {
+            return;
+        }
+        scheduleRollback(remainingRollbackTimeout);
+        remainingRollbackTimeout = null;
+    }
+
+    @NonNull
     private String requireAppId() throws Exception {
         return requireAppId(null);
     }
@@ -1371,20 +1580,51 @@ public class LiveUpdate {
     }
 
     private void rollback() {
+        String currentBundleId = getCurrentBundleId();
+        if (currentBundleId == null) {
+            Logger.debug(LiveUpdatePlugin.TAG, "App is not ready. Default bundle is already in use.");
+            return;
+        }
         // Set the rollback flag
         rollbackPerformed = true;
         // Set the new previous bundle ID
-        String currentBundleId = getCurrentBundleId();
         setPreviousBundleId(currentBundleId);
-        // Log the rollback result
-        if (currentBundleId == null) {
-            Logger.debug(LiveUpdatePlugin.TAG, "App is not ready. Default bundle is already in use.");
-        } else {
-            Logger.debug(LiveUpdatePlugin.TAG, "App is not ready. Rolling back to default bundle.");
-            // Rollback to the default bundle
-            setNextBundleById(null);
-            setCurrentBundleById(null);
+        Logger.debug(LiveUpdatePlugin.TAG, "App is not ready. Rolling back to default bundle.");
+        String appId = getAppId();
+        if (appId != null) {
+            preferences.trySetPendingFailure(
+                new UpdateFailure().setAppId(appId).setBundleId(currentBundleId).setReason(FailureReason.READINESS_TIMED_OUT)
+            );
         }
+        // Block the rolled back bundle if enabled
+        if (config.getAutoBlockRolledBackBundles()) {
+            addBlockedBundleId(currentBundleId);
+        }
+        // Rollback to the default bundle
+        setNextBundleById(null);
+        setCurrentBundleById(null);
+    }
+
+    /**
+     * @return A callback that runs the step on success and passes every error, also one of the step, to the given callback.
+     */
+    @NonNull
+    private EmptyCallback runOnSuccess(@NonNull EmptyCallback callback, @NonNull CallbackStep step) {
+        return new EmptyCallback() {
+            @Override
+            public void success() {
+                try {
+                    step.run();
+                } catch (Exception e) {
+                    callback.error(e);
+                }
+            }
+
+            @Override
+            public void error(@NonNull Exception exception) {
+                callback.error(exception);
+            }
+        };
     }
 
     @Nullable
@@ -1532,29 +1772,67 @@ public class LiveUpdate {
         preferences.setPreviousBundleId(bundleId);
     }
 
-    private void startRollbackTimer() {
+    private void scheduleRollback(long delayMillis) {
+        rollbackDeadline = SystemClock.uptimeMillis() + delayMillis;
+        rollbackHandler.postDelayed(() -> {
+            synchronized (this) {
+                rollbackDeadline = null;
+            }
+            rollback();
+        }, delayMillis);
+    }
+
+    private void startCheckWait(@NonNull String appId, long retryAfterMs) {
+        checkWaitEndsAt.put(appId, SystemClock.elapsedRealtime() + retryAfterMs);
+    }
+
+    /** The timer only counts time in the foreground, because a stopped activity may not run JS. */
+    private synchronized void startRollbackTimer() {
         if (config.getReadyTimeout() <= 0) {
             return;
         }
         stopRollbackTimer();
-        rollbackHandler.postDelayed(() -> rollback(), config.getReadyTimeout());
+        if (activityStopped) {
+            remainingRollbackTimeout = (long) config.getReadyTimeout();
+        } else {
+            scheduleRollback(config.getReadyTimeout());
+        }
     }
 
-    private void stopRollbackTimer() {
+    private synchronized void stopRollbackTimer() {
         rollbackHandler.removeCallbacksAndMessages(null);
+        rollbackDeadline = null;
+        remainingRollbackTimeout = null;
     }
 
-    private boolean tryCopyCurrentBundleFile(@NonNull ManifestItem fileToCopy, @NonNull File destinationDirectory) {
+    /**
+     * @return `true` if the file was copied.
+     */
+    private boolean tryCopyCurrentBundleFile(@NonNull String sourceHref, @NonNull File destination) {
         try {
-            copyCurrentBundleFile(fileToCopy, destinationDirectory);
+            copyCurrentBundleFile(sourceHref, destination);
             return true;
         } catch (IOException exception) {
+            Logger.warn(LiveUpdatePlugin.TAG, "Failed to copy file: " + sourceHref);
             return false;
         }
     }
 
     private void tryDeleteDownloadsDirectory() {
         deleteFileRecursively(buildDownloadsDirectory());
+    }
+
+    /**
+     * A current manifest that is missing or cannot be used means that every file is downloaded.
+     */
+    @Nullable
+    private Manifest tryLoadCurrentManifest() {
+        try {
+            return loadCurrentManifest();
+        } catch (IOException exception) {
+            Logger.warn(LiveUpdatePlugin.TAG, "Failed to read the current manifest: " + exception.getMessage());
+            return null;
+        }
     }
 
     private File unzipDownloadedBundle(@NonNull File zipFile) throws IOException {
@@ -1570,53 +1848,42 @@ public class LiveUpdate {
         return destination;
     }
 
-    private boolean verifyChecksumForFile(@NonNull File file, @NonNull String checksum) throws Exception {
-        String receivedChecksum = getChecksumForFileAsString(file);
-        return checksum.equals(receivedChecksum);
+    private void verifyChecksum(@NonNull File file, @NonNull String checksum) throws Exception {
+        boolean verified = isChecksumValid(file, checksum);
+        if (!verified) {
+            throw new Exception(LiveUpdatePlugin.ERROR_CHECKSUM_MISMATCH);
+        }
     }
 
     private void verifyFile(@NonNull File file, @Nullable String checksum, @Nullable String signature) throws Exception {
         String publicKey = config.getPublicKey();
         if (publicKey != null) {
-            // Verify the signature
-            if (signature == null) {
-                throw new Exception(LiveUpdatePlugin.ERROR_SIGNATURE_MISSING);
-            }
-            // Verify the signature
-            boolean verified = verifySignatureForFile(file, signature, publicKey);
-            if (!verified) {
-                throw new Exception(LiveUpdatePlugin.ERROR_SIGNATURE_VERIFICATION_FAILED);
-            }
+            verifySignature(file, signature, publicKey);
         }
         // Verify the checksum
         else if (checksum != null) {
-            // Calculate the checksum
-            boolean verified = verifyChecksumForFile(file, checksum);
-            if (!verified) {
-                throw new Exception(LiveUpdatePlugin.ERROR_CHECKSUM_MISMATCH);
-            }
+            verifyChecksum(file, checksum);
         }
     }
 
-    private boolean verifySignatureForFile(@NonNull File file, @NonNull String signature, @NonNull String keyAsString) throws Exception {
-        PublicKey key = createPublicKeyFromString(keyAsString);
-        return verifySignatureForFile(file, signature, key);
+    /**
+     * Verifies the zip file or the manifest of a bundle with a URL template: the checksum always,
+     * and the signature as well if a public key is configured.
+     */
+    private void verifyFirstFileWithUrlTemplate(@NonNull File file, @NonNull DownloadBundleOptions options) throws Exception {
+        verifyChecksum(file, options.getChecksum());
+        String publicKey = config.getPublicKey();
+        if (publicKey != null) {
+            verifySignature(file, options.getSignature(), publicKey);
+        }
     }
 
-    private boolean verifySignatureForFile(@NonNull File file, @NonNull String signature, @NonNull PublicKey key) throws Exception {
-        try {
-            byte[] signatureBytes = Base64.decode(signature, Base64.DEFAULT);
-            Signature sig = Signature.getInstance("SHA256withRSA");
-            sig.initVerify(key);
-            BufferedSource source = Okio.buffer(Okio.source(file));
-            Buffer buffer = new Buffer();
-            for (long bytesRead; (bytesRead = source.read(buffer, 2048)) != -1; ) {
-                sig.update(buffer.readByteArray());
-            }
-            source.close();
-            return sig.verify(signatureBytes);
-        } catch (Exception exception) {
-            Logger.error(LiveUpdatePlugin.TAG, exception.getMessage(), exception);
+    private void verifySignature(@NonNull File file, @Nullable String signature, @NonNull String publicKey) throws Exception {
+        if (signature == null) {
+            throw new Exception(LiveUpdatePlugin.ERROR_SIGNATURE_MISSING);
+        }
+        boolean verified = isSignatureValid(file, signature, publicKey);
+        if (!verified) {
             throw new Exception(LiveUpdatePlugin.ERROR_SIGNATURE_VERIFICATION_FAILED);
         }
     }

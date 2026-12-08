@@ -21,6 +21,7 @@ The Capacitor Superwall plugin brings remotely-configured paywalls and paywall e
 - 🔗 **Deep Linking**: Handle deep links for paywall campaigns.
 - 🎨 **Customization**: Configure paywall behavior, logging, and appearance.
 - 🤝 **Compatibility**: Works alongside the [PostHog](https://capawesome.io/docs/sdks/capacitor/posthog/) and [Purchases](https://capawesome.io/docs/sdks/capacitor/purchases/) plugins.
+- 📦 **SPM**: Supports Swift Package Manager for iOS.
 - 🔁 **Up-to-date**: Always supports the latest Capacitor version.
 
 Missing a feature? Just [open an issue](https://github.com/capawesome-team/capacitor-plugins/issues) and we'll take a look!
@@ -39,21 +40,16 @@ The Superwall plugin is typically used to monetize an app with subscriptions, fo
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.1.x          | >=8.x.x           | Active support |
+| 0.2.x          | >=9.x.x           | Active support |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Installation
 
 You can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
- Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome/capacitor-superwall` plugin in my project.
+Install the `@capawesome/capacitor-superwall` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/superwall.md. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -64,12 +60,6 @@ npx cap sync
 ```
 
 ### Android
-
-#### Variables
-
-This plugin will use the following project variables (defined in your app's `variables.gradle` file):
-
-- `$superwallAndroidVersion` version of `com.superwall.sdk:superwall-android` (default: `2.6.6`)
 
 #### Manifest
 
@@ -87,6 +77,12 @@ Add the required activities to your `AndroidManifest.xml` file:
 ```
 
 Set your app's theme in the `android:theme` section of the `SuperwallPaywallActivity`.
+
+### iOS
+
+#### CocoaPods
+
+This plugin does not support CocoaPods. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate.
 
 ## Configuration
 

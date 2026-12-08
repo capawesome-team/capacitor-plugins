@@ -21,21 +21,16 @@ The Formbricks plugin is typically used to collect user feedback directly in you
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.1.x          | >=8.x.x           | Active support |
+| 0.2.x          | >=9.x.x           | Active support |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Installation
 
 You can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
- Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome/capacitor-formbricks` plugin in my project.
+Install the `@capawesome/capacitor-formbricks` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/formbricks.md. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -46,14 +41,6 @@ npx cap sync
 ```
 
 ### Android
-
-#### Variables
-
-If needed, you can define the following project variable in your app's `variables.gradle` file to change the default version of the dependency:
-
-- `$formbricksAndroidVersion` version of `com.formbricks:android` (default: `1.2.0`)
-
-This can be useful if you encounter dependency conflicts with other plugins in your project.
 
 #### Data Binding
 
@@ -69,20 +56,15 @@ android {
 
 ### iOS
 
-#### Minimum Deployment Target
+#### CocoaPods
 
-If you are using **Swift Package Manager**, make sure that your iOS deployment target is set to at least `16.6` in your Xcode project settings (usually in `ios/App/App.xcodeproj`):
+This plugin does not support CocoaPods. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate.
 
-```diff
--IPHONEOS_DEPLOYMENT_TARGET = 15.0
-+IPHONEOS_DEPLOYMENT_TARGET = 16.6
-```
+#### Swift Package Manager
 
-If you are using **CocoaPods**, make sure that your iOS deployment target is set to at least `16.6` in your `Podfile`:
+Make sure that you use version `9.1.1` or later of the Capacitor CLI (`@capacitor/cli`). Then run `npx cap sync ios` once. Older versions of the Capacitor CLI cannot resolve the Formbricks iOS SDK.
 
-```ruby
-platform :ios, '16.6'
-```
+Formbricks names iOS 16.4 as the minimum version for its iOS SDK.
 
 ## Configuration
 
@@ -380,7 +362,7 @@ Make sure that `setup(...)` has been called first, since it must be called befor
 
 ### Why does my iOS build fail after installing the plugin?
 
-The Formbricks iOS SDK requires an iOS deployment target of at least `16.6`. Make sure that your deployment target is set accordingly in your Xcode project settings or `Podfile`, as described in the [Installation](#installation) section.
+Make sure that your app uses Swift Package Manager and version `9.1.1` or later of the Capacitor CLI, as described in the [Installation](#installation) section.
 
 ### Why does my Android build fail after installing the plugin?
 

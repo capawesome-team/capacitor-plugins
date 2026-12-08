@@ -39,7 +39,8 @@ The In-App Browser plugin is typically used whenever an app needs to display web
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.x.x          | >=8.x.x           | Active support |
+| 0.3.x          | >=9.x.x           | Active support |
+| 0.2.x          | 8.x.x             | Deprecated     |
 
 ## Demo
 
@@ -50,16 +51,10 @@ The In-App Browser plugin is typically used whenever an app needs to display web
 ## Installation
 
 You can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
- Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome/capacitor-in-app-browser` plugin in my project.
+Install the `@capawesome/capacitor-in-app-browser` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/in-app-browser.md. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -75,7 +70,7 @@ npx cap sync
 
 This plugin will use the following project variables (defined in your app’s `variables.gradle` file):
 
-- `$androidxBrowserVersion` version of `androidx.browser:browser` (default: `1.9.0`)
+- `$androidxBrowserVersion` version of `androidx.browser:browser` (default: `1.10.0`)
 
 #### Permissions
 
@@ -699,6 +694,7 @@ Remove all listeners for this plugin.
 
 | Prop                                  | Type                                                                                | Description                                                                                                                                                                                                                                                        | Default               | Since |
 | ------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------- | ----- |
+| **`acceptThirdPartyCookies`**         | <code>boolean</code>                                                                | Whether or not the web view accepts third-party cookies. Only available on Android.                                                                                                                                                                                | <code>false</code>    | 0.2.3 |
 | **`android`**                         | <code><a href="#openinwebviewandroidoptions">OpenInWebViewAndroidOptions</a></code> | Options that are only applied on Android. Only available on Android.                                                                                                                                                                                               |                       | 0.1.0 |
 | **`dataStore`**                       | <code><a href="#webviewdatastore">WebViewDataStore</a></code>                       | The data store to use for the web view. On Android, this option is ignored. The web view always uses the app-global (`shared`) data store. Only available on iOS.                                                                                                  | <code>'shared'</code> | 0.1.0 |
 | **`headers`**                         | <code>{ [key: string]: string; }</code>                                             | Additional HTTP headers to send with the initial request.                                                                                                                                                                                                          |                       | 0.1.0 |
@@ -831,7 +827,7 @@ window.addEventListener('capacitorInAppBrowserMessage', event => {
 The three browser modes behave differently on each platform. Keep the following differences in mind:
 
 - **System browser**: Tracking the visited URLs is not possible by design. If you need the `browserNavigationCompleted` or `browserUrlChanged` event, use the `openInWebView(...)` method instead. On Android, the `browserPageLoaded` event is not emitted for the system browser and the `browserClosed` event is emitted when the user returns to the app.
-- **Embedded web view**: The web view always uses the app-global (`shared`) data store on Android. The `dataStore` option is only supported on iOS. On iOS, hiding the toolbar removes the close button, so the browser can then only be closed using the `close(...)` method.
+- **Embedded web view**: The web view always uses the app-global (`shared`) data store on Android. The `dataStore` option is only supported on iOS. Third-party cookies are blocked on Android unless the `acceptThirdPartyCookies` option is set. On iOS, hiding the toolbar removes the close button, so the browser can then only be closed using the `close(...)` method.
 - **External browser**: The browser is opened in a separate app. For this reason, no events are emitted and the `close(...)` method has no effect.
 
 ## FAQ

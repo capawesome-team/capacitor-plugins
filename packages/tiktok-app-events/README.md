@@ -37,21 +37,16 @@ The TikTok App Events plugin is typically used to measure and optimize TikTok ad
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.x.x          | >=8.x.x           | Active support |
+| 0.2.x          | >=9.x.x           | Active support |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Installation
 
 You can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
-Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome/capacitor-tiktok-app-events` plugin in my project.
+Install the `@capawesome/capacitor-tiktok-app-events` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/tiktok-app-events.md. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -68,22 +63,21 @@ This plugin requires a [TikTok for Business](https://ads.tiktok.com/) account. C
 
 ### Android
 
-The [TikTok App Events SDK for Android](https://github.com/tiktok/tiktok-business-android-sdk) is resolved from [JitPack](https://jitpack.io/). The plugin already declares the JitPack repository in its `build.gradle` file. If your project restricts repository declarations to the settings file (e.g. via `dependencyResolutionManagement` with `FAIL_ON_PROJECT_REPOS`), add the JitPack repository to your `settings.gradle` file:
+#### Repositories
+
+The [TikTok App Events SDK for Android](https://github.com/tiktok/tiktok-business-android-sdk) is not published on Maven Central. Add the [JitPack](https://jitpack.io/) repository to the `allprojects` block in your project's `android/build.gradle` file:
 
 ```groovy
-dependencyResolutionManagement {
+allprojects {
     repositories {
-        maven { url 'https://jitpack.io' }
+        google()
+        mavenCentral()
+        maven { url = 'https://jitpack.io' }
     }
 }
 ```
 
-#### Variables
-
-This plugin will use the following project variables (defined in your app's `variables.gradle` file):
-
-- `$tiktokBusinessSdkVersion` version of `com.github.tiktok:tiktok-business-android-sdk` (default: `1.7.1`)
-- `$installReferrerVersion` version of `com.android.installreferrer:installreferrer` (default: `2.2`)
+If your project declares its repositories in the `android/settings.gradle` file instead (via `dependencyResolutionManagement`), add the repository there.
 
 ### iOS
 

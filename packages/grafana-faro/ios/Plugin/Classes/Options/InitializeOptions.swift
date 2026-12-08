@@ -30,6 +30,18 @@ import Foundation
         self.view = try (call.getObject("view")).map { try ViewMetadata(source: $0) }
     }
 
+    init(url: URL, apiKey: String?, app: AppMetadata, instrumentations: InstrumentationsOptions) {
+        self.apiKey = apiKey
+        self.app = app
+        self.instrumentations = instrumentations
+        self.paused = false
+        self.sessionAttributes = nil
+        self.sessionSamplingRate = 1.0
+        self.url = url
+        self.user = nil
+        self.view = nil
+    }
+
     func getApiKey() -> String? {
         return apiKey
     }

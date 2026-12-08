@@ -17,7 +17,6 @@ import UIKit
         open(url, completion: completion)
     }
 
-    @available(iOS 16.0, *)
     @objc public func openNotificationSettings(completion: @escaping (Error?) -> Void) {
         guard let url = URL(string: UIApplication.openNotificationSettingsURLString) else {
             completion(CustomError.openFailed)

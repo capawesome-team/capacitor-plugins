@@ -20,22 +20,17 @@ The RealtimeKit plugin is typically used to add real-time meetings to an app, fo
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.2.x          | >=8.x.x           | Active support |
+| 0.3.x          | >=9.x.x           | Active support |
+| 0.2.x          | 8.x.x             | Deprecated     |
 | 0.1.x          | 7.x.x             | Deprecated     |
 
 ## Installation
 
 You can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
- Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome/capacitor-realtimekit` plugin in my project.
+Install the `@capawesome/capacitor-realtimekit` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/realtimekit.md. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -47,15 +42,13 @@ npx cap sync
 
 ### Android
 
-This plugin is supported on Android SDK +24.
-
-#### Variables
-
-This plugin will use the following project variables (defined in your app’s `variables.gradle` file):
-
-- `$realtimekitUiVersion` version of `com.cloudflare.realtimekit:ui-android` (default: `0.3.1`)
+This plugin is supported on Android SDK 26 and newer.
 
 ### iOS
+
+#### CocoaPods
+
+This plugin does not support CocoaPods. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate.
 
 #### Privacy Descriptions
 
@@ -189,7 +182,7 @@ You must add privacy descriptions for Bluetooth, camera, microphone, and photo l
 
 ### Which Android versions are supported?
 
-The plugin is supported on Android SDK 24 and newer. It also uses the `$realtimekitUiVersion` project variable to control the version of the `com.cloudflare.realtimekit:ui-android` dependency.
+The plugin is supported on Android SDK 26 and newer.
 
 ### Is this an official Cloudflare plugin?
 

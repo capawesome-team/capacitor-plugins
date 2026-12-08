@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.1.15
+
+### Patch Changes
+
+- [`89673029013c5a713f38a9c4a4659eb137bdc82d`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/89673029013c5a713f38a9c4a4659eb137bdc82d) ([#725](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/725)): fix(ios): `login(...)` and `logout(...)` no longer reject with `Unable to open Safari.` in the `EXTERNAL` browser mode when the browser opens
+
+## 0.1.14
+
+### Patch Changes
+
+- [`94763e9aaf1121abc16770780fc8693da0b77327`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/94763e9aaf1121abc16770780fc8693da0b77327) ([#717](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/717)): fix(web): report `INVALID_ID_TOKEN` instead of `UNIMPLEMENTED` for an ID token without a payload part
+
+- [`94763e9aaf1121abc16770780fc8693da0b77327`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/94763e9aaf1121abc16770780fc8693da0b77327) ([#717](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/717)): fix: set the error code on `error.code`, not only on `error.data.code`
+
+## 0.1.13
+
+### Patch Changes
+
+- [`df93c0829a0f4ca7bb6f34fe79cf14a8ff04f1bc`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/df93c0829a0f4ca7bb6f34fe79cf14a8ff04f1bc) ([#687](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/687)): feat(ios): add `additionalRedirectUrls` option to `login(...)` and `logout(...)` to accept the callback on a fallback URL
+
+- [`df93c0829a0f4ca7bb6f34fe79cf14a8ff04f1bc`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/df93c0829a0f4ca7bb6f34fe79cf14a8ff04f1bc) ([#687](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/687)): feat(ios): add `browserMode` option to `login(...)` and `logout(...)` to open the page in the external browser
+
+- [`df93c0829a0f4ca7bb6f34fe79cf14a8ff04f1bc`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/df93c0829a0f4ca7bb6f34fe79cf14a8ff04f1bc) ([#687](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/687)): fix(ios): reject a pending `login(...)` or `logout(...)` call with `USER_CANCELED` when a new one starts
+
+- [`df93c0829a0f4ca7bb6f34fe79cf14a8ff04f1bc`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/df93c0829a0f4ca7bb6f34fe79cf14a8ff04f1bc) ([#687](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/687)): fix(ios): send the token request once the app is active and retry once after a lost connection
+
+- [`df93c0829a0f4ca7bb6f34fe79cf14a8ff04f1bc`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/df93c0829a0f4ca7bb6f34fe79cf14a8ff04f1bc) ([#687](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/687)): feat(ios): accept the callback on a universal link
+
 ## 0.1.12
 
 ### Patch Changes

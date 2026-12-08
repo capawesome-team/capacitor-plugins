@@ -33,21 +33,16 @@ The Settings Launcher plugin is typically used to guide users to the right syste
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.x.x          | >=8.x.x           | Active support |
+| 9.x.x          | >=9.x.x           | Active support |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Installation
 
 You can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
- Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome/capacitor-settings-launcher` plugin in my project.
+Install the `@capawesome/capacitor-settings-launcher` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/settings-launcher.md. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -60,10 +55,6 @@ npx cap sync
 ### Android
 
 No additional configuration is required for this plugin.
-
-### iOS
-
-The `openNotificationSettings(...)` method requires iOS 16 or later. On older versions, the call rejects as unavailable.
 
 ## Configuration
 
@@ -87,7 +78,7 @@ const openAppSettings = async () => {
 
 ### Open the notification settings of your app
 
-Open your app's notification settings screen, for example when the user has disabled notifications. On iOS, this method requires iOS 16 or later and rejects on older versions. Only available on Android and iOS:
+Open your app's notification settings screen, for example when the user has disabled notifications. Only available on Android and iOS:
 
 ```typescript
 import { SettingsLauncher } from '@capawesome/capacitor-settings-launcher';
@@ -171,8 +162,6 @@ openNotificationSettings() => Promise<void>
 
 Open the notification settings screen of your app.
 
-On iOS, this method requires iOS 16 or later and rejects on older versions.
-
 Only available on Android and iOS.
 
 **Since:** 0.1.0
@@ -254,7 +243,7 @@ On iOS, `openAppSettings()` and `openNotificationSettings()` cover the officiall
 
 This plugin deliberately does **not** provide deep links into specific iOS system settings sections (e.g. Wi-Fi, Bluetooth, Location). Those links rely on the private `App-Prefs:` URL scheme, which is not part of the public iOS API. Apps that use it risk rejection during App Store review, and Apple may break it without notice between iOS releases.
 
-Instead, this plugin only uses official Apple APIs: `UIApplication.openSettingsURLString` (your app's settings) and `openNotificationSettingsURLString` (your app's notification settings, iOS 16+). This is a deliberate design decision to keep your app App Store safe.
+Instead, this plugin only uses official Apple APIs: `UIApplication.openSettingsURLString` (your app's settings) and `openNotificationSettingsURLString` (your app's notification settings). This is a deliberate design decision to keep your app App Store safe.
 
 ## FAQ
 
@@ -273,10 +262,6 @@ Use the [Permissions](https://capawesome.io/docs/sdks/capacitor/permissions/) pl
 ### Why can't I open specific iOS settings sections like Wi-Fi or Bluetooth?
 
 Deep links into specific iOS system settings sections rely on the private `App-Prefs:` URL scheme, which is not part of the public iOS API. Apps that use it risk rejection during App Store review, and Apple may break it without notice between iOS releases. This plugin deliberately only uses official Apple APIs to keep your app App Store safe (see [iOS and the `App-Prefs:` URL scheme](#ios-and-the-app-prefs-url-scheme)).
-
-### Why does `openNotificationSettings` reject on iOS?
-
-The `openNotificationSettings(...)` method requires iOS 16 or later. On older iOS versions, the call rejects as unavailable. The `openAppSettings()` method works on all supported iOS versions and also gives users access to the notification settings of your app.
 
 ### Which Android settings screens can I open?
 

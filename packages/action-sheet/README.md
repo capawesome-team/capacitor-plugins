@@ -34,7 +34,8 @@ The Action Sheet plugin is typically used to let the user choose between several
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.x.x          | >=8.x.x           | Active support |
+| 0.3.x          | >=9.x.x           | Active support |
+| 0.2.x          | 8.x.x             | Deprecated     |
 
 ## Demo
 
@@ -45,16 +46,10 @@ The Action Sheet plugin is typically used to let the user choose between several
 ## Installation
 
 You can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
- Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome/capacitor-action-sheet` plugin in my project.
+Install the `@capawesome/capacitor-action-sheet` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/action-sheet.md. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -70,7 +65,7 @@ npx cap sync
 
 This plugin will use the following project variables (defined in your app's `variables.gradle` file):
 
-- `$androidxMaterialVersion` version of `com.google.android.material:material` (default: `1.12.0`)
+- `$androidxMaterialVersion` version of `com.google.android.material:material` (default: `1.14.0`)
 
 ### iOS
 

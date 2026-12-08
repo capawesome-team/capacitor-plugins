@@ -529,6 +529,36 @@ export interface PlayerOptions {
    */
   fullscreen?: boolean;
   /**
+   * The host from which the player is loaded.
+   *
+   * Set to `https://www.youtube-nocookie.com` to use YouTube's
+   * [privacy-enhanced mode](https://support.google.com/youtube/answer/171780).
+   *
+   * Must be either `https://www.youtube.com` or `https://www.youtube-nocookie.com`.
+   *
+   * Note that privacy-enhanced mode does not prevent YouTube from storing
+   * cookies on the device, because the IFrame Player API script is always
+   * loaded from `https://www.youtube.com`.
+   *
+   * @default 'https://www.youtube.com'
+   * @since 0.1.2
+   * @example 'https://www.youtube-nocookie.com'
+   */
+  host?: string;
+  /**
+   * The language of the player interface as an
+   * [ISO 639-1 two-letter language code](https://www.loc.gov/standards/iso639-2/php/code_list.php)
+   * or a fully specified locale, such as `de` or `pt-BR`.
+   *
+   * If not provided, the player uses the device language.
+   *
+   * Only available on iOS and Web.
+   *
+   * @since 0.1.4
+   * @example 'de'
+   */
+  hl?: string;
+  /**
    * Whether video annotations are shown by default.
    *
    * @default false

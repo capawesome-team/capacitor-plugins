@@ -178,16 +178,13 @@ public class ForegroundServicePlugin extends Plugin {
     @PluginMethod
     public void requestManageOverlayPermission(PluginCall call) {
         try {
-            if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                if (Settings.canDrawOverlays(getContext().getApplicationContext())) {
-                    return;
-                }
-                String packageName = getContext().getPackageName();
-                Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + packageName));
-                startActivityForResult(call, intent, REQUEST_MANAGE_OVERLAY_PERMISSION_CALLBACK_NAME);
-            } else {
-                call.resolve();
+            if (Settings.canDrawOverlays(getContext().getApplicationContext())) {
+                checkManageOverlayPermission(call);
+                return;
             }
+            String packageName = getContext().getPackageName();
+            Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + packageName));
+            startActivityForResult(call, intent, REQUEST_MANAGE_OVERLAY_PERMISSION_CALLBACK_NAME);
         } catch (Exception exception) {
             call.reject(exception.getMessage());
             Logger.error(ForegroundServicePlugin.TAG, exception.getMessage(), exception);
@@ -197,10 +194,7 @@ public class ForegroundServicePlugin extends Plugin {
     @PluginMethod
     public void checkManageOverlayPermission(PluginCall call) {
         try {
-            boolean granted = true;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                granted = Settings.canDrawOverlays(getContext().getApplicationContext());
-            }
+            boolean granted = Settings.canDrawOverlays(getContext().getApplicationContext());
 
             JSObject result = new JSObject();
             result.put("granted", granted);
@@ -214,10 +208,6 @@ public class ForegroundServicePlugin extends Plugin {
     @PluginMethod
     public void createNotificationChannel(PluginCall call) {
         try {
-            if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) {
-                call.unavailable();
-                return;
-            }
             NotificationChannel notificationChannel = ForegroundServiceHelper.createNotificationChannelFromPluginCall(
                 call,
                 getContext().getPackageName()
@@ -237,10 +227,6 @@ public class ForegroundServicePlugin extends Plugin {
     @PluginMethod
     public void deleteNotificationChannel(PluginCall call) {
         try {
-            if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) {
-                call.unavailable();
-                return;
-            }
             String id = call.getString("id");
             if (id == null) {
                 call.reject(ERROR_ID_MISSING);

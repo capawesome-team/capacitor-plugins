@@ -11,50 +11,19 @@ import Foundation
         self.config = config
     }
 
-    @objc public func presentDatetimePicker(date: Date, minDate: Date?, maxDate: Date?, locale: Locale?, cancelButtonText: String, doneButtonText: String, theme: String?, minuteInterval: Int, completion: @escaping (Date?, ErrorCode) -> Void) {
-        closeKeyboard()
-        DispatchQueue.main.asyncAfter(deadline: .now() + waitForKeyboardCloseSeconds) {
-            RPicker.selectDate(title: "", cancelText: cancelButtonText, doneText: doneButtonText, datePickerMode: .dateAndTime, selectedDate: date,
-                               minDate: minDate, maxDate: maxDate, locale: locale, theme: self.getTheme(unconvertedTheme: theme),
-                               minuteInterval: minuteInterval, presenter: self.plugin.bridge?.viewController, completion: { (date, errorCode) in
-                                completion(date, errorCode)
-                               })
-        }
-    }
-
-    @objc public func presentDatePicker(date: Date, minDate: Date?, maxDate: Date?, locale: Locale?, cancelButtonText: String, doneButtonText: String, theme: String?, completion: @escaping (Date?, ErrorCode) -> Void) {
-        closeKeyboard()
-        DispatchQueue.main.asyncAfter(deadline: .now() + waitForKeyboardCloseSeconds) {
-            RPicker.selectDate(title: "", cancelText: cancelButtonText, doneText: doneButtonText,
-                               datePickerMode: .date, selectedDate: date, minDate: minDate, maxDate: maxDate, locale: locale,
-                               theme: self.getTheme(unconvertedTheme: theme), presenter: self.plugin.bridge?.viewController,
-                               completion: { (date, errorCode) in
-                                completion(date, errorCode)
-                               })
-        }
-    }
-
-    @objc public func presentMonthPicker(date: Date, minDate: Date?, maxDate: Date?, locale: Locale?, cancelButtonText: String, doneButtonText: String, theme: String?, completion: @escaping (Date?, ErrorCode) -> Void) {
-        closeKeyboard()
-        DispatchQueue.main.asyncAfter(deadline: .now() + waitForKeyboardCloseSeconds) {
-            MonthPicker.selectMonth(cancelText: cancelButtonText, doneText: doneButtonText, selectedDate: date,
-                                    minDate: minDate, maxDate: maxDate, locale: locale,
-                                    theme: self.getTheme(unconvertedTheme: theme), presenter: self.plugin.bridge?.viewController,
-                                    completion: { (date, errorCode) in
-                                        completion(date, errorCode)
-                                    })
-        }
-    }
-
-    @objc public func presentTimePicker(date: Date, locale: Locale?, cancelButtonText: String, doneButtonText: String, theme: String?, minuteInterval: Int, completion: @escaping (Date?, ErrorCode) -> Void) {
-        closeKeyboard()
-        DispatchQueue.main.asyncAfter(deadline: .now() + waitForKeyboardCloseSeconds) {
-            RPicker.selectDate(title: "", cancelText: cancelButtonText, doneText: doneButtonText,
-                               datePickerMode: .time, selectedDate: date, locale: locale, style: DatetimePickerStyle.wheel,
-                               theme: self.getTheme(unconvertedTheme: theme), minuteInterval: minuteInterval,
-                               presenter: self.plugin.bridge?.viewController, completion: { (date, errorCode) in
-                                completion(date, errorCode)
-                               })
+    @objc public func present(_ options: PresentOptions, completion: @escaping (Date?, ErrorCode) -> Void) {
+        switch options.mode {
+        case "date":
+            presentDatePicker(options, completion: completion)
+        case "datetime":
+            presentDatetimePicker(options, completion: completion)
+        case "month":
+            presentMonthPicker(options, completion: completion)
+        case "time":
+            presentTimePicker(options, completion: completion)
+        default:
+            // PresentOptions rejects every other mode.
+            break
         }
     }
 
@@ -74,6 +43,54 @@ import Foundation
             theme = overrideConfig
         }
         return theme
+    }
+
+    private func presentDatePicker(_ options: PresentOptions, completion: @escaping (Date?, ErrorCode) -> Void) {
+        closeKeyboard()
+        DispatchQueue.main.asyncAfter(deadline: .now() + waitForKeyboardCloseSeconds) {
+            RPicker.selectDate(title: "", cancelText: options.cancelButtonText, doneText: options.doneButtonText,
+                               datePickerMode: .date, selectedDate: options.date, minDate: options.minDate, maxDate: options.maxDate,
+                               locale: options.locale, theme: self.getTheme(unconvertedTheme: options.theme),
+                               presenter: self.plugin.bridge?.viewController, completion: { (date, errorCode) in
+                                completion(date, errorCode)
+                               })
+        }
+    }
+
+    private func presentDatetimePicker(_ options: PresentOptions, completion: @escaping (Date?, ErrorCode) -> Void) {
+        closeKeyboard()
+        DispatchQueue.main.asyncAfter(deadline: .now() + waitForKeyboardCloseSeconds) {
+            RPicker.selectDate(title: "", cancelText: options.cancelButtonText, doneText: options.doneButtonText,
+                               datePickerMode: .dateAndTime, selectedDate: options.date, minDate: options.minDate, maxDate: options.maxDate,
+                               locale: options.locale, theme: self.getTheme(unconvertedTheme: options.theme), minuteInterval: options.minuteInterval,
+                               presenter: self.plugin.bridge?.viewController, completion: { (date, errorCode) in
+                                completion(date, errorCode)
+                               })
+        }
+    }
+
+    private func presentMonthPicker(_ options: PresentOptions, completion: @escaping (Date?, ErrorCode) -> Void) {
+        closeKeyboard()
+        DispatchQueue.main.asyncAfter(deadline: .now() + waitForKeyboardCloseSeconds) {
+            MonthPicker.selectMonth(cancelText: options.cancelButtonText, doneText: options.doneButtonText, selectedDate: options.date,
+                                    minDate: options.minDate, maxDate: options.maxDate, locale: options.locale,
+                                    theme: self.getTheme(unconvertedTheme: options.theme), presenter: self.plugin.bridge?.viewController,
+                                    completion: { (date, errorCode) in
+                                        completion(date, errorCode)
+                                    })
+        }
+    }
+
+    private func presentTimePicker(_ options: PresentOptions, completion: @escaping (Date?, ErrorCode) -> Void) {
+        closeKeyboard()
+        DispatchQueue.main.asyncAfter(deadline: .now() + waitForKeyboardCloseSeconds) {
+            RPicker.selectDate(title: "", cancelText: options.cancelButtonText, doneText: options.doneButtonText,
+                               datePickerMode: .time, selectedDate: options.date, locale: options.locale, style: DatetimePickerStyle.wheel,
+                               theme: self.getTheme(unconvertedTheme: options.theme), minuteInterval: options.minuteInterval,
+                               presenter: self.plugin.bridge?.viewController, completion: { (date, errorCode) in
+                                completion(date, errorCode)
+                               })
+        }
     }
 
     @objc public func cancel() {

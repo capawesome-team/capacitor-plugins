@@ -20,21 +20,16 @@ The App Review plugin is typically used to collect more app store ratings and re
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 8.x.x          | >=8.x.x           | Active support |
+| 9.x.x          | >=9.x.x           | Active support |
+| 8.x.x          | 8.x.x             | Deprecated     |
 
 ## Installation
 
 You can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
- Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome/capacitor-app-review` plugin in my project.
+Install the `@capawesome/capacitor-app-review` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/app-review.md. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -43,16 +38,6 @@ If you prefer **Manual Setup**, install the plugin by running the following comm
 npm install @capawesome/capacitor-app-review
 npx cap sync
 ```
-
-### Android
-
-#### Variables
-
-If needed, you can define the following project variable in your app’s `variables.gradle` file to change the default version of the dependency:
-
-- `$androidPlayReviewVersion` version of `com.google.android.play:review` (default: `2.0.2`)
-
-This can be useful if you encounter dependency conflicts with other plugins in your project.
 
 ## Configuration
 
@@ -64,7 +49,7 @@ The following examples show how to request an in-app review and open the app sto
 
 ### Request an in-app review
 
-Show the native in-app review dialog so the user can rate your app without leaving it. Note that on iOS, review requests are limited to 3 requests per year. Only available on Android, and on iOS 14 and later:
+Show the native in-app review dialog so the user can rate your app without leaving it. Note that on iOS, review requests are limited to 3 requests per year. Only available on Android and iOS:
 
 ```typescript
 import { AppReview } from '@capawesome/capacitor-app-review';
@@ -128,7 +113,7 @@ Request an in-app review.
 
 **Attention**: On iOS, review requests are limited to 3 requests per year.
 
-Only available on Android and iOS (14+).
+Only available on Android and iOS.
 
 **Since:** 6.0.0
 
@@ -174,7 +159,7 @@ You need to follow the instructions provided by the respective platform, since i
 
 ### Which platforms are supported?
 
-The plugin supports Android and iOS. The `requestReview()` method requires iOS 14 or later, and the `openAppStore(...)` method is available on Android and iOS.
+The plugin supports Android and iOS.
 
 ### Can I use this plugin with Ionic, React, Vue or Angular?
 

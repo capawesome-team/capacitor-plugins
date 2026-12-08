@@ -39,7 +39,8 @@ The Google Sign-In plugin is typically used wherever users should sign in with t
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.1.x          | >=8.x.x           | Active support |
+| 9.x.x          | >=9.x.x           | Active support |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Guides 
 
@@ -48,16 +49,10 @@ The Google Sign-In plugin is typically used wherever users should sign in with t
 ## Installation
 
 You can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
- Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome/capacitor-google-sign-in` plugin in my project.
+Install the `@capawesome/capacitor-google-sign-in` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/google-sign-in.md. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -89,9 +84,7 @@ Add an OAuth client for every fingerprint you want to support. A missing fingerp
 
 This plugin will use the following project variables (defined in your app's `variables.gradle` file):
 
-- `$androidxCredentialsVersion` version of `androidx.credentials:credentials` (default: `1.5.0`)
-- `$googleIdVersion` version of `com.google.android.libraries.identity.googleid:googleid` (default: `1.1.1`)
-- `$playServicesAuthVersion` version of `com.google.android.gms:play-services-auth` (default: `21.5.0`)
+- `$androidxCredentialsVersion` version of `androidx.credentials:credentials` (default: `1.6.0`)
 
 ### iOS
 
@@ -124,7 +117,7 @@ No configuration required for this plugin.
 
 ## Usage
 
-The following examples show how to initialize the plugin, sign in and sign out a user, and complete the sign-in flow on the Web.
+The following examples show how to initialize the plugin, sign in and sign out a user, get an access token, and complete the sign-in flow on the Web.
 
 ### Initialize the plugin
 
@@ -171,6 +164,29 @@ const signIn = async () => {
 };
 ```
 
+### Get an access token
+
+Get an access token for the given scopes, for example to call a Google API after the previous access token has expired. No UI is shown if the user has already granted the scopes. Otherwise, the consent screen is shown, so only call this method while the app is in the foreground. Only available on Android and iOS:
+
+```typescript
+import { ErrorCode, GoogleSignIn } from '@capawesome/capacitor-google-sign-in';
+
+const authorize = async () => {
+  try {
+    const result = await GoogleSignIn.authorize({
+      scopes: ['https://www.googleapis.com/auth/drive.appdata'],
+    });
+    console.log(result.accessToken);
+  } catch (error) {
+    if (error.code === ErrorCode.AuthorizationCanceled) {
+      console.log('The user canceled the authorization flow.');
+    } else {
+      console.log('Another error occurred:', error);
+    }
+  }
+};
+```
+
 ### Complete the sign-in flow on the Web
 
 On Web, the app is redirected back to the `redirectUrl` after the user signs in. Call `handleRedirectCallback()` there to exchange the authorization code for tokens and complete the sign-in flow. Only available on Web:
@@ -209,6 +225,7 @@ const signOut = async () => {
 
 <docgen-index>
 
+* [`authorize(...)`](#authorize)
 * [`handleRedirectCallback()`](#handleredirectcallback)
 * [`initialize(...)`](#initialize)
 * [`signIn(...)`](#signin)
@@ -219,6 +236,41 @@ const signOut = async () => {
 
 <docgen-api>
 <!--Update the source file JSDoc comments and rerun docgen to update the docs below-->
+
+### authorize(...)
+
+```typescript
+authorize(options: AuthorizeOptions) => Promise<AuthorizeResult>
+```
+
+Request an access token for the given scopes.
+
+No UI is shown if the user has already granted the scopes.
+Otherwise, the consent screen is shown.
+Use this method to get a new access token after the previous one has expired,
+without having to sign in again.
+
+On iOS, the previous sign-in is restored. If there is no previous sign-in
+or it is no longer valid, the sign-in screen is shown.
+
+Since the consent screen may be shown, this method should only be called
+while the app is in the foreground.
+
+Only one `signIn()` or `authorize(...)` call can run at a time.
+A call made while another one is running rejects.
+
+Only available on Android and iOS.
+
+| Param         | Type                                                          |
+| ------------- | ------------------------------------------------------------- |
+| **`options`** | <code><a href="#authorizeoptions">AuthorizeOptions</a></code> |
+
+**Returns:** <code>Promise&lt;<a href="#authorizeresult">AuthorizeResult</a>&gt;</code>
+
+**Since:** 9.0.0
+
+--------------------
+
 
 ### handleRedirectCallback()
 
@@ -272,6 +324,9 @@ The promise will never resolve on Web. After the user signs in,
 the app will be redirected back to the `redirectUrl`.
 Use `handleRedirectCallback()` to complete the sign-in flow.
 
+On Android and iOS, only one `signIn()` or `authorize(...)` call can run
+at a time. A call made while another one is running rejects.
+
 | Param         | Type                                                    |
 | ------------- | ------------------------------------------------------- |
 | **`options`** | <code><a href="#signinoptions">SignInOptions</a></code> |
@@ -301,6 +356,20 @@ On Web, this is a no-op.
 
 
 ### Interfaces
+
+
+#### AuthorizeResult
+
+| Prop              | Type                | Description                                 | Since |
+| ----------------- | ------------------- | ------------------------------------------- | ----- |
+| **`accessToken`** | <code>string</code> | The access token for accessing Google APIs. | 9.0.0 |
+
+
+#### AuthorizeOptions
+
+| Prop         | Type                  | Description                  | Since |
+| ------------ | --------------------- | ---------------------------- | ----- |
+| **`scopes`** | <code>string[]</code> | The OAuth scopes to request. | 9.0.0 |
 
 
 #### SignInResult
@@ -367,6 +436,8 @@ On Web, the plugin uses a redirect-based OAuth flow. The `signIn(...)` method re
 
 Configure the `scopes` option in the `initialize(...)` method. The plugin then requests authorization in addition to authentication, which enables the `accessToken` and `serverAuthCode` properties in the sign-in result. If you need access and refresh tokens on your backend, exchange the `serverAuthCode` there, never client-side, as described in the [Security](#security) section.
 
+To get a new access token later without signing in again, for example after the previous one has expired, use the `authorize(...)` method. It is only available on Android and iOS.
+
 ### Why does the sign-in flow fail on Android right after picking an account?
 
 If the account picker opens but the flow fails as soon as an account is picked, the app is most likely missing a matching Android OAuth client. Look for one of the following entries in the logcat output:
@@ -376,7 +447,7 @@ Auth.Api.Credentials: colz: [8] Unknown error [status=UNREGISTERED_ON_API_CONSOL
 Auth.Api.Credentials: colz: [16] Account reauth failed.
 ```
 
-Google Play services reports this as a cancellation, so the plugin rejects the call with the `SIGN_IN_CANCELED` error code and `Account reauth failed` as the error message. Make sure that an Android OAuth client exists for the package name and the SHA-1 fingerprint of the certificate that signs the app, as described in the [Installation](#android) section. Builds distributed via Google Play must use the fingerprint of the app signing key, not the upload key.
+Google Play services reports this as a cancellation, but the plugin rejects the call without an error code and with `Account reauth failed` in the error message, so it is not mistaken for a user cancellation. Make sure that an Android OAuth client exists for the package name and the SHA-1 fingerprint of the certificate that signs the app, as described in the [Installation](#android) section. Builds distributed via Google Play must use the fingerprint of the app signing key, not the upload key.
 
 ## Related Plugins
 

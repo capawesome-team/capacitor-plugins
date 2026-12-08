@@ -45,21 +45,16 @@ The Intune plugin is typically used in line-of-business apps that are distribute
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.x.x          | >=8.x.x           | Active support |
+| 0.2.x          | >=9.x.x           | Active support |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Installation
 
 You can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
-Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome/capacitor-intune` plugin in my project.
+Install the `@capawesome/capacitor-intune` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/intune.md. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -78,12 +73,25 @@ This plugin requires a [Microsoft Intune](https://www.microsoft.com/en-us/securi
 
 The Microsoft Intune App SDK for Android is downloaded automatically from [Microsoft's official GitHub repository](https://github.com/microsoftconnect/ms-intune-app-sdk-android) during the Gradle build. However, the Intune App SDK requires several changes to your app project that no plugin can make for you. Follow the steps below or use [Trapeze](#automated-setup-with-trapeze) to automate them.
 
-#### Variables
+#### Repositories
 
-This plugin will use the following project variables (defined in your app's `variables.gradle` file):
+The Intune App SDK and one dependency of MSAL are not available on Maven Central. Add both repositories to the `allprojects` block in your project's `android/build.gradle` file:
 
-- `$intuneMamSdkVersion` version of the [Microsoft Intune App SDK for Android](https://github.com/microsoftconnect/ms-intune-app-sdk-android) (default: `12.4.0`)
-- `$msalVersion` version of `com.microsoft.identity.client:msal` (default: `8.4.0`)
+```diff
+ allprojects {
+     repositories {
+         google()
+         mavenCentral()
++        ivy {
++            url = 'https://raw.githubusercontent.com/microsoftconnect/ms-intune-app-sdk-android'
++            patternLayout { artifact '[revision]/[artifact].[ext]' }
++            metadataSources { artifact() }
++            content { includeGroup 'com.microsoft.intune.mam' }
++        }
++        maven { url = 'https://pkgs.dev.azure.com/MicrosoftDeviceSDK/DuoSDK-Public/_packaging/Duo-SDK-Feed/maven/v1' }
+     }
+ }
+```
 
 #### MAM Build Plugin
 
@@ -102,7 +110,7 @@ The Intune App SDK relies on a Gradle build plugin that rewrites the Android bas
 +        }
      }
      dependencies {
-         classpath 'com.android.tools.build:gradle:8.13.0'
+         classpath 'com.android.tools.build:gradle:9.4.1'
 +        classpath 'org.javassist:javassist:3.29.2-GA'
 +        classpath 'com.microsoft.intune.mam.build:com.microsoft.intune.mam.build:12.4.0@jar'
      }
@@ -209,9 +217,35 @@ App protection policies are only applied when the [Company Portal](https://play.
 
 ### iOS
 
-The Microsoft Intune App SDK for iOS requires **iOS 17+** as deployment target and a current Xcode version. This deviates from the usual iOS 15 minimum of the Capawesome plugin collection. Make sure the deployment target of your app is set to iOS 17.0 or later (in `ios/App/App.xcodeproj` and, if you use Swift Package Manager, in `ios/App/CapApp-SPM/Package.swift`).
+The Microsoft Intune App SDK for iOS requires **iOS 18+** as deployment target and **Xcode 27**. This deviates from the usual iOS 16 minimum of the Capawesome plugin collection.
 
 The SDK is consumed from [Microsoft's official GitHub repository](https://github.com/msintuneappsdk/ms-intune-app-sdk-ios): via Swift Package Manager it is resolved like any other package; via CocoaPods it is downloaded automatically during `pod install` (Microsoft does not publish a CocoaPods pod).
+
+#### Deployment Target
+
+Set the deployment target of your app to iOS 18.0 or later in Xcode (`ios/App/App.xcodeproj`).
+
+If you use CocoaPods, also set the platform in your `ios/App/Podfile` file:
+
+```ruby
+platform :ios, '18.0'
+```
+
+If you use Swift Package Manager, also set the Swift tools version to `6.0` or higher in your Capacitor configuration file. Each iOS version needs a minimum Swift tools version: iOS 18 needs `6.0`, iOS 26 needs `6.2` and iOS 27 needs `6.4`. This option is experimental in Capacitor. It only changes the `ios/App/CapApp-SPM/Package.swift` file that the Capacitor CLI generates for your app, not any plugin.
+
+```json
+{
+  "experimental": {
+    "ios": {
+      "spm": {
+        "swiftToolsVersion": "6.0"
+      }
+    }
+  }
+}
+```
+
+Then run `npx cap sync`. The Capacitor CLI writes the deployment target from Xcode and the Swift tools version into `ios/App/CapApp-SPM/Package.swift`, so do not edit that file by hand.
 
 #### Info.plist
 
@@ -314,6 +348,18 @@ platforms:
               metadataSources { artifact() }
               content { includeGroup 'com.microsoft.intune.mam.build' }
           }
+      - file: build.gradle
+        target:
+          allprojects:
+            repositories:
+        insert: |
+          ivy {
+              url = 'https://raw.githubusercontent.com/microsoftconnect/ms-intune-app-sdk-android'
+              patternLayout { artifact '[revision]/[artifact].[ext]' }
+              metadataSources { artifact() }
+              content { includeGroup 'com.microsoft.intune.mam' }
+          }
+          maven { url = 'https://pkgs.dev.azure.com/MicrosoftDeviceSDK/DuoSDK-Public/_packaging/Duo-SDK-Feed/maven/v1' }
       - file: app/build.gradle
         target:
         insert: |
@@ -359,7 +405,7 @@ platforms:
     targets:
       App:
         buildSettings:
-          IPHONEOS_DEPLOYMENT_TARGET: '17.0'
+          IPHONEOS_DEPLOYMENT_TARGET: '18.0'
         entitlements:
           - keychain-access-groups:
               [
@@ -386,7 +432,7 @@ platforms:
 ```
 
 > [!NOTE]
-> Trapeze cannot edit `gradle.properties`, so the [Gradle Properties](#gradle-properties) step must still be done manually. Review the result after running Trapeze: some list-valued Info.plist entries may be merged rather than replaced, and the Gradle insertions are not idempotent — run them only once.
+> Trapeze cannot edit `gradle.properties`, so the [Gradle Properties](#gradle-properties) step must still be done manually. The `Podfile` platform and the Swift tools version from the [Deployment Target](#deployment-target) step must also be set manually. Review the result after running Trapeze: some list-valued Info.plist entries may be merged rather than replaced, and the Gradle insertions are not idempotent — run them only once.
 
 ### Web
 
@@ -774,7 +820,7 @@ Protect a file or directory for the given account.
 On iOS, the Intune App SDK does not encrypt files on its own. Call this
 method for every file that contains organization data if the app
 protection policy requires file encryption (see
-`GetPolicyResult.fileEncryptionRequired`). The file is encrypted in
+<a href="#getpolicyresult">`GetPolicyResult.fileEncryptionRequired`</a>). The file is encrypted in
 place if the policy requires it. For a directory, all files it currently
 contains are protected; files added later must be protected separately.
 Encrypted files can only be read through the Intune App SDK, so use
@@ -1294,9 +1340,9 @@ It integrates the Microsoft Intune App SDK for Mobile Application Management on 
 
 Yes. This plugin wraps the Microsoft Intune App SDK, which requires a Microsoft Intune tenant, Intune licenses, and an app registration in Microsoft Entra ID (see [Testing](#testing)).
 
-### Why does the plugin require iOS 17?
+### Why does the plugin require iOS 18?
 
-The current Microsoft Intune App SDK for iOS requires iOS 17 or later. Microsoft actively blocks apps built with outdated Intune App SDK versions, so this plugin always tracks Microsoft's current SDK line instead of pinning an older one.
+The current Microsoft Intune App SDK for iOS requires iOS 18 or later. Microsoft actively blocks apps built with outdated Intune App SDK versions, so this plugin always tracks Microsoft's current SDK line instead of pinning an older one.
 
 ### Does this plugin enforce the app protection policies?
 
