@@ -160,7 +160,7 @@ The Crisp iOS SDK is no longer published to CocoaPods. Therefore, this plugin on
 
 #### Info.plist
 
-The Crisp chatbox lets users send photos and voice messages. Add the following keys to your `ios/App/App/Info.plist` file. The chat does not start if `NSCameraUsageDescription` or `NSMicrophoneUsageDescription` is missing:
+The Crisp chatbox lets users send photos and voice messages and take audio and video calls from an operator. Add the following keys to your `ios/App/App/Info.plist` file. The chat does not start if `NSCameraUsageDescription` or `NSMicrophoneUsageDescription` is missing:
 
 ```xml
 <key>NSCameraUsageDescription</key>
@@ -949,7 +949,7 @@ On iOS, the Crisp SDK detects and handles its own push notifications internally 
 
 The Crisp Android and iOS SDKs do not provide a locale override, so the `setLocale(...)` method is only available on the web. The native chatbox follows the language of the app. To change it at runtime, change the language of the app, e.g. with the [App Language](https://capawesome.io/docs/sdks/capacitor/app-language/) plugin.
 
-The following features of the Crisp SDKs are intentionally not part of this plugin's initial release: unread message count, bot scenarios, and audio/video calls. [Open an issue](https://github.com/capawesome-team/capacitor-plugins/issues) if you need any of them.
+The following features of the Crisp SDKs are intentionally not part of this plugin's initial release: unread message count, bot scenarios, and an API for audio/video calls. On iOS, the chatbox itself supports calls that an operator starts. [Open an issue](https://github.com/capawesome-team/capacitor-plugins/issues) if you need any of them.
 
 ## FAQ
 

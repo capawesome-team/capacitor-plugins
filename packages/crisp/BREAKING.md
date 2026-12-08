@@ -18,7 +18,7 @@ This plugin no longer supports CocoaPods, because the Crisp iOS SDK is no longer
 
 ### iOS Dependencies
 
-The Crisp iOS SDK has been updated to version `3.1.2`. See the [release notes](https://github.com/crisp-im/crisp-sdk-ios/releases) of the Crisp iOS SDK.
+The Crisp iOS SDK has been updated to version `3.1.2`. This version has a new chat interface, and the chatbox now supports audio and video calls that an operator starts. See the [release notes](https://github.com/crisp-im/crisp-sdk-ios/releases) of the Crisp iOS SDK.
 
 The chat no longer starts if the `Info.plist` file of your app lacks the `NSCameraUsageDescription` or the `NSMicrophoneUsageDescription` key. Add the missing key to your `ios/App/App/Info.plist` file:
 
