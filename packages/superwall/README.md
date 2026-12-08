@@ -21,6 +21,7 @@ The Capacitor Superwall plugin brings remotely-configured paywalls and paywall e
 - 🔗 **Deep Linking**: Handle deep links for paywall campaigns.
 - 🎨 **Customization**: Configure paywall behavior, logging, and appearance.
 - 🤝 **Compatibility**: Works alongside the [PostHog](https://capawesome.io/docs/sdks/capacitor/posthog/) and [Purchases](https://capawesome.io/docs/sdks/capacitor/purchases/) plugins.
+- 📦 **SPM**: Supports Swift Package Manager for iOS.
 - 🔁 **Up-to-date**: Always supports the latest Capacitor version.
 
 Missing a feature? Just [open an issue](https://github.com/capawesome-team/capacitor-plugins/issues) and we'll take a look!
@@ -82,6 +83,12 @@ Add the required activities to your `AndroidManifest.xml` file:
 ```
 
 Set your app's theme in the `android:theme` section of the `SuperwallPaywallActivity`.
+
+### iOS
+
+#### CocoaPods
+
+This plugin does not support CocoaPods. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate.
 
 ## Configuration
 
