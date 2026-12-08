@@ -90,9 +90,9 @@ Location permissions are only required if you want to display the location of th
 
 ### iOS
 
-#### Swift Package Manager
+#### CocoaPods
 
-On iOS, the plugin uses the [MapLibre Native SDK for iOS](https://github.com/maplibre/maplibre-native). This SDK is no longer published to CocoaPods. Therefore, this plugin only supports Swift Package Manager and your app must use it as well. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate from CocoaPods.
+This plugin does not support CocoaPods. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate.
 
 #### Privacy Descriptions
 
