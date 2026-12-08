@@ -11,7 +11,7 @@ end
 
 target 'Plugin' do
   capacitor_pods
-  pod 'GoogleSignIn', '~> 8.0'
+  pod 'GoogleSignIn', '~> 10.1'
 end
 
 target 'PluginTests' do
