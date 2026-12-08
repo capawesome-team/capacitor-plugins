@@ -11,7 +11,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/ionic-team/capacitor.git", from: "9.0.0"),
-        .package(url: "https://github.com/singular-labs/Singular-iOS-SDK.git", .upToNextMajor(from: "12.14.1"))
+        .package(url: "https://github.com/singular-labs/Singular-iOS-SDK.git", .upToNextMajor(from: "12.16.0"))
     ],
     targets: [
         .target(
