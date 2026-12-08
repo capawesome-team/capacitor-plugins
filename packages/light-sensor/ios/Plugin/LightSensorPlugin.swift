@@ -17,7 +17,7 @@ public class LightSensorPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func isAvailable(_ call: CAPPluginCall) {
-        rejectCallAsUnimplemented(call)
+        call.resolve(["available": false])
     }
 
     @objc func startMeasurementUpdates(_ call: CAPPluginCall) {

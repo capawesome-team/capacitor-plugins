@@ -61,6 +61,8 @@ export interface AgeSignalsPlugin {
    * On **iOS**, the prompt is not shown in regions where age assurance is
    * mandatory. In that case the age range is shared without user interaction.
    *
+   * Only available on Android and iOS.
+   *
    * @since 0.5.0
    */
   requestAgeRange(

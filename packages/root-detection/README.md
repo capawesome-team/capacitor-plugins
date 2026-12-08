@@ -152,6 +152,8 @@ isEmulator() => Promise<IsEmulatorResult>
 
 Check whether the app is running on an emulator (Android) or simulator (iOS).
 
+Only available on Android and iOS.
+
 **Returns:** <code>Promise&lt;<a href="#isemulatorresult">IsEmulatorResult</a>&gt;</code>
 
 **Since:** 0.1.0
@@ -171,6 +173,8 @@ Check whether the device is rooted (Android) or jailbroken (iOS).
 bypassed by a determined attacker. Do not rely on it as the sole security
 measure. Use the App Integrity plugin when server-verifiable trust is
 required.
+
+Only available on Android and iOS.
 
 **Returns:** <code>Promise&lt;<a href="#isrootedresult">IsRootedResult</a>&gt;</code>
 

@@ -15,8 +15,6 @@ export interface AppIconPlugin {
    * On Android, this always resolves to `true`.
    * On iOS, this resolves to the value of `supportsAlternateIcons`.
    *
-   * Only available on Android and iOS.
-   *
    * @since 0.1.0
    */
   isAvailable(): Promise<IsAvailableResult>;

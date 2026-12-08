@@ -28,11 +28,15 @@ export interface PixlivePlugin {
   /**
    * Check the status of permissions.
    *
+   * Only available on Android and iOS.
+   *
    * @since 0.0.1
    */
   checkPermissions(): Promise<PermissionStatus>;
   /**
    * Request permissions.
+   *
+   * Only available on Android and iOS.
    *
    * @since 0.0.1
    */
@@ -225,6 +229,8 @@ export interface PixlivePlugin {
   setARViewTouchHole(options: SetARViewTouchHoleOptions): Promise<void>;
   /**
    * Get the version of the sdk.
+   *
+   * Only available on Android and iOS.
    *
    * @since 0.0.1
    */

@@ -13,6 +13,8 @@ export interface RootDetectionPlugin {
   /**
    * Check whether the app is running on an emulator (Android) or simulator (iOS).
    *
+   * Only available on Android and iOS.
+   *
    * @since 0.1.0
    */
   isEmulator(): Promise<IsEmulatorResult>;
@@ -23,6 +25,8 @@ export interface RootDetectionPlugin {
    * bypassed by a determined attacker. Do not rely on it as the sole security
    * measure. Use the App Integrity plugin when server-verifiable trust is
    * required.
+   *
+   * Only available on Android and iOS.
    *
    * @since 0.1.0
    */

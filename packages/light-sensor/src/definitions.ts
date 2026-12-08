@@ -14,8 +14,6 @@ export interface LightSensorPlugin {
   /**
    * Check if the ambient light sensor is available on the device.
    *
-   * Only available on Android.
-   *
    * @since 0.1.0
    */
   isAvailable(): Promise<IsAvailableResult>;

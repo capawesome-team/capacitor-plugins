@@ -466,6 +466,8 @@ Forward a push notification token to Intercom.
 On Android, pass the Firebase Cloud Messaging (FCM) token. On iOS, pass
 the hexadecimal APNs device token.
 
+Only available on Android and iOS.
+
 | Param         | Type                                                                                      |
 | ------------- | ----------------------------------------------------------------------------------------- |
 | **`options`** | <code><a href="#sendpushtokentointercomoptions">SendPushTokenToIntercomOptions</a></code> |

@@ -171,8 +171,6 @@ isAvailable() => Promise<IsAvailableResult>
 
 Check if the ambient light sensor is available on the device.
 
-Only available on Android.
-
 **Returns:** <code>Promise&lt;<a href="#isavailableresult">IsAvailableResult</a>&gt;</code>
 
 **Since:** 0.1.0

@@ -61,10 +61,10 @@ export class TorchWeb extends WebPlugin implements TorchPlugin {
 
   public async isAvailable(): Promise<IsAvailableResult> {
     const supportedConstraints =
-      navigator.mediaDevices.getSupportedConstraints() as MediaTrackSupportedConstraints & {
-        torch?: boolean;
-      };
-    const available = !!supportedConstraints.torch;
+      navigator.mediaDevices?.getSupportedConstraints() as
+        | (MediaTrackSupportedConstraints & { torch?: boolean })
+        | undefined;
+    const available = !!supportedConstraints?.torch;
     return {
       available,
     };
@@ -73,7 +73,7 @@ export class TorchWeb extends WebPlugin implements TorchPlugin {
   public async isEnabled(options?: IsEnabledOptions): Promise<IsEnabledResult> {
     const { available } = await this.isAvailable();
     if (!available) {
-      throw this.createUnavailableException();
+      return { enabled: false };
     }
     const stream = options?.stream || this.stream;
     if (stream?.active) {

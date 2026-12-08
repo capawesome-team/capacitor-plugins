@@ -194,6 +194,8 @@ Get the app's current language override.
 The language override is independent of the device language and only
 affects natively rendered strings (e.g. permission dialogs).
 
+Only available on Android and iOS.
+
 **Returns:** <code>Promise&lt;<a href="#getlanguageresult">GetLanguageResult</a>&gt;</code>
 
 **Since:** 0.1.0
@@ -211,6 +213,8 @@ Open the app's settings page in the system settings.
 
 On iOS, this is where the user can change the app's language (the language
 row is only shown if the app bundle provides more than one localization).
+
+Only available on Android and iOS.
 
 **Since:** 0.1.0
 

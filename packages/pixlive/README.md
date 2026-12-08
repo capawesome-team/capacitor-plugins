@@ -158,6 +158,8 @@ checkPermissions() => Promise<PermissionStatus>
 
 Check the status of permissions.
 
+Only available on Android and iOS.
+
 **Returns:** <code>Promise&lt;<a href="#permissionstatus">PermissionStatus</a>&gt;</code>
 
 **Since:** 0.0.1
@@ -172,6 +174,8 @@ requestPermissions(options?: PixlivePluginPermission | undefined) => Promise<Per
 ```
 
 Request permissions.
+
+Only available on Android and iOS.
 
 | Param         | Type                                                                        |
 | ------------- | --------------------------------------------------------------------------- |
@@ -587,6 +591,8 @@ getVersion() => Promise<GetVersionResult>
 ```
 
 Get the version of the sdk.
+
+Only available on Android and iOS.
 
 **Returns:** <code>Promise&lt;<a href="#getversionresult">GetVersionResult</a>&gt;</code>
 

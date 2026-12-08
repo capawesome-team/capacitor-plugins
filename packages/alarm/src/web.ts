@@ -33,7 +33,7 @@ export class AlarmWeb extends WebPlugin implements AlarmPlugin {
   }
 
   async isAvailable(): Promise<IsAvailableResult> {
-    throw this.unimplemented('Not implemented on web.');
+    return { available: false };
   }
 
   async openAlarms(): Promise<void> {

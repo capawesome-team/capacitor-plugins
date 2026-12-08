@@ -137,7 +137,7 @@ public class MapLibrePlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func elementFromPointResult(_ call: CAPPluginCall) {
-        rejectCallAsUnavailable(call)
+        rejectCallAsUnimplemented(call)
     }
 
     @objc func enableUserLocation(_ call: CAPPluginCall) {
@@ -349,8 +349,8 @@ public class MapLibrePlugin: CAPPlugin, CAPBridgedPlugin {
         call.reject(error.localizedDescription, (error as? CustomError)?.code)
     }
 
-    private func rejectCallAsUnavailable(_ call: CAPPluginCall) {
-        call.unavailable("This method is not available on this device.")
+    private func rejectCallAsUnimplemented(_ call: CAPPluginCall) {
+        call.unimplemented("This method is not available on this platform.")
     }
 
     private func resolveCall(_ call: CAPPluginCall) {
