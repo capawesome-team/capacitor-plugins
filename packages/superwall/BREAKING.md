@@ -12,6 +12,10 @@ This is a comprehensive list of the breaking changes introduced in the major ver
 
 This plugin now requires **Capacitor 9**. The minimum Android SDK version is **26** and the iOS deployment target is **16.0**. See the [Capacitor 9 update guide](https://capacitorjs.com/docs/updating/9-0) to update your app.
 
+### CocoaPods
+
+This plugin no longer supports CocoaPods, because the Superwall iOS SDK is no longer published to CocoaPods as of version `4.19.0`. If your app uses CocoaPods, [move it to Swift Package Manager](https://capacitorjs.com/docs/ios/spm) before you update.
+
 ### Google Play Billing Library
 
 On Android, the Superwall SDK has been updated to version `2.11.0`. Since version `2.8.0`, the SDK uses version `9.1.0` of the Google Play Billing Library. If another library in your app uses an older version of the Google Play Billing Library, Gradle now picks version `9.1.0` for it as well. See the [migration guide](https://developer.android.com/google/play/billing/migrate-gpblv9) for the changes of the library.
