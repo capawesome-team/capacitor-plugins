@@ -24,7 +24,7 @@ This plugin no longer reads the following variable from your app's `variables.gr
 
 If you never set this variable, nothing changes for you. If you did, the plugin now ignores it and you can remove it, unless something else in your app still uses it.
 
-If you need another version of the library, set it in your app's `android/app/build.gradle` file:
+If you need another 4.x version of the library, set it in your app's `android/app/build.gradle` file:
 
 ```groovy
 dependencies {
@@ -46,12 +46,12 @@ On iOS, this plugin now only supports Swift Package Manager, because the PostHog
 
 This plugin now uses version 4 of the PostHog Android SDK and the PostHog iOS SDK. This changes the following behavior on Android and iOS:
 
-- Events are now sent to the `/i/v1/analytics/events` path, with the project token in an `Authorization: Bearer <token>` header. If `apiHost` points to your own reverse proxy or to a self-hosted PostHog instance, make sure that it serves this path and passes the `Authorization` header and all `PostHog-*` headers through unchanged. Proxies set up from the PostHog proxy guides before October 29, 2026 must be updated. The PostHog managed reverse proxy needs no change.
+- Events are now sent to the `/i/v1/analytics/events` path, with the project token in an `Authorization: Bearer <token>` header. If `apiHost` points to your own reverse proxy or to a self-hosted PostHog instance, make sure that it serves this path. It must pass the `Authorization` header and all `PostHog-*` headers through unchanged. Proxies set up from the PostHog proxy guides before October 29, 2026 must be updated. The PostHog managed reverse proxy needs no change.
 - `getFeatureFlagPayload(...)` now returns `null` for a payload that is not valid JSON, such as plain text saved as `hello`. Save such payloads as valid JSON in PostHog.
-- A feature flag whose variant is an empty string now counts as disabled. Rename such variants in PostHog.
-- Session replay now always records screenshots with sensitive content masked. Before, it recorded wireframes unless `screenshotMode` was enabled. Custom drawn views, maps and videos can now appear in recordings. Check your recordings and mask such views where needed.
+- On iOS, `isFeatureEnabled(...)` now returns `false` for a feature flag whose variant is an empty string, as on Android. Rename such variants in PostHog.
+- Session replay now always records screenshots. Before, it recorded wireframes unless `screenshotMode` was enabled, and the web view of your app was only a placeholder. Now the web view is masked as a whole while `maskAllTextInputs` or `maskAllImages` is enabled, which is the default. If you disable both options, the web view is recorded with its full content. Check your recordings after the update.
 - PostHog now drops events with a distinct ID longer than 200 bytes. If you identify users with a long ID, shorten or hash it.
-- The `$locale` property now holds the first preferred language of the device with its region, such as `de-CH`. The new `$app_language` property holds the language your app shows. Update insights and cohorts that filter on `$locale`.
+- The `$locale` property now holds the first preferred language of the device with its region, such as `de-CH`. The new `$app_language` property holds the language your app shows, where the platform reports it. Update insights and cohorts that filter on `$locale`.
 - On iOS, an event property with a `null` value is no longer sent.
 
 See the migration guides of the [Android SDK](https://github.com/PostHog/posthog-android/blob/main/MIGRATION.md) and the [iOS SDK](https://github.com/PostHog/posthog-ios/blob/main/MIGRATION.md) for all changes.
