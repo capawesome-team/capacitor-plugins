@@ -13,6 +13,10 @@ This is a comprehensive list of the breaking changes introduced in the different
 
 This plugin now requires **Capacitor 9**. The minimum Android SDK version is **26** and the iOS deployment target is **16.0**. See the [Capacitor 9 update guide](https://capacitorjs.com/docs/updating/9-0) to update your app.
 
+### CocoaPods
+
+This plugin no longer supports CocoaPods, because the MapLibre Native SDK for iOS is no longer published to CocoaPods as of version `7.1.0`. If your app uses CocoaPods, [move it to Swift Package Manager](https://capacitorjs.com/docs/ios/spm) before you update.
+
 ### `error.data.code` removed
 
 Errors no longer repeat the error code in `error.data.code`. This applies to the Web and to `createMap(...)` on Android and iOS. Read the code from `error.code`.

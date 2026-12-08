@@ -26,7 +26,7 @@ The Capacitor MapLibre plugin renders interactive maps with the native MapLibre 
 - 🪟 **DOM Overlays**: Place HTML elements such as floating action buttons or bottom sheets above the map — they just work.
 - 🔄 **Automatic Sync**: The native map follows the position and scroll offset of its element automatically.
 - 🖥️ **Cross-platform**: Supports Android, iOS, and Web.
-- 📦 **CocoaPods & SPM**: Supports CocoaPods and Swift Package Manager for iOS.
+- 📦 **SPM**: Supports Swift Package Manager for iOS.
 - 🔁 **Up-to-date**: Always supports the latest Capacitor version.
 
 Missing a feature? Just [open an issue](https://github.com/capawesome-team/capacitor-plugins/issues) and we'll take a look!
@@ -90,7 +90,11 @@ Location permissions are only required if you want to display the location of th
 
 ### iOS
 
-On iOS, the plugin uses the [MapLibre Native SDK for iOS](https://github.com/maplibre/maplibre-native). It can be integrated via Swift Package Manager or CocoaPods.
+#### Swift Package Manager
+
+On iOS, the plugin uses the [MapLibre Native SDK for iOS](https://github.com/maplibre/maplibre-native). This SDK is no longer published to CocoaPods. Therefore, this plugin only supports Swift Package Manager and your app must use it as well. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate from CocoaPods.
+
+#### Privacy Descriptions
 
 If you want to display the location of the user on the map, add the `NSLocationWhenInUseUsageDescription` key to your `Info.plist` file:
 
