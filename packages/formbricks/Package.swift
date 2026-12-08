@@ -11,7 +11,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/ionic-team/capacitor.git", from: "9.0.0"),
-        .package(url: "https://github.com/formbricks/ios.git", .upToNextMajor(from: "1.2.0"))
+        .package(url: "https://github.com/formbricks/ios.git", .upToNextMajor(from: "2.3.0"))
     ],
     targets: [
         .target(

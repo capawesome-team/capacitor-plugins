@@ -11,7 +11,7 @@ end
 
 target 'Plugin' do
   capacitor_pods
-  pod 'FormbricksSDK', '~> 1.2'
+  pod 'FormbricksSDK', '~> 2.3'
 end
 
 target 'PluginTests' do
