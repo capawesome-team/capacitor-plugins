@@ -62,6 +62,12 @@ If needed, you can define the following project variable in your app’s `variab
 
 This can be useful if you encounter dependency conflicts with other plugins in your project.
 
+### iOS
+
+#### Swift Package Manager
+
+The PostHog iOS SDK is only available via Swift Package Manager. Therefore, this plugin only supports Swift Package Manager and your app must use it as well. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate from CocoaPods.
+
 ## Configuration
 
 <docgen-config>
@@ -837,14 +843,13 @@ Remove a super property.
 
 #### SessionReplayOptions
 
-| Prop                          | Type                 | Description                                                                                     | Default            | Since |
-| ----------------------------- | -------------------- | ----------------------------------------------------------------------------------------------- | ------------------ | ----- |
-| **`screenshotMode`**          | <code>boolean</code> | Enable screenshot mode for session recordings. WARNING: This may capture sensitive information. | <code>false</code> | 7.3.0 |
-| **`maskAllTextInputs`**       | <code>boolean</code> | Mask all text input fields in session recordings.                                               | <code>true</code>  | 7.3.0 |
-| **`maskAllImages`**           | <code>boolean</code> | Mask all images in session recordings.                                                          | <code>true</code>  | 7.3.0 |
-| **`maskAllSandboxedViews`**   | <code>boolean</code> | Mask all sandboxed system views (iOS-specific).                                                 | <code>true</code>  | 7.3.0 |
-| **`captureNetworkTelemetry`** | <code>boolean</code> | Capture network telemetry in session recordings.                                                | <code>false</code> | 7.3.0 |
-| **`debouncerDelay`**          | <code>number</code>  | Debounce delay for session recording snapshots (in seconds).                                    | <code>1.0</code>   | 7.3.0 |
+| Prop                          | Type                 | Description                                                  | Default            | Since |
+| ----------------------------- | -------------------- | ------------------------------------------------------------ | ------------------ | ----- |
+| **`maskAllTextInputs`**       | <code>boolean</code> | Mask all text input fields in session recordings.            | <code>true</code>  | 7.3.0 |
+| **`maskAllImages`**           | <code>boolean</code> | Mask all images in session recordings.                       | <code>true</code>  | 7.3.0 |
+| **`maskAllSandboxedViews`**   | <code>boolean</code> | Mask all sandboxed system views (iOS-specific).              | <code>true</code>  | 7.3.0 |
+| **`captureNetworkTelemetry`** | <code>boolean</code> | Capture network telemetry in session recordings.             | <code>false</code> | 7.3.0 |
+| **`debouncerDelay`**          | <code>number</code>  | Debounce delay for session recording snapshots (in seconds). | <code>1.0</code>   | 7.3.0 |
 
 
 #### UnregisterOptions

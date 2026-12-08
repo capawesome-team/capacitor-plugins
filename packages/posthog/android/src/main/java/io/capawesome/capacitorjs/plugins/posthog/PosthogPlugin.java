@@ -349,7 +349,6 @@ public class PosthogPlugin extends Plugin {
             JSObject sessionReplayConfigObject = call.getObject("sessionReplayConfig");
             if (sessionReplayConfigObject != null) {
                 SessionReplayOptions sessionReplayOptions = new SessionReplayOptions(
-                    sessionReplayConfigObject.getBool("screenshotMode"),
                     sessionReplayConfigObject.getBool("maskAllTextInputs"),
                     sessionReplayConfigObject.getBool("maskAllImages"),
                     sessionReplayConfigObject.getBool("maskAllSandboxedViews"),
@@ -424,7 +423,6 @@ public class PosthogPlugin extends Plugin {
         JSONObject sessionReplayConfigObject = getConfig().getObject("sessionReplayConfig");
         if (sessionReplayConfigObject != null) {
             SessionReplayOptions sessionReplayOptions = new SessionReplayOptions(
-                sessionReplayConfigObject.optBoolean("screenshotMode", false),
                 sessionReplayConfigObject.optBoolean("maskAllTextInputs", true),
                 sessionReplayConfigObject.optBoolean("maskAllImages", true),
                 sessionReplayConfigObject.optBoolean("maskAllSandboxedViews", true),
