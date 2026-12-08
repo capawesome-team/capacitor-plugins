@@ -104,14 +104,6 @@ You also need to add the following service **inside** the `application` tag in y
 
 **Attention**: Apps that declare the `FOREGROUND_SERVICE_LOCATION` permission must complete the foreground service declaration in the Google Play Console. That's why the plugin doesn't declare it itself. The notification permission for the foreground service is already declared by the plugin.
 
-#### Variables
-
-If needed, you can define the following project variable in your app's `variables.gradle` file to change the default version of the dependency:
-
-- `$ferrostarVersion` version of `com.stadiamaps.ferrostar:core` (default: `0.59.0`)
-
-This can be useful if you encounter dependency conflicts with other plugins in your project.
-
 ### iOS
 
 #### Swift Package Manager

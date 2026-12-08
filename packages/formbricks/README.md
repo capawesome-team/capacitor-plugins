@@ -48,14 +48,6 @@ npx cap sync
 
 ### Android
 
-#### Variables
-
-If needed, you can define the following project variable in your app's `variables.gradle` file to change the default version of the dependency:
-
-- `$formbricksAndroidVersion` version of `com.formbricks:android` (default: `1.2.0`)
-
-This can be useful if you encounter dependency conflicts with other plugins in your project.
-
 #### Data Binding
 
 The Formbricks Android SDK requires Data Binding to be enabled in your app's `build.gradle` file:

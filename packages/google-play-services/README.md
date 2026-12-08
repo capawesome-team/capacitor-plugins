@@ -58,16 +58,6 @@ npm install @capawesome/capacitor-google-play-services
 npx cap sync
 ```
 
-### Android
-
-#### Variables
-
-If needed, you can define the following project variable in your app’s `variables.gradle` file to change the default version of the dependency:
-
-- `$androidPlayServicesBaseVersion` version of `com.google.android.gms:play-services-base` (default: `18.10.1`)
-
-This can be useful if you encounter dependency conflicts with other plugins in your project.
-
 ### iOS
 
 This plugin is not available on iOS.

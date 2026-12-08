@@ -66,12 +66,6 @@ npx cap sync
 
 ### Android
 
-#### Variables
-
-This plugin will use the following project variables (defined in your app's `variables.gradle` file):
-
-- `$superwallAndroidVersion` version of `com.superwall.sdk:superwall-android` (default: `2.6.6`)
-
 #### Manifest
 
 Add the required activities to your `AndroidManifest.xml` file:

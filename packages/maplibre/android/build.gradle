@@ -3,8 +3,6 @@ ext {
     androidxAppCompatVersion = rootProject.hasProperty('androidxAppCompatVersion') ? rootProject.ext.androidxAppCompatVersion : '1.8.0'
     androidxJunitVersion = rootProject.hasProperty('androidxJunitVersion') ? rootProject.ext.androidxJunitVersion : '1.3.0'
     androidxEspressoCoreVersion = rootProject.hasProperty('androidxEspressoCoreVersion') ? rootProject.ext.androidxEspressoCoreVersion : '3.7.0'
-    mapLibreVersion = rootProject.hasProperty('mapLibreVersion') ? rootProject.ext.mapLibreVersion : '13.5.0'
-    mapLibreAnnotationVersion = rootProject.hasProperty('mapLibreAnnotationVersion') ? rootProject.ext.mapLibreAnnotationVersion : '4.0.0'
 }
 
 buildscript {
@@ -54,8 +52,8 @@ dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     implementation project(':capacitor-android')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
-    implementation "org.maplibre.gl:android-sdk-vulkan-opengl:$mapLibreVersion"
-    implementation("org.maplibre.gl:android-plugin-annotation:$mapLibreAnnotationVersion") {
+    implementation 'org.maplibre.gl:android-sdk-vulkan-opengl:13.5.0'
+    implementation('org.maplibre.gl:android-plugin-annotation:4.0.0') {
         // The annotation plugin depends on the bare SDK which duplicates the classes of the SDK used by this plugin.
         exclude group: "org.maplibre.gl", module: "android-sdk"
     }

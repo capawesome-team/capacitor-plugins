@@ -81,12 +81,6 @@ If your project declares its repositories in the `android/settings.gradle` file 
 
 The plugin already declares all required Bluetooth permissions in its manifest, so no manual configuration is required.
 
-#### Variables
-
-This plugin will use the following project variables (defined in your app’s `variables.gradle` file):
-
-- `$flic2libVersion` version of `com.github.50ButtonsEach:flic2lib-android` (default: `2.0.1`)
-
 ### iOS
 
 Add the `NSBluetoothAlwaysUsageDescription` and `NSBluetoothPeripheralUsageDescription` keys to the `ios/App/App/Info.plist` file, which tells the user why the app needs access to Bluetooth:

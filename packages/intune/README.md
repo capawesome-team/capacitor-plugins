@@ -79,13 +79,6 @@ This plugin requires a [Microsoft Intune](https://www.microsoft.com/en-us/securi
 
 The Microsoft Intune App SDK for Android is downloaded automatically from [Microsoft's official GitHub repository](https://github.com/microsoftconnect/ms-intune-app-sdk-android) during the Gradle build. However, the Intune App SDK requires several changes to your app project that no plugin can make for you. Follow the steps below or use [Trapeze](#automated-setup-with-trapeze) to automate them.
 
-#### Variables
-
-This plugin will use the following project variables (defined in your app's `variables.gradle` file):
-
-- `$intuneMamSdkVersion` version of the [Microsoft Intune App SDK for Android](https://github.com/microsoftconnect/ms-intune-app-sdk-android) (default: `12.4.0`)
-- `$msalVersion` version of `com.microsoft.identity.client:msal` (default: `8.4.0`)
-
 #### Repositories
 
 The Intune App SDK and one dependency of MSAL are not available on Maven Central. Add both repositories to the `allprojects` block in your project's `android/build.gradle` file:

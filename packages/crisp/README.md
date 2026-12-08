@@ -70,13 +70,6 @@ This plugin requires a [Crisp](https://crisp.chat/) account. You can find your *
 
 ### Android
 
-#### Variables
-
-This plugin will use the following project variables (defined in your app's `variables.gradle` file):
-
-- `$crispSdkVersion` version of `im.crisp:crisp-sdk` (default: `2.0.22`)
-- `$firebaseMessagingVersion` version of `com.google.firebase:firebase-messaging` (default: `24.1.1`)
-
 #### Multidex
 
 The Crisp Android SDK requires [multidex](https://developer.android.com/build/multidex) to be enabled. Enable it in your app's `android/app/build.gradle` file:

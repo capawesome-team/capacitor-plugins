@@ -91,8 +91,6 @@ Add an OAuth client for every fingerprint you want to support. A missing fingerp
 This plugin will use the following project variables (defined in your app's `variables.gradle` file):
 
 - `$androidxCredentialsVersion` version of `androidx.credentials:credentials` (default: `1.5.0`)
-- `$googleIdVersion` version of `com.google.android.libraries.identity.googleid:googleid` (default: `1.1.1`)
-- `$playServicesAuthVersion` version of `com.google.android.gms:play-services-auth` (default: `21.5.0`)
 
 ### iOS
 

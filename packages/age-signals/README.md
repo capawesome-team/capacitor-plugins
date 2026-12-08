@@ -65,18 +65,6 @@ npm install @capawesome/capacitor-age-signals
 npx cap sync
 ```
 
-### Android
-
-#### Variables
-
-If needed, you can define the following project variable in your app's `variables.gradle` file to change the default version of the dependency:
-
-- `$androidPlayAgeSignalsVersion` version of `com.google.android.play:age-signals` (default: `0.0.6`)
-
-This can be useful if you encounter dependency conflicts with other plugins in your project.
-
-**Note**: The `FakeAgeSignalsManager` testing API is included in the main `age-signals` library, so no additional dependency is required for testing.
-
 ### iOS
 
 #### Entitlements

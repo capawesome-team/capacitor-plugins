@@ -15,3 +15,25 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 ### `error.data.code` removed
 
 Errors that the plugin rejects on the Web no longer repeat the error code in `error.data.code`. Read the code from `error.code`, as on Android and iOS.
+
+### Android Gradle variables
+
+This plugin no longer reads the following variable from your app's `variables.gradle` file:
+
+- `facebookLoginVersion` (`com.facebook.android:facebook-login`)
+
+If you never set this variable, nothing changes for you. If you did, the plugin now ignores it and you can remove it, unless something else in your app still uses it.
+
+If you need another version of the library, set it in your app's `android/app/build.gradle` file:
+
+```groovy
+dependencies {
+    constraints {
+        implementation('com.facebook.android:facebook-login') {
+            version {
+                strictly '<version>'
+            }
+        }
+    }
+}
+```

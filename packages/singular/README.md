@@ -107,12 +107,6 @@ If you are using Proguard, you need to add the following rules to your `proguard
 -keep public class com.android.installreferrer.** { *; }
 ```
 
-#### Variables
-
-This plugin will use the following project variables (defined in your app's `variables.gradle` file):
-
-- `$singularSdkVersion` version of `com.singular.sdk:singular_sdk` (default: `12.16.0`)
-
 #### Singular Links
 
 To open [Singular Links](https://support.singular.net/hc/en-us/articles/35356520601755-Android-SDK-Supporting-Deep-Links) in your app, add an App Links intent filter to the `MainActivity` in your `AndroidManifest.xml` file:

@@ -11,7 +11,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/ionic-team/capacitor.git", from: "9.0.0"),
-        // Ferrostar changes its API in minor releases, so only patch releases are accepted (like `$ferrostarVersion` on Android)
+        // Ferrostar changes its API in minor releases, so only patch releases are accepted
         .package(url: "https://github.com/stadiamaps/ferrostar.git", .upToNextMinor(from: "0.59.0"))
     ],
     targets: [

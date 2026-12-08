@@ -57,14 +57,6 @@ npm install @capawesome/capacitor-root-detection
 npx cap sync
 ```
 
-### Android
-
-#### Variables
-
-This plugin will use the following project variables (defined in your app's `variables.gradle` file):
-
-- `$rootbeerVersion` version of `com.scottyab:rootbeer-lib` (default: `0.1.2`)
-
 ### iOS
 
 #### Application Queries Schemes
