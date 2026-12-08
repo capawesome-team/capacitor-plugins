@@ -11,7 +11,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/ionic-team/capacitor.git", from: "9.0.0"),
-        .package(url: "https://github.com/cloudinary/cloudinary_ios.git", .upToNextMajor(from: "5.1.0"))
+        .package(url: "https://github.com/cloudinary/cloudinary_ios.git", .upToNextMajor(from: "5.2.0"))
     ],
     targets: [
         .target(

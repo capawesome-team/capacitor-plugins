@@ -11,7 +11,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/ionic-team/capacitor.git", from: "9.0.0"),
-        .package(url: "https://github.com/tursodatabase/libsql-swift", from: "0.1.1")
+        .package(url: "https://github.com/tursodatabase/libsql-swift", .upToNextMinor(from: "0.3.2"))
     ],
     targets: [
         .target(

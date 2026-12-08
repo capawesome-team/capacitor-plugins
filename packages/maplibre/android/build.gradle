@@ -52,7 +52,7 @@ dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     implementation project(':capacitor-android')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
-    implementation 'org.maplibre.gl:android-sdk-vulkan-opengl:13.5.0'
+    implementation 'org.maplibre.gl:android-sdk-vulkan-opengl:13.8.0'
     implementation('org.maplibre.gl:android-plugin-annotation:4.0.0') {
         // The annotation plugin depends on the bare SDK which duplicates the classes of the SDK used by this plugin.
         exclude group: "org.maplibre.gl", module: "android-sdk"

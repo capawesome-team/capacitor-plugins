@@ -12,6 +12,10 @@ This is a comprehensive list of the breaking changes introduced in the major ver
 
 This plugin now requires **Capacitor 9**. The minimum Android SDK version is **26** and the iOS deployment target is **16.0**. See the [Capacitor 9 update guide](https://capacitorjs.com/docs/updating/9-0) to update your app.
 
+### IPv6 address collection
+
+On Android, the Singular SDK has been updated to version `12.18.0`. Since version `12.17.0`, the SDK collects the IPv6 address of the device by default. Check whether this changes the data disclosure of your app.
+
 ### Android Gradle variables
 
 This plugin no longer reads the following variable from your app's `variables.gradle` file:
