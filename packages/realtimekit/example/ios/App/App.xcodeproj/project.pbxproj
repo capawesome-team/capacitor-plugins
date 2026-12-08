@@ -134,7 +134,7 @@
 			mainGroup = 504EC2FB1FED79650016851F;
 			packageReferences = (
 				D4C12C0A2AAA248700AAC8A2 /* XCLocalSwiftPackageReference "CapApp-SPM" */,
-				7C6B285E2E89470A00919C9E /* XCRemoteSwiftPackageReference "RealtimeKitCoreiOS" */,
+				7C6B285E2E89470A00919C9E /* XCRemoteSwiftPackageReference "realtimekit-ios-core" */,
 			);
 			productRefGroup = 504EC3051FED79650016851F /* Products */;
 			projectDirPath = "";
@@ -388,12 +388,12 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		7C6B285E2E89470A00919C9E /* XCRemoteSwiftPackageReference "RealtimeKitCoreiOS" */ = {
+		7C6B285E2E89470A00919C9E /* XCRemoteSwiftPackageReference "realtimekit-ios-core" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/dyte-in/RealtimeKitCoreiOS.git";
+			repositoryURL = "https://github.com/cloudflare/realtimekit-ios-core.git";
 			requirement = {
 				kind = exactVersion;
-				version = 1.3.2;
+				version = 3.3.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -406,12 +406,12 @@
 		};
 		7C6B285F2E89470A00919C9E /* RTKWebRTC */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 7C6B285E2E89470A00919C9E /* XCRemoteSwiftPackageReference "RealtimeKitCoreiOS" */;
+			package = 7C6B285E2E89470A00919C9E /* XCRemoteSwiftPackageReference "realtimekit-ios-core" */;
 			productName = RTKWebRTC;
 		};
 		7C6B28612E89470A00919C9E /* RealtimeKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 7C6B285E2E89470A00919C9E /* XCRemoteSwiftPackageReference "RealtimeKitCoreiOS" */;
+			package = 7C6B285E2E89470A00919C9E /* XCRemoteSwiftPackageReference "realtimekit-ios-core" */;
 			productName = RealtimeKit;
 		};
 /* End XCSwiftPackageProductDependency section */

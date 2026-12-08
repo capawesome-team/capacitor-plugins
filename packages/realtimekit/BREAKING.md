@@ -35,6 +35,14 @@ dependencies {
 }
 ```
 
+### RealtimeKit SDKs 3
+
+The RealtimeKit SDKs have been updated to version 3 on Android and iOS. This changes the following for your app:
+
+- The SDKs no longer support Dyte. Meetings and participant tokens that still use Dyte no longer work. Move them to Cloudflare RealtimeKit.
+- The server no longer provides meeting plugins such as the whiteboard, and this plugin does not declare any. They are no longer available in the meeting.
+- On iOS, the SDKs moved to the repositories [`cloudflare/realtimekit-ios-core`](https://github.com/cloudflare/realtimekit-ios-core) and [`cloudflare/realtimekit-ios-ui`](https://github.com/cloudflare/realtimekit-ios-ui). If your Xcode project adds one of the old `dyte-in` packages itself, replace it with the new repository at version `3.3.0`.
+
 ## Version 0.2.x
 
 ### Capacitor 8

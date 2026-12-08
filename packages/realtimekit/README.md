@@ -48,7 +48,7 @@ npx cap sync
 
 ### Android
 
-This plugin is supported on Android SDK +24.
+This plugin is supported on Android SDK 26 and newer.
 
 ### iOS
 
