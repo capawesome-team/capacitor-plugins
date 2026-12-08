@@ -10,11 +10,14 @@ export interface GoogleSignInPlugin {
    * Use this method to get a new access token after the previous one has expired,
    * without having to sign in again.
    *
-   * On iOS, the previous sign-in is restored. If there is no previous sign-in,
-   * the sign-in screen is shown.
+   * On iOS, the previous sign-in is restored. If there is no previous sign-in
+   * or it is no longer valid, the sign-in screen is shown.
    *
    * Since the consent screen may be shown, this method should only be called
    * while the app is in the foreground.
+   *
+   * Only one `signIn()` or `authorize(...)` call can run at a time.
+   * A call made while another one is running rejects.
    *
    * Only available on Android and iOS.
    *
@@ -47,6 +50,9 @@ export interface GoogleSignInPlugin {
    * The promise will never resolve on Web. After the user signs in,
    * the app will be redirected back to the `redirectUrl`.
    * Use `handleRedirectCallback()` to complete the sign-in flow.
+   *
+   * On Android and iOS, only one `signIn()` or `authorize(...)` call can run
+   * at a time. A call made while another one is running rejects.
    *
    * @since 0.1.0
    */

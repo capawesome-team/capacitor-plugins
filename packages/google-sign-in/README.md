@@ -250,11 +250,14 @@ Otherwise, the consent screen is shown.
 Use this method to get a new access token after the previous one has expired,
 without having to sign in again.
 
-On iOS, the previous sign-in is restored. If there is no previous sign-in,
-the sign-in screen is shown.
+On iOS, the previous sign-in is restored. If there is no previous sign-in
+or it is no longer valid, the sign-in screen is shown.
 
 Since the consent screen may be shown, this method should only be called
 while the app is in the foreground.
+
+Only one `signIn()` or `authorize(...)` call can run at a time.
+A call made while another one is running rejects.
 
 Only available on Android and iOS.
 
@@ -320,6 +323,9 @@ On Web, this redirects to the Google OAuth authorization page.
 The promise will never resolve on Web. After the user signs in,
 the app will be redirected back to the `redirectUrl`.
 Use `handleRedirectCallback()` to complete the sign-in flow.
+
+On Android and iOS, only one `signIn()` or `authorize(...)` call can run
+at a time. A call made while another one is running rejects.
 
 | Param         | Type                                                    |
 | ------------- | ------------------------------------------------------- |
@@ -429,6 +435,8 @@ On Web, the plugin uses a redirect-based OAuth flow. The `signIn(...)` method re
 ### How do I get an access token for Google APIs?
 
 Configure the `scopes` option in the `initialize(...)` method. The plugin then requests authorization in addition to authentication, which enables the `accessToken` and `serverAuthCode` properties in the sign-in result. If you need access and refresh tokens on your backend, exchange the `serverAuthCode` there, never client-side, as described in the [Security](#security) section.
+
+To get a new access token later without signing in again, for example after the previous one has expired, use the `authorize(...)` method. It is only available on Android and iOS.
 
 ### Why does the sign-in flow fail on Android right after picking an account?
 
