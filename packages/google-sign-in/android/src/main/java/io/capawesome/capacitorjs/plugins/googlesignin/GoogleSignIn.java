@@ -249,6 +249,7 @@ public class GoogleSignIn {
             callback.error(exception);
             return;
         }
+
         String idToken = googleCredential.getIdToken();
         String userId = googleCredential.getUniqueId();
         String email = googleCredential.getEmail();
