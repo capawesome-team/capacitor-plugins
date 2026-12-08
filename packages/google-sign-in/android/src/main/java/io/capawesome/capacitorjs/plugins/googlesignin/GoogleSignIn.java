@@ -28,6 +28,7 @@ import io.capawesome.capacitorjs.plugins.googlesignin.classes.options.SignInOpti
 import io.capawesome.capacitorjs.plugins.googlesignin.classes.results.AuthorizeResult;
 import io.capawesome.capacitorjs.plugins.googlesignin.classes.results.SignInResult;
 import io.capawesome.capacitorjs.plugins.googlesignin.interfaces.EmptyCallback;
+import io.capawesome.capacitorjs.plugins.googlesignin.interfaces.NonEmptyCallback;
 import io.capawesome.capacitorjs.plugins.googlesignin.interfaces.NonEmptyResultCallback;
 import io.capawesome.capacitorjs.plugins.googlesignin.interfaces.Result;
 import java.util.ArrayList;
@@ -43,7 +44,7 @@ public class GoogleSignIn {
     private boolean isAuthorizationInProgress = false;
 
     @Nullable
-    private NonEmptyResultCallback<AuthorizeResult> pendingAuthorizationCallback;
+    private NonEmptyCallback<AuthorizationResult> pendingAuthorizationCallback;
 
     private final GoogleSignInPlugin plugin;
 
@@ -59,15 +60,29 @@ public class GoogleSignIn {
             callback.error(CustomExceptions.NOT_INITIALIZED);
             return;
         }
+        AuthorizationRequest request = AuthorizationRequest.builder().setRequestedScopes(createScopes(options.getScopes())).build();
         NonEmptyResultCallback<AuthorizeResult> reservedCallback = reserveAuthorization(callback);
         if (reservedCallback == null) {
             return;
         }
-        authorize(options.getScopes(), reservedCallback);
+        authorize(
+            request,
+            new NonEmptyCallback<>() {
+                @Override
+                public void success(@NonNull AuthorizationResult authorizationResult) {
+                    resolveAuthorization(authorizationResult, reservedCallback);
+                }
+
+                @Override
+                public void error(Exception exception) {
+                    reservedCallback.error(exception);
+                }
+            }
+        );
     }
 
     public void handleAuthorizationCanceled() {
-        NonEmptyResultCallback<AuthorizeResult> callback = takePendingAuthorizationCallback();
+        NonEmptyCallback<AuthorizationResult> callback = takePendingAuthorizationCallback();
         if (callback == null) {
             return;
         }
@@ -75,7 +90,7 @@ public class GoogleSignIn {
     }
 
     public void handleAuthorizationFailed(@NonNull Exception exception) {
-        NonEmptyResultCallback<AuthorizeResult> callback = takePendingAuthorizationCallback();
+        NonEmptyCallback<AuthorizationResult> callback = takePendingAuthorizationCallback();
         if (callback == null) {
             return;
         }
@@ -83,11 +98,11 @@ public class GoogleSignIn {
     }
 
     public void handleAuthorizationResult(@NonNull AuthorizationResult authorizationResult) {
-        NonEmptyResultCallback<AuthorizeResult> callback = takePendingAuthorizationCallback();
+        NonEmptyCallback<AuthorizationResult> callback = takePendingAuthorizationCallback();
         if (callback == null) {
             return;
         }
-        resolveAuthorization(authorizationResult, callback);
+        callback.success(authorizationResult);
     }
 
     public void initialize(@NonNull InitializeOptions options, @NonNull EmptyCallback callback) {
@@ -167,23 +182,13 @@ public class GoogleSignIn {
         );
     }
 
-    private void authorize(@NonNull String[] scopes, @NonNull NonEmptyResultCallback<AuthorizeResult> callback) {
+    private void authorize(@NonNull AuthorizationRequest request, @NonNull NonEmptyCallback<AuthorizationResult> callback) {
         try {
-            List<Scope> scopeList = new ArrayList<>();
-            for (String scope : scopes) {
-                scopeList.add(new Scope(scope));
-            }
-
-            AuthorizationRequest request = AuthorizationRequest.builder()
-                .setRequestedScopes(scopeList)
-                .requestOfflineAccess(clientId)
-                .build();
-
             Identity.getAuthorizationClient(plugin.getActivity())
                 .authorize(request)
                 .addOnSuccessListener(authorizationResult -> {
                     if (!authorizationResult.hasResolution()) {
-                        resolveAuthorization(authorizationResult, callback);
+                        callback.success(authorizationResult);
                         return;
                     }
                     PendingIntent pendingIntent = authorizationResult.getPendingIntent();
@@ -214,6 +219,15 @@ public class GoogleSignIn {
             return new Exception(type, cause);
         }
         return new Exception(type + ": " + errorMessage, cause);
+    }
+
+    @NonNull
+    private List<Scope> createScopes(@NonNull String[] scopeUris) {
+        List<Scope> scopes = new ArrayList<>();
+        for (String scopeUri : scopeUris) {
+            scopes.add(new Scope(scopeUri));
+        }
+        return scopes;
     }
 
     private void handleCredentialResponse(@NonNull GetCredentialResponse response, @NonNull NonEmptyResultCallback<SignInResult> callback) {
@@ -248,11 +262,18 @@ public class GoogleSignIn {
             callback.success(new SignInResult(idToken, userId, email, displayName, givenName, familyName, imageUrl, null, null));
             return;
         }
+        AuthorizationRequest request;
+        try {
+            request = AuthorizationRequest.builder().setRequestedScopes(createScopes(scopes)).requestOfflineAccess(clientId).build();
+        } catch (Exception exception) {
+            callback.error(exception);
+            return;
+        }
         authorize(
-            scopes,
-            new NonEmptyResultCallback<>() {
+            request,
+            new NonEmptyCallback<>() {
                 @Override
-                public void success(@NonNull AuthorizeResult result) {
+                public void success(@NonNull AuthorizationResult authorizationResult) {
                     callback.success(
                         new SignInResult(
                             idToken,
@@ -262,8 +283,8 @@ public class GoogleSignIn {
                             givenName,
                             familyName,
                             imageUrl,
-                            result.getAccessToken(),
-                            result.getServerAuthCode()
+                            authorizationResult.getAccessToken(),
+                            authorizationResult.getServerAuthCode()
                         )
                     );
                 }
@@ -337,12 +358,12 @@ public class GoogleSignIn {
             callback.error(CustomExceptions.ACCESS_TOKEN_MISSING);
             return;
         }
-        callback.success(new AuthorizeResult(accessToken, authorizationResult.getServerAuthCode()));
+        callback.success(new AuthorizeResult(accessToken));
     }
 
     @Nullable
-    private NonEmptyResultCallback<AuthorizeResult> takePendingAuthorizationCallback() {
-        NonEmptyResultCallback<AuthorizeResult> callback = pendingAuthorizationCallback;
+    private NonEmptyCallback<AuthorizationResult> takePendingAuthorizationCallback() {
+        NonEmptyCallback<AuthorizationResult> callback = pendingAuthorizationCallback;
         pendingAuthorizationCallback = null;
         return callback;
     }

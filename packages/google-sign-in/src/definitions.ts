@@ -18,7 +18,7 @@ export interface GoogleSignInPlugin {
    *
    * Only available on Android and iOS.
    *
-   * @since 0.1.5
+   * @since 9.0.0
    */
   authorize(options: AuthorizeOptions): Promise<AuthorizeResult>;
   /**
@@ -64,37 +64,28 @@ export interface GoogleSignInPlugin {
 }
 
 /**
- * @since 0.1.5
+ * @since 9.0.0
  */
 export interface AuthorizeOptions {
   /**
    * The OAuth scopes to request.
    *
-   * @since 0.1.5
+   * @since 9.0.0
    * @example ["https://www.googleapis.com/auth/drive.appdata"]
    */
   scopes: string[];
 }
 
 /**
- * @since 0.1.5
+ * @since 9.0.0
  */
 export interface AuthorizeResult {
   /**
    * The access token for accessing Google APIs.
    *
-   * @since 0.1.5
+   * @since 9.0.0
    */
   accessToken: string;
-  /**
-   * The server auth code that can be exchanged on your backend
-   * for access and refresh tokens.
-   *
-   * On iOS, this is only available if the consent screen or the sign-in screen was shown.
-   *
-   * @since 0.1.5
-   */
-  serverAuthCode: string | null;
 }
 
 /**
@@ -226,7 +217,7 @@ export enum ErrorCode {
    *
    * Only available on Android and iOS.
    *
-   * @since 0.1.5
+   * @since 9.0.0
    */
   AuthorizationCanceled = 'AUTHORIZATION_CANCELED',
   /**

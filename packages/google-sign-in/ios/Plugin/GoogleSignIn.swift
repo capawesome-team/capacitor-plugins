@@ -93,7 +93,7 @@ import GoogleSignIn
                 completion(nil, error)
                 return
             }
-            completion(AuthorizeResult(accessToken: user.accessToken.tokenString, serverAuthCode: nil), nil)
+            completion(AuthorizeResult(accessToken: user.accessToken.tokenString), nil)
         }
     }
 
@@ -148,7 +148,7 @@ import GoogleSignIn
             completion(nil, CustomError.signInResultMissing)
             return
         }
-        completion(AuthorizeResult(accessToken: result.user.accessToken.tokenString, serverAuthCode: result.serverAuthCode), nil)
+        completion(AuthorizeResult(accessToken: result.user.accessToken.tokenString), nil)
     }
 
     private func resolveSignIn(

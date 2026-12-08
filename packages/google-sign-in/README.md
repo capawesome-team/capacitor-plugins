@@ -177,7 +177,6 @@ const authorize = async () => {
       scopes: ['https://www.googleapis.com/auth/drive.appdata'],
     });
     console.log(result.accessToken);
-    console.log(result.serverAuthCode);
   } catch (error) {
     if (error.code === ErrorCode.AuthorizationCanceled) {
       console.log('The user canceled the authorization flow.');
@@ -265,7 +264,7 @@ Only available on Android and iOS.
 
 **Returns:** <code>Promise&lt;<a href="#authorizeresult">AuthorizeResult</a>&gt;</code>
 
-**Since:** 0.1.5
+**Since:** 9.0.0
 
 --------------------
 
@@ -355,17 +354,16 @@ On Web, this is a no-op.
 
 #### AuthorizeResult
 
-| Prop                 | Type                        | Description                                                                                                                                                                     | Since |
-| -------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| **`accessToken`**    | <code>string</code>         | The access token for accessing Google APIs.                                                                                                                                     | 0.1.5 |
-| **`serverAuthCode`** | <code>string \| null</code> | The server auth code that can be exchanged on your backend for access and refresh tokens. On iOS, this is only available if the consent screen or the sign-in screen was shown. | 0.1.5 |
+| Prop              | Type                | Description                                 | Since |
+| ----------------- | ------------------- | ------------------------------------------- | ----- |
+| **`accessToken`** | <code>string</code> | The access token for accessing Google APIs. | 9.0.0 |
 
 
 #### AuthorizeOptions
 
 | Prop         | Type                  | Description                  | Since |
 | ------------ | --------------------- | ---------------------------- | ----- |
-| **`scopes`** | <code>string[]</code> | The OAuth scopes to request. | 0.1.5 |
+| **`scopes`** | <code>string[]</code> | The OAuth scopes to request. | 9.0.0 |
 
 
 #### SignInResult
