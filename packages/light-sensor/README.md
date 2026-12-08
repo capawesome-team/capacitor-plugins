@@ -57,16 +57,6 @@ npm install @capawesome/capacitor-light-sensor
 npx cap sync
 ```
 
-### Android
-
-#### Proguard
-
-If you are using Proguard, you need to add the following rules to your `proguard-rules.pro` file:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
-
 ### iOS
 
 iOS does not provide a public API to read the ambient light sensor, so the plugin is not implemented on this platform. The closest available signal is the screen brightness, which you can read using the [Screen Brightness](https://capawesome.io/docs/sdks/capacitor/screen-brightness/) plugin.
@@ -317,7 +307,7 @@ The `getMeasurement()` method returns the most recent measurement from the ambie
 
 ### Do I need any permissions or configuration on Android?
 
-No permissions are required. However, if you are using Proguard, you need to add a keep rule for the plugin classes to your `proguard-rules.pro` file, as described in the [Installation](#installation) section.
+No permissions or configuration are required.
 
 ### Can I use this plugin with Ionic, React, Vue or Angular?
 

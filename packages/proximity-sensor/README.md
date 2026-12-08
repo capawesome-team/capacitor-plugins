@@ -56,16 +56,6 @@ npm install @capawesome/capacitor-proximity-sensor
 npx cap sync
 ```
 
-### Android
-
-#### Proguard
-
-If you are using Proguard, you need to add the following rules to your `proguard-rules.pro` file:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
-
 ## Configuration
 
 No configuration required for this plugin.

@@ -92,15 +92,6 @@ Apps that participate in the [Google Play Families program](https://support.goog
 
 Make sure that the `tools` namespace is declared on the `manifest` element (`xmlns:tools="http://schemas.android.com/tools"`).
 
-#### Proguard
-
-If you are using Proguard, you need to add the following rules to your `proguard-rules.pro` file:
-
-```
--keep class com.singular.sdk.** { *; }
--keep public class com.android.installreferrer.** { *; }
-```
-
 #### Singular Links
 
 To open [Singular Links](https://support.singular.net/hc/en-us/articles/35356520601755-Android-SDK-Supporting-Deep-Links) in your app, add an App Links intent filter to the `MainActivity` in your `AndroidManifest.xml` file:
