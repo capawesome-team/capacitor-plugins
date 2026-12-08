@@ -112,7 +112,7 @@ import PostHog
     @objc public func getFeatureFlagPayload(_ options: GetFeatureFlagPayloadOptions) -> GetFeatureFlagPayloadResult {
         let key = options.getKey()
 
-        let value = PostHogSDK.shared.getFeatureFlagPayload(key)
+        let value = PostHogSDK.shared.getFeatureFlagResult(key, sendFeatureFlagEvent: false)?.payload
         return GetFeatureFlagPayloadResult(value: value)
     }
 
@@ -224,7 +224,7 @@ import PostHog
     }
 
     private func setup(apiKey: String, apiHost: String, enableSessionReplay: Bool = false, optOut: Bool = false, captureApplicationLifecycleEvents: Bool = true, autoCaptureExceptions: Bool = false, preloadFeatureFlags: Bool = true, surveys: Bool = true, sessionReplayConfig: SessionReplayOptions? = nil) {
-        let config = PostHogConfig(apiKey: apiKey, host: apiHost)
+        let config = PostHogConfig(projectToken: apiKey, host: apiHost)
         config.captureScreenViews = false
         config.optOut = optOut
         config.captureApplicationLifecycleEvents = captureApplicationLifecycleEvents
@@ -232,12 +232,11 @@ import PostHog
         config.preloadFeatureFlags = preloadFeatureFlags
         config.surveys = surveys
         config.sessionReplay = enableSessionReplay
-        config.sessionReplayConfig.screenshotMode = sessionReplayConfig?.getScreenshotMode() ?? false
         config.sessionReplayConfig.maskAllImages = sessionReplayConfig?.getMaskAllImages() ?? true
         config.sessionReplayConfig.maskAllTextInputs = sessionReplayConfig?.getMaskAllTextInputs() ?? true
         config.sessionReplayConfig.maskAllSandboxedViews = sessionReplayConfig?.getMaskAllSandboxedViews() ?? true
         config.sessionReplayConfig.captureNetworkTelemetry = sessionReplayConfig?.getCaptureNetworkTelemetry() ?? false
-        config.sessionReplayConfig.debouncerDelay = sessionReplayConfig?.getDebouncerDelay() ?? 1.0
+        config.sessionReplayConfig.throttleDelay = sessionReplayConfig?.getDebouncerDelay() ?? 1.0
 
         PostHogSDK.shared.setup(config)
     }
