@@ -35,21 +35,16 @@ The Device Info plugin is typically used whenever an app needs to know more abou
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.x.x          | >=8.x.x           | Active support |
+| 9.x.x          | >=9.x.x           | Active support |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Installation
 
 You can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
- Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome/capacitor-device-info` plugin in my project.
+Install the `@capawesome/capacitor-device-info` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/device-info.md. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -202,7 +197,7 @@ Only available on Android and iOS.
 | **`isVirtual`**         | <code>boolean</code>                                        | Whether the app is running on a virtual device (simulator or emulator).                                                                                                                                             | 0.1.0 |
 | **`manufacturer`**      | <code>string</code>                                         | The manufacturer of the device.                                                                                                                                                                                     | 0.1.0 |
 | **`model`**             | <code>string</code>                                         | The model identifier of the device. On **iOS**, this is the internal model identifier (e.g. `iPhone13,4`), not the marketing name.                                                                                  | 0.1.0 |
-| **`name`**              | <code>string \| null</code>                                 | The name of the device. On **iOS 16 and newer**, a generic device name (e.g. `iPhone`) is returned unless the app has the required entitlement. Returns `null` if the name cannot be determined.                    | 0.1.0 |
+| **`name`**              | <code>string \| null</code>                                 | The name of the device. On **iOS**, a generic device name (e.g. `iPhone`) is returned unless the app has the required entitlement. Returns `null` if the name cannot be determined.                                 | 0.1.0 |
 | **`operatingSystem`**   | <code><a href="#operatingsystem">OperatingSystem</a></code> | The operating system of the device.                                                                                                                                                                                 | 0.1.0 |
 | **`osVersion`**         | <code>string</code>                                         | The version of the operating system.                                                                                                                                                                                | 0.1.0 |
 | **`platform`**          | <code><a href="#platform">Platform</a></code>               | The platform the app is running on.                                                                                                                                                                                 | 0.1.0 |
@@ -299,7 +294,7 @@ Yes, this plugin can be used as a replacement for the official `@capacitor/devic
 
 ### Why is the device name always a generic value like `iPhone` on iOS?
 
-On iOS 16 and newer, a generic device name is returned unless the app has the required entitlement from Apple. If the name cannot be determined at all, the `name` property is `null`.
+On iOS, a generic device name is returned unless the app has the required entitlement from Apple. If the name cannot be determined at all, the `name` property is `null`.
 
 ### Why are some fields `null` on my platform?
 

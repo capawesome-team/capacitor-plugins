@@ -47,7 +47,7 @@ The Wifi plugin is typically used whenever an app needs to interact with Wi-Fi n
 
 ## Installation
 
-This plugin is only available to [Capawesome Insiders](https://capawesome.io/insiders/). 
+This plugin is only available with a [Capawesome Cloud](https://capawesome.io/pricing/) plan.
 First, make sure you have the Capawesome npm registry set up.
 You can do this by running the following commands:
 
@@ -56,7 +56,7 @@ npm config set @capawesome-team:registry https://npm.registry.capawesome.io
 npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
 ```
 
-**Attention**: Replace `<YOUR_LICENSE_KEY>` with the license key you received from Polar. If you don't have a license key yet, you can get one by becoming a [Capawesome Insider](https://capawesome.io/insiders/).
+**Attention**: Replace `<YOUR_LICENSE_KEY>` with your license key. See [License Keys](https://capawesome.io/docs/cloud/license-keys/) to learn how to get one.
 
 Next, you can use our **AI-Assisted Setup** to install the plugin.
 Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
@@ -103,6 +103,15 @@ If you are using Proguard, you need to add the following rules to your `proguard
 
 Ensure `Access Wi-Fi Information` and `Hotspot` capabilities have been enabled in your application in Xcode.
 See [Add a capability to a target](https://help.apple.com/xcode/mac/current/#/dev88ff319e7) for more information.
+
+This will also create or update the `ios/App/App/App.entitlements` file. Make sure it contains the following keys:
+
+```xml
+<key>com.apple.developer.networking.wifi-info</key>
+<true/>
+<key>com.apple.developer.networking.HotspotConfiguration</key>
+<true/>
+```
 
 #### Privacy Descriptions
 

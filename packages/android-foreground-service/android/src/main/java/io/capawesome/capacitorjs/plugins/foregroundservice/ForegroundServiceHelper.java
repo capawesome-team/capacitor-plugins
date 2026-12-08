@@ -2,16 +2,13 @@ package io.capawesome.capacitorjs.plugins.foregroundservice;
 
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
-import android.os.Build;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.annotation.RequiresApi;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PluginCall;
 
 public class ForegroundServiceHelper {
 
-    @RequiresApi(api = Build.VERSION_CODES.O)
     @Nullable
     public static NotificationChannel createNotificationChannelFromPluginCall(PluginCall call, String packageName) {
         String id = call.getString("id");

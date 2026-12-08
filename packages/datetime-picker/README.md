@@ -38,7 +38,8 @@ The Datetime Picker plugin is typically used whenever an app needs the user to e
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 8.x.x          | >=8.x.x           | Active support |
+| 9.x.x          | >=9.x.x           | Active support |
+| 8.x.x          | 8.x.x             | Deprecated     |
 | 7.x.x          | 7.x.x             | Deprecated     |
 | 6.x.x          | 6.x.x             | Deprecated     |
 | 5.x.x          | 5.x.x             | Deprecated     |
@@ -54,16 +55,10 @@ A working example can be found here: [robingenz/capacitor-plugin-demo](https://g
 ## Installation
 
 You can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
-Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome-team/capacitor-datetime-picker` plugin in my project.
+Install the `@capawesome-team/capacitor-datetime-picker` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/datetime-picker.md. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands:
@@ -75,7 +70,54 @@ npx cap sync
 
 ## Configuration
 
-No configuration required for this plugin.
+<docgen-config>
+<!--Update the source file JSDoc comments and rerun docgen to update the docs below-->
+
+These configuration values are available:
+
+| Prop                        | Type                                     | Description                                                                                                                                                                                                                                                   | Default                 | Since |
+| --------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | ----- |
+| **`theme`**                 | <code>'auto' \| 'light' \| 'dark'</code> | Choose the theme that the datetime picker should have. With `auto` the system theme is used. On iOS 26 and later, the picker uses the system's Liquid Glass sheet, so the theme only selects its light or dark appearance. Only available on Android and iOS. | <code>'auto'</code>     | 0.0.1 |
+| **`androidTimePickerMode`** | <code>'clock' \| 'spinner'</code>        | Whether to use the spinner or clock mode for the time picker on Android. Only available on Android.                                                                                                                                                           | <code>'clock'</code>    | 5.1.0 |
+| **`androidDatePickerMode`** | <code>'spinner' \| 'calendar'</code>     | Whether to use the calendar or spinner mode for the date picker on Android. Only available on Android.                                                                                                                                                        | <code>'calendar'</code> | 5.1.0 |
+
+### Examples
+
+In `capacitor.config.json`:
+
+```json
+{
+  "plugins": {
+    "DatetimePicker": {
+      "theme": "light",
+      "androidTimePickerMode": "spinner",
+      "androidDatePickerMode": "spinner"
+    }
+  }
+}
+```
+
+In `capacitor.config.ts`:
+
+```ts
+/// <reference types="@capawesome-team/capacitor-datetime-picker" />
+
+import { CapacitorConfig } from '@capacitor/cli';
+
+const config: CapacitorConfig = {
+  plugins: {
+    DatetimePicker: {
+      theme: "light",
+      androidTimePickerMode: "spinner",
+      androidDatePickerMode: "spinner",
+    },
+  },
+};
+
+export default config;
+```
+
+</docgen-config>
 
 ## Usage
 
@@ -196,7 +238,7 @@ Only available on Android and iOS.
 | --------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ----- |
 | **`cancelButtonText`**      | <code>string</code>                                    | The cancel button text.                                                                                                                                                                                                                                                                                                                                               | <code>'Cancel'</code>                       | 0.0.1 |
 | **`doneButtonText`**        | <code>string</code>                                    | The done button text.                                                                                                                                                                                                                                                                                                                                                 | <code>'Ok'</code>                           | 0.0.1 |
-| **`format`**                | <code>string</code>                                    | The format in which values are received and returned.                                                                                                                                                                                                                                                                                                                 | <code>'yyyy-MM-dd'T'HH:​mm:ss.sss'Z''</code> | 0.0.1 |
+| **`format`**                | <code>string</code>                                    | The format in which values are received and returned.                                                                                                                                                                                                                                                                                                                 | <code>'yyyy-MM-dd'T'HH:mm:ss.sss'Z''</code> | 0.0.1 |
 | **`locale`**                | <code>string</code>                                    | BCP 47 language tag to define the language of the UI.                                                                                                                                                                                                                                                                                                                 |                                             | 0.0.2 |
 | **`max`**                   | <code>string</code>                                    | The latest date and time to accept. The format of this value must match the value of the `format` parameter. This value must specify a date string later than or equal to the one specified by the `min` attribute.                                                                                                                                                   |                                             | 0.0.1 |
 | **`min`**                   | <code>string</code>                                    | The earliest date and time to accept. The format of this value must match the value of the `format` parameter. This value must specify a date string earlier than or equal to the one specified by the `max` attribute.                                                                                                                                               |                                             | 0.0.1 |

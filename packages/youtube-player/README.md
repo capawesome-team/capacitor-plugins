@@ -38,21 +38,16 @@ The YouTube Player plugin is typically used wherever you want to embed YouTube v
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.x.x          | >=8.x.x           | Active support |
+| 0.2.x          | >=9.x.x           | Active support |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Installation
 
 You can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
-Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome/capacitor-youtube-player` plugin in my project.
+Install the `@capawesome/capacitor-youtube-player` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/youtube-player.md. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -66,23 +61,17 @@ npx cap sync
 
 On Android, the plugin uses the [android-youtube-player](https://github.com/PierfrancescoSoffritti/android-youtube-player) library, an open-source wrapper around the official YouTube IFrame Player API.
 
-#### Variables
-
-This plugin will use the following project variables (defined in your app's `variables.gradle` file):
-
-- `$androidYoutubePlayerVersion` version of `com.pierfrancescosoffritti.androidyoutubeplayer:core` (default: `13.0.0`)
-
 #### Permissions
 
 The plugin automatically adds the `android.permission.ACCESS_NETWORK_STATE` permission to your app's manifest. It is used to recover the player when the network connection is lost and restored. No action is required on your part.
 
 ### iOS
 
-On iOS, the plugin uses the [YoutubePlayerView](https://github.com/mukeshydv/YoutubePlayerView) library, an open-source wrapper around the official YouTube IFrame Player API. It can be integrated via Swift Package Manager or CocoaPods. No additional configuration is required.
+On iOS, the plugin renders the player in a `WKWebView` using the official [YouTube IFrame Player API](https://developers.google.com/youtube/iframe_api_reference). No additional configuration is required.
 
 ### Web
 
-The web implementation loads the [YouTube IFrame Player API](https://developers.google.com/youtube/iframe_api_reference) from YouTube at runtime. This requires an active network connection. If your app enforces a [Content Security Policy (CSP)](https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP), make sure to allow the YouTube domains (e.g. `https://www.youtube.com` for `script-src` and `frame-src`).
+The web implementation loads the [YouTube IFrame Player API](https://developers.google.com/youtube/iframe_api_reference) from YouTube at runtime. This requires an active network connection. If your app enforces a [Content Security Policy (CSP)](https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP), make sure to allow the YouTube domains (e.g. `https://www.youtube.com` for `script-src` and `frame-src`, and `https://www.youtube-nocookie.com` for `frame-src` if you set the `host` option).
 
 ## Configuration
 
@@ -635,17 +624,19 @@ The frame of a player in CSS pixels, relative to the viewport.
 
 #### PlayerOptions
 
-| Prop               | Type                 | Description                                                                                                                             | Default            | Since |
-| ------------------ | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----- |
-| **`autoplay`**     | <code>boolean</code> | Whether the video starts playing automatically when the player is created.                                                              | <code>false</code> | 0.1.0 |
-| **`ccLoadPolicy`** | <code>boolean</code> | Whether closed captions are shown by default, even if the user has turned captions off.                                                 | <code>false</code> | 0.1.0 |
-| **`controls`**     | <code>boolean</code> | Whether the player controls are displayed.                                                                                              | <code>true</code>  | 0.1.0 |
-| **`end`**          | <code>number</code>  | The time in seconds at which the player should stop playing the video.                                                                  |                    | 0.1.0 |
-| **`fullscreen`**   | <code>boolean</code> | Whether the fullscreen button is displayed. Only available on Android and Web.                                                          | <code>false</code> | 0.1.0 |
-| **`ivLoadPolicy`** | <code>boolean</code> | Whether video annotations are shown by default.                                                                                         | <code>false</code> | 0.1.0 |
-| **`mute`**         | <code>boolean</code> | Whether the player is muted when it is created.                                                                                         | <code>false</code> | 0.1.0 |
-| **`rel`**          | <code>boolean</code> | Whether related videos from other channels are shown when playback ends. If `false`, related videos are limited to the video's channel. | <code>false</code> | 0.1.0 |
-| **`start`**        | <code>number</code>  | The time in seconds from which the video should start playing.                                                                          |                    | 0.1.0 |
+| Prop               | Type                 | Description                                                                                                                                                                                                                                                                                                                                                                                                                                        | Default                                | Since |
+| ------------------ | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ----- |
+| **`autoplay`**     | <code>boolean</code> | Whether the video starts playing automatically when the player is created.                                                                                                                                                                                                                                                                                                                                                                         | <code>false</code>                     | 0.1.0 |
+| **`ccLoadPolicy`** | <code>boolean</code> | Whether closed captions are shown by default, even if the user has turned captions off.                                                                                                                                                                                                                                                                                                                                                            | <code>false</code>                     | 0.1.0 |
+| **`controls`**     | <code>boolean</code> | Whether the player controls are displayed.                                                                                                                                                                                                                                                                                                                                                                                                         | <code>true</code>                      | 0.1.0 |
+| **`end`**          | <code>number</code>  | The time in seconds at which the player should stop playing the video.                                                                                                                                                                                                                                                                                                                                                                             |                                        | 0.1.0 |
+| **`fullscreen`**   | <code>boolean</code> | Whether the fullscreen button is displayed. Only available on Android and Web.                                                                                                                                                                                                                                                                                                                                                                     | <code>false</code>                     | 0.1.0 |
+| **`host`**         | <code>string</code>  | The host from which the player is loaded. Set to `https://www.youtube-nocookie.com` to use YouTube's [privacy-enhanced mode](https://support.google.com/youtube/answer/171780). Must be either `https://www.youtube.com` or `https://www.youtube-nocookie.com`. Note that privacy-enhanced mode does not prevent YouTube from storing cookies on the device, because the IFrame Player API script is always loaded from `https://www.youtube.com`. | <code>'https://www.youtube.com'</code> | 0.1.2 |
+| **`hl`**           | <code>string</code>  | The language of the player interface as an [ISO 639-1 two-letter language code](https://www.loc.gov/standards/iso639-2/php/code_list.php) or a fully specified locale, such as `de` or `pt-BR`. If not provided, the player uses the device language. Only available on iOS and Web.                                                                                                                                                               |                                        | 0.1.4 |
+| **`ivLoadPolicy`** | <code>boolean</code> | Whether video annotations are shown by default.                                                                                                                                                                                                                                                                                                                                                                                                    | <code>false</code>                     | 0.1.0 |
+| **`mute`**         | <code>boolean</code> | Whether the player is muted when it is created.                                                                                                                                                                                                                                                                                                                                                                                                    | <code>false</code>                     | 0.1.0 |
+| **`rel`**          | <code>boolean</code> | Whether related videos from other channels are shown when playback ends. If `false`, related videos are limited to the video's channel.                                                                                                                                                                                                                                                                                                            | <code>false</code>                     | 0.1.0 |
+| **`start`**        | <code>number</code>  | The time in seconds from which the video should start playing.                                                                                                                                                                                                                                                                                                                                                                                     |                                        | 0.1.0 |
 
 
 #### CreatePlayerWebOptions

@@ -24,7 +24,7 @@ class CapacitorARViewController: VDARLiveAnnotationViewController {
     
     private func findBridge(from root: UIViewController?) -> CAPBridgeViewController? {
         guard let root else { return nil }
-        if let b = root as? CAPBridgeViewController { return b }
+        if let bridge = root as? CAPBridgeViewController { return bridge }
         for child in root.children {
             if let found = findBridge(from: child) { return found }
         }

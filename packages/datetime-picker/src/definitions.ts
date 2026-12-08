@@ -17,6 +17,7 @@ declare module '@capacitor/cli' {
        *
        * @since 0.0.1
        * @default 'auto'
+       * @example "light"
        */
       theme?: 'auto' | 'light' | 'dark';
       /**
@@ -26,6 +27,7 @@ declare module '@capacitor/cli' {
        *
        * @since 5.1.0
        * @default 'clock'
+       * @example "spinner"
        */
       androidTimePickerMode?: 'clock' | 'spinner';
       /**
@@ -35,6 +37,7 @@ declare module '@capacitor/cli' {
        *
        * @since 5.1.0
        * @default 'calendar'
+       * @example "spinner"
        */
       androidDatePickerMode?: 'calendar' | 'spinner';
     };

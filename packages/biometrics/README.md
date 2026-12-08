@@ -12,7 +12,7 @@ Capacitor plugin to request biometric authentication, such as using face recogni
 
 The Capacitor Biometrics plugin is one of the most complete biometric authentication solutions for Capacitor apps. Here are some of the key features:
 
-- 🖥️ **Cross-platform**: Supports Android, iOS and Web.
+- 🖥️ **Cross-platform**: Supports Android and iOS.
 - 👁️ **Fingerprint, Face and Iris**: Supports fingerprint, face and iris recognition.
 - 🔑 **Device Credential**: Optionally allow the user to authenticate using their device's credential (e.g., PIN, password) if biometric authentication is not available or fails.
 - 🚨 **Error Codes**: Provides detailed error codes for better error handling.
@@ -56,7 +56,7 @@ A working example can be found here: [capawesome-team/capacitor-biometrics-demo]
 
 ## Installation
 
-This plugin is only available to [Capawesome Insiders](https://capawesome.io/insiders/). 
+This plugin is only available with a [Capawesome Cloud](https://capawesome.io/pricing/) plan.
 First, make sure you have the Capawesome npm registry set up.
 You can do this by running the following commands:
 
@@ -65,7 +65,7 @@ npm config set @capawesome-team:registry https://npm.registry.capawesome.io
 npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
 ```
 
-**Attention**: Replace `<YOUR_LICENSE_KEY>` with the license key you received from Polar. If you don't have a license key yet, you can get one by becoming a [Capawesome Insider](https://capawesome.io/insiders/).
+**Attention**: Replace `<YOUR_LICENSE_KEY>` with your license key. See [License Keys](https://capawesome.io/docs/cloud/license-keys/) to learn how to get one.
 
 Next, you can use our **AI-Assisted Setup** to install the plugin.
 Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
@@ -161,11 +161,11 @@ const authenticate = async () => {
       allowDeviceCredential: true,
     });
   } catch (error) {
-    if (error.code === ErrorCode.USER_CANCELED) {
+    if (error.code === ErrorCode.UserCanceled) {
       console.log('User canceled the authentication.');
-    } else if (error.code === ErrorCode.NOT_ENROLLED) {
+    } else if (error.code === ErrorCode.NotEnrolled) {
       console.log('No biometric authentication enrolled.');
-    } else if (error.code === ErrorCode.NOT_AVAILABLE) {
+    } else if (error.code === ErrorCode.Unavailable) {
       console.log('Biometric authentication not available.');
     } else {
       console.log('Another error occurred:', error);
@@ -488,14 +488,14 @@ Only available on Android and iOS.
 
 #### AuthenticateOptions
 
-| Prop                           | Type                                                            | Description                                                                                                                                                                                                                                                                                                                                                                                                      | Default                             | Since |
-| ------------------------------ | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ----- |
-| **`allowDeviceCredential`**    | <code>boolean</code>                                            | Whether or not to allow the user to authenticate using their device's credential (e.g., PIN, password) if biometric authentication is not available or fails. You can check if the device's credential is set up using the `hasDeviceCredential()` method.                                                                                                                                                       | <code>false</code>                  | 0.1.0 |
-| **`androidBiometricStrength`** | <code><a href="#biometricstrength">BiometricStrength</a></code> | The Android biometric strength to use for authentication. You can check the supported biometric strength level of the device using the `getBiometricStrengthLevel()` method. **Note**: On Android API Level 28 and 29, this will always be set to `BiometricStrength.Weak` regardless of the value passed in if `allowDeviceCredential` is set to `true`. This is a known limitation. Only available on Android. | <code>BiometricStrength.Weak</code> | 0.1.0 |
-| **`cancelButtonText`**         | <code>string</code>                                             | The negative button text of the authentication prompt.                                                                                                                                                                                                                                                                                                                                                           |                                     | 0.1.0 |
-| **`iosFallbackButtonText`**    | <code>string</code>                                             | The fallback button text of the authentication prompt. Only available on iOS.                                                                                                                                                                                                                                                                                                                                    |                                     | 0.1.0 |
-| **`subtitle`**                 | <code>string</code>                                             | The subtitle of the authentication prompt.                                                                                                                                                                                                                                                                                                                                                                       |                                     | 0.1.0 |
-| **`title`**                    | <code>string</code>                                             | The title of the authentication prompt.                                                                                                                                                                                                                                                                                                                                                                          |                                     | 0.1.0 |
+| Prop                           | Type                                                            | Description                                                                                                                                                                                                                                                                                                                                                                                                                                       | Default                             | Since |
+| ------------------------------ | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ----- |
+| **`allowDeviceCredential`**    | <code>boolean</code>                                            | Whether or not to allow the user to authenticate using their device's credential (e.g., PIN, password) if biometric authentication is not available or fails. You can check if the device's credential is set up using the `hasDeviceCredential()` method.                                                                                                                                                                                        | <code>false</code>                  | 0.1.0 |
+| **`androidBiometricStrength`** | <code><a href="#biometricstrength">BiometricStrength</a></code> | The Android biometric strength to use for authentication. You can check the supported biometric strength level of the device using the `getBiometricStrengthLevel()` method. **Note**: On Android API Level 28 and 29, this will always be set to <a href="#biometricstrength">`BiometricStrength.Weak`</a> regardless of the value passed in if `allowDeviceCredential` is set to `true`. This is a known limitation. Only available on Android. | <code>BiometricStrength.Weak</code> | 0.1.0 |
+| **`cancelButtonText`**         | <code>string</code>                                             | The negative button text of the authentication prompt.                                                                                                                                                                                                                                                                                                                                                                                            |                                     | 0.1.0 |
+| **`iosFallbackButtonText`**    | <code>string</code>                                             | The fallback button text of the authentication prompt. Only available on iOS.                                                                                                                                                                                                                                                                                                                                                                     |                                     | 0.1.0 |
+| **`subtitle`**                 | <code>string</code>                                             | The subtitle of the authentication prompt.                                                                                                                                                                                                                                                                                                                                                                                                        |                                     | 0.1.0 |
+| **`title`**                    | <code>string</code>                                             | The title of the authentication prompt.                                                                                                                                                                                                                                                                                                                                                                                                           |                                     | 0.1.0 |
 
 
 #### GetAuthenticationTypeResult
@@ -608,7 +608,7 @@ It is recommended to call the `isAvailable()` and `isEnrolled()` methods before 
 
 ### How do I handle a failed or canceled authentication?
 
-If the user cancels the authentication or an error occurs, the promise returned by `authenticate(...)` rejects with a detailed error code such as `USER_CANCELED`, `NOT_ENROLLED`, or `NOT_AVAILABLE`. See the [usage example](#authenticate-the-user) above for how to handle these error codes.
+If the user cancels the authentication or an error occurs, the promise returned by `authenticate(...)` rejects with a detailed error code such as `USER_CANCELED`, `NOT_ENROLLED`, or `UNAVAILABLE`. See the [usage example](#authenticate-the-user) above for how to handle these error codes.
 
 ### What configuration is required on iOS?
 

@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.2.4
+
+### Patch Changes
+
+- [`abc6977378889d9c940ee6f28ace0c0ffd0d61b9`](https://github.com/capawesome-team/capacitor-plugins/commit/abc6977378889d9c940ee6f28ace0c0ffd0d61b9) ([#1224](https://github.com/capawesome-team/capacitor-plugins/pull/1224)): fix: set the error code on `error.code`, not only on `error.data.code`
+
+## 0.2.3
+
+### Patch Changes
+
+- [`bb9277568e12d555cf1ca56238437176f79ad491`](https://github.com/capawesome-team/capacitor-plugins/commit/bb9277568e12d555cf1ca56238437176f79ad491) ([#1095](https://github.com/capawesome-team/capacitor-plugins/pull/1095)): feat: add heatmap layer type
+
+- [`5346eff1929838c9e89e51fbff0c24c030eb9f4f`](https://github.com/capawesome-team/capacitor-plugins/commit/5346eff1929838c9e89e51fbff0c24c030eb9f4f) ([#1094](https://github.com/capawesome-team/capacitor-plugins/pull/1094)): feat: support expressions for layer paint properties and add `circleBlur` paint property and `filter` option
+
+- [`bb9277568e12d555cf1ca56238437176f79ad491`](https://github.com/capawesome-team/capacitor-plugins/commit/bb9277568e12d555cf1ca56238437176f79ad491) ([#1095](https://github.com/capawesome-team/capacitor-plugins/pull/1095)): feat: add `point` property to `MarkerClickEvent`
+
+## 0.2.2
+
+### Patch Changes
+
+- [`d793c03d5096166696d8370f32d5130213815089`](https://github.com/capawesome-team/capacitor-plugins/commit/d793c03d5096166696d8370f32d5130213815089) ([#1146](https://github.com/capawesome-team/capacitor-plugins/pull/1146)): fix(ios): forward touches to the map view and reattach it when WebKit recreates its container
+
 ## 0.2.1
 
 ### Patch Changes

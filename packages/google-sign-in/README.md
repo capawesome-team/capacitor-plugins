@@ -39,7 +39,8 @@ The Google Sign-In plugin is typically used wherever users should sign in with t
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.1.x          | >=8.x.x           | Active support |
+| 9.x.x          | >=9.x.x           | Active support |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Guides 
 
@@ -48,16 +49,10 @@ The Google Sign-In plugin is typically used wherever users should sign in with t
 ## Installation
 
 You can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
- Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome/capacitor-google-sign-in` plugin in my project.
+Install the `@capawesome/capacitor-google-sign-in` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/google-sign-in.md. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -89,9 +84,7 @@ Add an OAuth client for every fingerprint you want to support. A missing fingerp
 
 This plugin will use the following project variables (defined in your app's `variables.gradle` file):
 
-- `$androidxCredentialsVersion` version of `androidx.credentials:credentials` (default: `1.5.0`)
-- `$googleIdVersion` version of `com.google.android.libraries.identity.googleid:googleid` (default: `1.1.1`)
-- `$playServicesAuthVersion` version of `com.google.android.gms:play-services-auth` (default: `21.5.0`)
+- `$androidxCredentialsVersion` version of `androidx.credentials:credentials` (default: `1.6.0`)
 
 ### iOS
 
@@ -448,7 +441,7 @@ Auth.Api.Credentials: colz: [8] Unknown error [status=UNREGISTERED_ON_API_CONSOL
 Auth.Api.Credentials: colz: [16] Account reauth failed.
 ```
 
-Google Play services reports this as a cancellation, so the plugin rejects the call with the `SIGN_IN_CANCELED` error code and `Account reauth failed` as the error message. Make sure that an Android OAuth client exists for the package name and the SHA-1 fingerprint of the certificate that signs the app, as described in the [Installation](#android) section. Builds distributed via Google Play must use the fingerprint of the app signing key, not the upload key.
+Google Play services reports this as a cancellation, but the plugin rejects the call without an error code and with `Account reauth failed` in the error message, so it is not mistaken for a user cancellation. Make sure that an Android OAuth client exists for the package name and the SHA-1 fingerprint of the certificate that signs the app, as described in the [Installation](#android) section. Builds distributed via Google Play must use the fingerprint of the app signing key, not the upload key.
 
 ## Related Plugins
 

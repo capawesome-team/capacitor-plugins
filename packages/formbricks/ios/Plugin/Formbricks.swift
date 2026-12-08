@@ -24,7 +24,7 @@ import FormbricksSDK
     }
 
     @objc public func setup(_ options: SetupOptions) {
-        let config = FormbricksConfig.Builder(appUrl: options.getAppUrl(), environmentId: options.getEnvironmentId())
+        let config = FormbricksConfig.Builder(appUrl: options.getAppUrl(), workspaceId: options.getEnvironmentId())
             .build()
         FormbricksSDK.Formbricks.setup(with: config)
     }

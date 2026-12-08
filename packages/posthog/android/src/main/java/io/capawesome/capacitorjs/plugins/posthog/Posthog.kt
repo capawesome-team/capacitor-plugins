@@ -105,7 +105,7 @@ class Posthog(private val config: PosthogConfig, private val plugin: PosthogPlug
     fun getFeatureFlagPayload(options: GetFeatureFlagPayloadOptions): GetFeatureFlagPayloadResult {
         val key = options.key
 
-        val value = com.posthog.PostHog.getFeatureFlagPayload(key = key)
+        val value = com.posthog.PostHog.getFeatureFlagResult(key = key, sendFeatureFlagEvent = false)?.payload
         return GetFeatureFlagPayloadResult(value)
     }
 
@@ -244,7 +244,7 @@ class Posthog(private val config: PosthogConfig, private val plugin: PosthogPlug
         sessionReplayConfig: SessionReplayOptions? = null
     ) {
         val posthogConfig = PostHogAndroidConfig(
-            apiKey = apiKey,
+            projectToken = apiKey,
             host = apiHost
         )
         posthogConfig.captureScreenViews = false
@@ -256,9 +256,6 @@ class Posthog(private val config: PosthogConfig, private val plugin: PosthogPlug
 
         // Configure session replay options if provided
         sessionReplayConfig?.let { replayConfig ->
-            // Screenshot mode configuration
-            posthogConfig.sessionReplayConfig.screenshot = replayConfig.getScreenshotMode() ?: false
-
             // Text input masking
             posthogConfig.sessionReplayConfig.maskAllTextInputs = replayConfig.getMaskAllTextInputs() ?: true
 

@@ -21,8 +21,6 @@ export interface SettingsLauncherPlugin {
   /**
    * Open the notification settings screen of your app.
    *
-   * On iOS, this method requires iOS 16 or later and rejects on older versions.
-   *
    * Only available on Android and iOS.
    *
    * @since 0.1.0

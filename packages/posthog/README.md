@@ -22,7 +22,8 @@ The PostHog plugin is typically used to understand how users interact with an ap
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 8.x.x          | >=8.x.x           | Active support |
+| 9.x.x          | >=9.x.x           | Active support |
+| 8.x.x          | 8.x.x             | Deprecated     |
 | 7.x.x          | 7.x.x             | Deprecated     |
 
 ## Demo
@@ -32,16 +33,10 @@ A working example can be found here: [robingenz/capacitor-plugin-demo](https://g
 ## Installation
 
 You can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
- Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome/capacitor-posthog` plugin in my project.
+Install the `@capawesome/capacitor-posthog` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/posthog.md. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -57,10 +52,15 @@ npx cap sync
 
 If needed, you can define the following project variable in your app’s `variables.gradle` file to change the default version of the dependency:
 
-- `$androidxCoreKtxVersion` version of `androidx.core:core-ktx` (default: `1.13.1`)
-- `$posthogVersion` version of `com.posthog:posthog-android` (default: `3.27.2`)
+- `$androidxCoreVersion` version of `androidx.core:core` (default: `1.19.1`)
 
 This can be useful if you encounter dependency conflicts with other plugins in your project.
+
+### iOS
+
+#### CocoaPods
+
+This plugin does not support CocoaPods. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate.
 
 ## Configuration
 
@@ -837,14 +837,13 @@ Remove a super property.
 
 #### SessionReplayOptions
 
-| Prop                          | Type                 | Description                                                                                     | Default            | Since |
-| ----------------------------- | -------------------- | ----------------------------------------------------------------------------------------------- | ------------------ | ----- |
-| **`screenshotMode`**          | <code>boolean</code> | Enable screenshot mode for session recordings. WARNING: This may capture sensitive information. | <code>false</code> | 7.3.0 |
-| **`maskAllTextInputs`**       | <code>boolean</code> | Mask all text input fields in session recordings.                                               | <code>true</code>  | 7.3.0 |
-| **`maskAllImages`**           | <code>boolean</code> | Mask all images in session recordings.                                                          | <code>true</code>  | 7.3.0 |
-| **`maskAllSandboxedViews`**   | <code>boolean</code> | Mask all sandboxed system views (iOS-specific).                                                 | <code>true</code>  | 7.3.0 |
-| **`captureNetworkTelemetry`** | <code>boolean</code> | Capture network telemetry in session recordings.                                                | <code>false</code> | 7.3.0 |
-| **`debouncerDelay`**          | <code>number</code>  | Debounce delay for session recording snapshots (in seconds).                                    | <code>1.0</code>   | 7.3.0 |
+| Prop                          | Type                 | Description                                                  | Default            | Since |
+| ----------------------------- | -------------------- | ------------------------------------------------------------ | ------------------ | ----- |
+| **`maskAllTextInputs`**       | <code>boolean</code> | Mask all text input fields in session recordings.            | <code>true</code>  | 7.3.0 |
+| **`maskAllImages`**           | <code>boolean</code> | Mask all images in session recordings.                       | <code>true</code>  | 7.3.0 |
+| **`maskAllSandboxedViews`**   | <code>boolean</code> | Mask all sandboxed system views (iOS-specific).              | <code>true</code>  | 7.3.0 |
+| **`captureNetworkTelemetry`** | <code>boolean</code> | Capture network telemetry in session recordings.             | <code>false</code> | 7.3.0 |
+| **`debouncerDelay`**          | <code>number</code>  | Debounce delay for session recording snapshots (in seconds). | <code>1.0</code>   | 7.3.0 |
 
 
 #### UnregisterOptions

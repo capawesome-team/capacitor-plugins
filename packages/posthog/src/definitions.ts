@@ -672,14 +672,6 @@ export type JsonType =
  */
 export interface SessionReplayOptions {
   /**
-   * Enable screenshot mode for session recordings.
-   * WARNING: This may capture sensitive information.
-   *
-   * @since 7.3.0
-   * @default false
-   */
-  screenshotMode?: boolean;
-  /**
    * Mask all text input fields in session recordings.
    *
    * @since 7.3.0

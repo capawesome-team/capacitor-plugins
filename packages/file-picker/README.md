@@ -38,7 +38,8 @@ The File Picker plugin is typically used whenever an app needs the user to hand 
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 8.x.x          | >=8.x.x           | Active support |
+| 9.x.x          | >=9.x.x           | Active support |
+| 8.x.x          | 8.x.x             | Deprecated     |
 | 6.x.x          | 6.x.x             | Deprecated     |
 | 5.x.x          | 5.x.x             | Deprecated     |
 
@@ -49,16 +50,10 @@ The File Picker plugin is typically used whenever an app needs the user to hand 
 ## Installation
 
 You can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
- Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome/capacitor-file-picker` plugin in my project.
+Install the `@capawesome/capacitor-file-picker` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/file-picker.md. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -432,8 +427,6 @@ pickImages(options?: PickMediaOptions | undefined) => Promise<PickImagesResult>
 
 Pick one or more images from the gallery.
 
-On iOS 13 and older it only allows to pick one image.
-
 Only available on Android and iOS.
 
 | Param         | Type                                                          |
@@ -455,8 +448,6 @@ pickMedia(options?: PickMediaOptions | undefined) => Promise<PickMediaResult>
 
 Pick one or more images or videos from the gallery.
 
-On iOS 13 and older it only allows to pick one image or video.
-
 Only available on Android and iOS.
 
 | Param         | Type                                                          |
@@ -477,8 +468,6 @@ pickVideos(options?: PickMediaOptions | undefined) => Promise<PickVideosResult>
 ```
 
 Pick one or more videos from the gallery.
-
-On iOS 13 and older it only allows to pick one video.
 
 Only available on Android and iOS.
 
@@ -606,19 +595,19 @@ Remove all listeners for this plugin.
 
 #### PickedFile
 
-| Prop             | Type                | Description                                                                                                                                                                                                             | Since |
-| ---------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| **`blob`**       | <code>Blob</code>   | The Blob instance of the file. Only available on Web.                                                                                                                                                                   |       |
-| **`data`**       | <code>string</code> | The Base64 string representation of the data contained in the file. Is only provided if `readData` is set to `true`.                                                                                                    |       |
-| **`duration`**   | <code>number</code> | The duration of the video in seconds. Only available on Android and iOS.                                                                                                                                                | 0.5.3 |
-| **`height`**     | <code>number</code> | The height of the image or video in pixels. Only available on Android and iOS.                                                                                                                                          | 0.5.3 |
-| **`mimeType`**   | <code>string</code> | The mime type of the file.                                                                                                                                                                                              |       |
-| **`modifiedAt`** | <code>number</code> | The last modified timestamp of the file in milliseconds.                                                                                                                                                                | 0.5.9 |
-| **`name`**       | <code>string</code> | The name of the file.                                                                                                                                                                                                   |       |
-| **`path`**       | <code>string</code> | The path of the file. Only available on Android and iOS.                                                                                                                                                                |       |
-| **`size`**       | <code>number</code> | The size of the file in bytes.                                                                                                                                                                                          |       |
-| **`webPath`**    | <code>string</code> | The path of the file that can be used to load it in the web view, for example as the `src` of an `&lt;img&gt;` element. On the web, this is an object URL. Call `URL.revokeObjectURL(...)` when it is no longer needed. | 8.1.0 |
-| **`width`**      | <code>number</code> | The width of the image or video in pixels. Only available on Android and iOS.                                                                                                                                           | 0.5.3 |
+| Prop             | Type                | Description                                                                                                                                                                                                       | Since |
+| ---------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`blob`**       | <code>Blob</code>   | The Blob instance of the file. Only available on Web.                                                                                                                                                             |       |
+| **`data`**       | <code>string</code> | The Base64 string representation of the data contained in the file. Is only provided if `readData` is set to `true`.                                                                                              |       |
+| **`duration`**   | <code>number</code> | The duration of the video in seconds. Only available on Android and iOS.                                                                                                                                          | 0.5.3 |
+| **`height`**     | <code>number</code> | The height of the image or video in pixels. Only available on Android and iOS.                                                                                                                                    | 0.5.3 |
+| **`mimeType`**   | <code>string</code> | The mime type of the file.                                                                                                                                                                                        |       |
+| **`modifiedAt`** | <code>number</code> | The last modified timestamp of the file in milliseconds.                                                                                                                                                          | 0.5.9 |
+| **`name`**       | <code>string</code> | The name of the file.                                                                                                                                                                                             |       |
+| **`path`**       | <code>string</code> | The path of the file. Only available on Android and iOS.                                                                                                                                                          |       |
+| **`size`**       | <code>number</code> | The size of the file in bytes.                                                                                                                                                                                    |       |
+| **`webPath`**    | <code>string</code> | The path of the file that can be used to load it in the web view, for example as the `src` of an `<img>` element. On the web, this is an object URL. Call `URL.revokeObjectURL(...)` when it is no longer needed. | 8.1.0 |
+| **`width`**      | <code>number</code> | The width of the image or video in pixels. Only available on Android and iOS.                                                                                                                                     | 0.5.3 |
 
 
 #### PickFilesOptions
@@ -645,7 +634,7 @@ Remove all listeners for this plugin.
 | **`readData`**        | <code>boolean</code> | Whether to read the file data.                                                                                                                                       | <code>false</code> |       |
 | **`skipTranscoding`** | <code>boolean</code> | Whether to avoid transcoding, if possible. On iOS, for example, HEIC images are automatically transcoded to JPEG. Only available on iOS.                             | <code>true</code>  |       |
 | **`limit`**           | <code>number</code>  | The maximum number of files that the user can select. Setting this to `0` sets the selection limit to unlimited. On Android and Web, only `0` and `1` are supported. | <code>0</code>     | 5.2.0 |
-| **`ordered`**         | <code>boolean</code> | Whether an ordered number is displayed instead of a check mark in the selection badge. Only available on iOS (15+).                                                  | <code>false</code> | 5.3.0 |
+| **`ordered`**         | <code>boolean</code> | Whether an ordered number is displayed instead of a check mark in the selection badge. Only available on iOS.                                                        | <code>false</code> | 5.3.0 |
 
 
 #### RequestPermissionsOptions

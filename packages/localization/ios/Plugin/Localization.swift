@@ -26,18 +26,9 @@ import Foundation
 
     private func createLocaleResult(identifier: String) -> LocaleResult {
         let locale = Locale(identifier: identifier)
-        let languageCode: String?
-        let regionCode: String?
-        let currencyCode: String?
-        if #available(iOS 16, *) {
-            languageCode = locale.language.languageCode?.identifier
-            regionCode = locale.region?.identifier
-            currencyCode = locale.currency?.identifier
-        } else {
-            languageCode = locale.languageCode
-            regionCode = locale.regionCode
-            currencyCode = locale.currencyCode
-        }
+        let languageCode = locale.language.languageCode?.identifier
+        let regionCode = locale.region?.identifier
+        let currencyCode = locale.currency?.identifier
         let currencySymbol = locale.currencySymbol.flatMap { $0.isEmpty ? nil : $0 }
         let resolvedLanguageCode = languageCode ?? identifier
         return LocaleResult(
@@ -49,7 +40,7 @@ import Foundation
             decimalSeparator: locale.decimalSeparator,
             groupingSeparator: locale.groupingSeparator,
             textDirection: resolveTextDirection(languageCode: resolvedLanguageCode),
-            measurementSystem: resolveMeasurementSystem(locale: locale, regionCode: regionCode)
+            measurementSystem: resolveMeasurementSystem(locale: locale)
         )
     }
 
@@ -60,29 +51,16 @@ import Foundation
         return !format.contains("a")
     }
 
-    private func resolveMeasurementSystem(locale: Locale, regionCode: String?) -> String? {
-        if #available(iOS 16, *) {
-            switch locale.measurementSystem {
-            case .metric:
-                return "metric"
-            case .us:
-                return "us"
-            case .uk:
-                return "uk"
-            default:
-                return nil
-            }
-        }
-        guard let regionCode = regionCode else {
-            return nil
-        }
-        switch regionCode.uppercased() {
-        case "US", "LR", "MM":
+    private func resolveMeasurementSystem(locale: Locale) -> String? {
+        switch locale.measurementSystem {
+        case .metric:
+            return "metric"
+        case .us:
             return "us"
-        case "GB":
+        case .uk:
             return "uk"
         default:
-            return "metric"
+            return nil
         }
     }
 

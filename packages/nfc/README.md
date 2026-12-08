@@ -61,7 +61,7 @@ A working example can be found [here](https://github.com/capawesome-team/capacit
 
 ## Installation
 
-This plugin is only available to [Capawesome Insiders](https://capawesome.io/insiders/). 
+This plugin is only available with a [Capawesome Cloud](https://capawesome.io/pricing/) plan.
 First, make sure you have the Capawesome npm registry set up.
 You can do this by running the following commands:
 
@@ -70,7 +70,7 @@ npm config set @capawesome-team:registry https://npm.registry.capawesome.io
 npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
 ```
 
-**Attention**: Replace `<YOUR_LICENSE_KEY>` with the license key you received from Polar. If you don't have a license key yet, you can get one by becoming a [Capawesome Insider](https://capawesome.io/insiders/).
+**Attention**: Replace `<YOUR_LICENSE_KEY>` with your license key. See [License Keys](https://capawesome.io/docs/cloud/license-keys/) to learn how to get one.
 
 Next, you can use our **AI-Assisted Setup** to install the plugin.
 Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
@@ -114,7 +114,7 @@ There you will find which changes you have to apply to your `AndroidManifest.xml
 To be able to use Host Card Emulation (HCE), you also need to add the following service **inside** the `application` tag in your `AndroidManifest.xml` (usually `android/app/src/main/AndroidManifest.xml`):
 
 ```xml
-<service android:name=".MyHostApduService" android:exported="true"
+<service android:name="io.capawesome.capacitorjs.plugins.nfc.NfcHostApduService" android:exported="true"
          android:permission="android.permission.BIND_NFC_SERVICE">
     <intent-filter>
         <action android:name="android.nfc.cardemulation.action.HOST_APDU_SERVICE"/>
@@ -124,7 +124,7 @@ To be able to use Host Card Emulation (HCE), you also need to add the following 
 </service>
 ```
 
-This meta-data tag points to an `apduservice.xml` file. The following is an example of such a file with a single AID group declaration containing two proprietary AIDs:
+This meta-data tag points to an `apduservice.xml` file. Create this file in the `android/app/src/main/res/xml` folder. The following is an example of such a file with a single AID group declaration containing two proprietary AIDs:
 
 ```xml
 <host-apdu-service xmlns:android="http://schemas.android.com/apk/res/android"
@@ -137,6 +137,8 @@ This meta-data tag points to an `apduservice.xml` file. The following is an exam
     </aid-group>
 </host-apdu-service>
 ```
+
+The file refers to the string resources `servicedesc` and `aiddescription`. Add both to your `android/app/src/main/res/values/strings.xml` file.
 
 You can find more information about this in the [Android documentation](https://developer.android.com/develop/connectivity/nfc/hce#manifest-declaration).
 

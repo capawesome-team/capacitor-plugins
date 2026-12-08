@@ -204,7 +204,7 @@ import AVFoundation
             throw CustomError.readerNotFound
         }
 
-        readerManager.retryConnection(reader)
+        _ = readerManager.retryConnection(reader)
         completion(nil)
     }
 
@@ -670,15 +670,11 @@ extension SquareMobilePayments: PaymentManagerDelegate {
     // MARK: - Permission Methods
 
     @objc public func checkLocationPermission() -> CLAuthorizationStatus {
-        if #available(iOS 14.0, *) {
-            if locationManager == nil {
-                locationManager = CLLocationManager()
-                locationManager?.delegate = self
-            }
-            return locationManager?.authorizationStatus ?? .notDetermined
-        } else {
-            return CLLocationManager.authorizationStatus()
+        if locationManager == nil {
+            locationManager = CLLocationManager()
+            locationManager?.delegate = self
         }
+        return locationManager?.authorizationStatus ?? .notDetermined
     }
 
     @objc public func requestLocationPermission(completion: @escaping (CLAuthorizationStatus) -> Void) {
@@ -691,11 +687,7 @@ extension SquareMobilePayments: PaymentManagerDelegate {
     }
 
     @objc public func checkBluetoothPermission() -> CBManagerAuthorization {
-        if #available(iOS 13.1, *) {
-            return CBCentralManager.authorization
-        } else {
-            return .allowedAlways
-        }
+        return CBCentralManager.authorization
     }
 
     @objc public func requestBluetoothPermission(completion: @escaping () -> Void) {
@@ -738,12 +730,7 @@ extension SquareMobilePayments: PaymentManagerDelegate {
 
 extension SquareMobilePayments: CLLocationManagerDelegate {
     public func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        let status: CLAuthorizationStatus
-        if #available(iOS 14.0, *) {
-            status = manager.authorizationStatus
-        } else {
-            status = CLLocationManager.authorizationStatus()
-        }
+        let status = manager.authorizationStatus
         locationPermissionCompletion?(status)
         locationPermissionCompletion = nil
     }

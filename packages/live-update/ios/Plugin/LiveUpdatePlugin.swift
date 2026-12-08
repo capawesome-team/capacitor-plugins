@@ -7,8 +7,10 @@ import Capacitor
  */
 @objc(LiveUpdatePlugin)
 public class LiveUpdatePlugin: CAPPlugin, CAPBridgedPlugin {
+    public static let errorDownloadFailed = "Bundle could not be downloaded."
+    public static let errorHttpTimeout = "Request timed out."
     public static let tag = "LiveUpdate"
-    public static let version = "8.7.0"
+    public static let version = "8.10.0"
     public static let userDefaultsPrefix = "CapawesomeLiveUpdate" // DO NOT CHANGE
 
     public let identifier = "LiveUpdatePlugin"
@@ -54,13 +56,22 @@ public class LiveUpdatePlugin: CAPPlugin, CAPBridgedPlugin {
         // Notify implementation about load
         implementation?.handleLoad()
 
-        // Register for app resume notifications
+        // Register for app lifecycle notifications
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleAppDidEnterBackground),
+            name: UIApplication.didEnterBackgroundNotification,
+            object: nil
+        )
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(handleAppWillEnterForeground),
             name: UIApplication.willEnterForegroundNotification,
             object: nil
         )
+        if UIApplication.shared.applicationState == .background {
+            implementation?.handleAppDidEnterBackground()
+        }
     }
 
     @objc func clearBlockedBundles(_ call: CAPPluginCall) {
@@ -387,6 +398,10 @@ public class LiveUpdatePlugin: CAPPlugin, CAPBridgedPlugin {
         notifyListeners(eventReloaded, data: event, retainUntilConsumed: true)
     }
 
+    @objc private func handleAppDidEnterBackground() {
+        implementation?.handleAppDidEnterBackground()
+    }
+
     @objc private func handleAppWillEnterForeground() {
         implementation?.handleAppWillEnterForeground()
     }
@@ -409,13 +424,11 @@ public class LiveUpdatePlugin: CAPPlugin, CAPBridgedPlugin {
 
     private func rejectCall(_ call: CAPPluginCall, _ error: Error) {
         CAPLog.print("[", LiveUpdatePlugin.tag, "] ", error)
-        var message = error.localizedDescription
-        if let urlError = error as? URLError {
-            if urlError.code == .timedOut {
-                message = CustomError.httpTimeout.localizedDescription
-            }
+        if let error = error as? CustomError {
+            call.reject(error.localizedDescription, error.code)
+        } else {
+            call.reject(error.localizedDescription)
         }
-        call.reject(message)
     }
 
     private func resolveCall(_ call: CAPPluginCall) {

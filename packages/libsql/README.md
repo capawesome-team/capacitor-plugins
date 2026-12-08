@@ -21,22 +21,17 @@ The libSQL plugin is typically used whenever an app needs a SQL database, for ex
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.2.x          | >=8.x.x           | Active support |
+| 0.3.x          | >=9.x.x           | Active support |
+| 0.2.x          | 8.x.x             | Deprecated     |
 | 0.1.x          | 7.x.x             | Deprecated     |
 
 ## Installation
 
 You can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
- Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome/capacitor-libsql` plugin in my project.
+Install the `@capawesome/capacitor-libsql` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/libsql.md. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -46,15 +41,11 @@ npm install @capawesome/capacitor-libsql
 npx cap sync
 ```
 
-### Android
+### iOS
 
-#### Variables
+#### CocoaPods
 
-If needed, you can define the following project variable in your app's `variables.gradle` file to change the default version of the dependency:
-
-- `$libsqlVersion` version of `tech.turso.libsql:libsql` (default: `0.1.2`)
-
-This can be useful if you encounter dependency conflicts with other plugins in your project.
+This plugin does not support CocoaPods. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate.
 
 ## Usage
 

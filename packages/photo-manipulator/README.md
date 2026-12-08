@@ -38,7 +38,8 @@ The Photo Manipulator plugin is typically used whenever an app needs to process 
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.x.x          | >=8.x.x           | Active support |
+| 9.x.x          | >=9.x.x           | Active support |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Guides
 
@@ -47,16 +48,10 @@ The Photo Manipulator plugin is typically used whenever an app needs to process 
 ## Installation
 
 You can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
- Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome/capacitor-photo-manipulator` plugin in my project.
+Install the `@capawesome/capacitor-photo-manipulator` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/photo-manipulator.md. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -72,7 +67,7 @@ npx cap sync
 
 This plugin will use the following project variables (defined in your app's `variables.gradle` file):
 
-- `$androidxExifInterfaceVersion` version of `androidx.exifinterface:exifinterface` (default: `1.4.1`)
+- `$androidxExifInterfaceVersion` version of `androidx.exifinterface:exifinterface` (default: `1.4.2`)
 
 ### iOS
 
@@ -294,7 +289,7 @@ The formats an image can be decoded from and encoded to depend on the platform:
 | GIF       | ✅               | ✅           | ✅                |
 | BMP       | ✅               | ✅           | ✅                |
 | HEIC/HEIF | ✅ (Android 9+)  | ✅           | ❌                |
-| AVIF      | ✅ (Android 12+) | ✅ (iOS 16+) | Browser-dependent |
+| AVIF      | ✅ (Android 12+) | ✅           | Browser-dependent |
 
 ### Output (Encode)
 
@@ -344,7 +339,7 @@ On iOS, `ImageFormat.Webp` is not supported as an output format and the call rej
 
 ### Why can't I convert HEIC or AVIF images on the Web?
 
-The web implementation is based on the Canvas API, and most browsers cannot decode HEIC and AVIF images. This is exactly why the native implementations exist: on Android (9+ for HEIC/HEIF, 12+ for AVIF) and iOS (16+ for AVIF), the plugin uses the native platform decoders. See the [Format Support](#format-support) section for the complete overview.
+The web implementation is based on the Canvas API, and most browsers cannot decode HEIC and AVIF images. This is exactly why the native implementations exist: on Android (9+ for HEIC/HEIF, 12+ for AVIF) and iOS, the plugin uses the native platform decoders. See the [Format Support](#format-support) section for the complete overview.
 
 ### How does the plugin handle very large images?
 

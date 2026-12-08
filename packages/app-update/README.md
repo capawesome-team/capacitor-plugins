@@ -40,7 +40,8 @@ The App Update plugin is typically used to make sure users are running a recent 
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 8.x.x          | >=8.x.x           | Active support |
+| 9.x.x          | >=9.x.x           | Active support |
+| 8.x.x          | 8.x.x             | Deprecated     |
 | 7.x.x          | 7.x.x             | Deprecated     |
 | 6.x.x          | 6.x.x             | Deprecated     |
 | 5.x.x          | 5.x.x             | Deprecated     |
@@ -52,16 +53,10 @@ A working example can be found here: [robingenz/capacitor-plugin-demo](https://g
 ## Installation
 
 You can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
- Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome/capacitor-app-update` plugin in my project.
+Install the `@capawesome/capacitor-app-update` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/app-update.md. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -70,15 +65,6 @@ If you prefer **Manual Setup**, install the plugin by running the following comm
 npm install @capawesome/capacitor-app-update
 npx cap sync
 ```
-
-### Android Variables
-
-If needed, you can define the following project variable in your app’s `variables.gradle` file to change the default version of the dependency:
-
-- `$androidPlayAppUpdateVersion` version of `com.google.android.play:app-update` (default: `2.1.0`)
-- `$androidPlayServicesBaseVersion` version of `com.google.android.gms:play-services-base` (default: `18.9.0`)
-
-This can be useful if you encounter dependency conflicts with other plugins in your project.
 
 ## Configuration
 
@@ -269,6 +255,9 @@ completeFlexibleUpdate() => Promise<void>
 ```
 
 Completes a flexible in-app update by restarting the app.
+
+The returned promise rejects if the installation fails,
+for example because the device is low on storage.
 
 Only available on Android.
 

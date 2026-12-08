@@ -27,11 +27,9 @@ import StoreKit
                 if #available(iOS 18, *) {
                     AppStore.requestReview(in: scene)
                     completion(nil)
-                } else if #available(iOS 14.0, *) {
+                } else {
                     SKStoreReviewController.requestReview(in: scene)
                     completion(nil)
-                } else {
-                    completion(CustomError.unavailable)
                 }
             }
         }

@@ -471,7 +471,9 @@ export interface PaymentParameters {
   /**
    * A unique identifier for this payment attempt.
    *
-   * This is used for idempotent payment requests.
+   * Generate a new ID for every payment attempt and never reuse one.
+   * The SDK generates the idempotency key of the payment request and stores it with this ID.
+   * To retry a declined payment, keep the same `referenceId` and pass a new `paymentAttemptId`.
    *
    * @since 0.0.1
    * @example 'a1b2c3d4-e5f6-4a5b-8c9d-1e2f3a4b5c6d'

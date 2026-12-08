@@ -15,13 +15,13 @@ const https = require('https');
 const os = require('os');
 const path = require('path');
 
-const version = '18.20.4-capawesome.1';
+const version = '24.5.0-capawesome.1';
 const url =
   process.env.CAPACITOR_NODEJS_IOS_URL ||
   `https://github.com/capawesome-team/nodejs-mobile/releases/download/v${version}/nodejs-mobile-v${version}-ios.zip`;
 const sha256 =
   process.env.CAPACITOR_NODEJS_IOS_SHA256 ||
-  '8c5ca3a0d1e38de7f182a5642593e82593b820efd375a14b3ecafc4bcfee620e';
+  'dc7f0c6687510d8afcef7fa704a527dc802c9d1bbd095bbdff10d5ee41d9fbc7';
 
 const libnodeDir = path.join(__dirname, '..', 'ios', 'libnode');
 const cacheDir = path.join(

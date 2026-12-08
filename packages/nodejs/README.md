@@ -36,7 +36,8 @@ The Node.js plugin is typically used whenever an app needs functionality that on
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.0.x          | >=8.x.x           | Active support |
+| 0.4.x          | >=9.x.x           | Active support |
+| 0.3.x          | 8.x.x             | Deprecated     |
 
 ## Demo
 
@@ -45,16 +46,10 @@ A working example can be found [here](https://github.com/capawesome-team/capacit
 ## Installation
 
 You can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
- Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome/capacitor-nodejs` plugin in my project.
+Install the `@capawesome/capacitor-nodejs` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/nodejs.md. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -70,21 +65,22 @@ npx cap sync
 
 #### Variables
 
-If needed, you can define the following project variables in your app's `variables.gradle` file to change the default version of the runtime:
+If needed, you can define the following project variables in your app's `variables.gradle` file to use different runtime binaries:
 
-- `$nodejsMobileVersion` version of the Node.js for Mobile Apps runtime (default: `18.20.4-capawesome.1`, a [16 KB page size compatible build](https://github.com/capawesome-team/nodejs-mobile/releases))
-- `$nodejsMobileAndroidUrl` download URL of the Android runtime binaries (default: GitHub release of `$nodejsMobileVersion`)
-- `$nodejsMobileAndroidSha256` SHA-256 checksum of the Android runtime binaries download (default: checksum of `$nodejsMobileVersion`)
+- `$nodejsMobileAndroidUrl` download URL of the Android runtime binaries (default: GitHub release of `24.5.0-capawesome.1` from [our fork of Node.js for Mobile Apps](https://github.com/capawesome-team/nodejs-mobile/releases))
+- `$nodejsMobileAndroidSha256` SHA-256 checksum of the Android runtime binaries download (default: checksum of the default download)
 
 ### iOS
-
-This plugin currently only supports **Swift Package Manager**. CocoaPods is not supported.
 
 If you install dependencies with disabled lifecycle scripts (e.g. `npm install --ignore-scripts`), the iOS runtime binaries are not downloaded automatically. In this case, run the download script manually before building your app:
 
 ```bash
 node node_modules/@capawesome/capacitor-nodejs/scripts/postinstall.js
 ```
+
+#### CocoaPods
+
+This plugin does not support CocoaPods. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate.
 
 ## Configuration
 
@@ -321,6 +317,9 @@ is set to `manual`.
 **Attention**: The Node.js runtime can only be started once per app
 launch. Stopping and restarting the Node.js runtime is not supported.
 
+On Android, the Node.js runtime keeps running when the activity is
+recreated. A call then rejects with `NODE_ALREADY_RUNNING`.
+
 Only available on Android and iOS.
 
 | Param         | Type                                                  |
@@ -451,6 +450,7 @@ The underlying [Node.js for Mobile Apps](https://github.com/nodejs-mobile/nodejs
 - **Single instance**: The Node.js runtime can only be started once per app launch. Stopping and restarting the runtime is not supported.
 - **No child processes**: The `child_process` module is not supported on mobile platforms.
 - **No JIT on iOS**: On iOS, the JavaScript engine runs in interpreter-only mode (no JIT compilation), which results in slower JavaScript execution compared to Android.
+- **iOS Simulator**: The iOS runtime only includes an arm64 simulator slice. Running the app on the iOS Simulator requires an Apple Silicon Mac.
 - **App size**: Embedding the Node.js runtime increases the app size by several tens of megabytes per CPU architecture.
 - **Native addons**: Node.js native addons are only supported on Android if they are provided as prebuilds (see [`node-gyp-build`](https://github.com/prebuild/node-gyp-build)) for the target architectures.
 - **`process.exit()`**: Calling `process.exit()` is not allowed by the Apple App Store guidelines.
@@ -459,7 +459,7 @@ The underlying [Node.js for Mobile Apps](https://github.com/nodejs-mobile/nodejs
 
 ### Which Node.js version is supported?
 
-The plugin currently runs Node.js `18.20.4`, the latest version available from [Node.js for Mobile Apps](https://github.com/nodejs-mobile/nodejs-mobile). Support for newer Node.js versions requires self-built runtime binaries for mobile platforms, which we are evaluating.
+The plugin currently runs Node.js `24.5.0`. The runtime binaries are built from [our fork of Node.js for Mobile Apps](https://github.com/capawesome-team/nodejs-mobile), which adds support for Node.js 24 on top of the upstream project.
 
 ### Why is there no `stop()` method?
 
@@ -494,6 +494,8 @@ See [CHANGELOG.md](https://github.com/capawesome-team/capacitor-plugins/blob/mai
 ## License
 
 See [LICENSE](https://github.com/capawesome-team/capacitor-plugins/blob/main/packages/nodejs/LICENSE).
+
+The embedded Node.js runtime and its bundled dependencies (V8, OpenSSL, ICU, libuv, and others) are distributed under their own licenses. See the [Node.js license](https://github.com/capawesome-team/nodejs-mobile/blob/main/LICENSE).
 
 [^1]: This project is not affiliated with, endorsed by, sponsored by, or approved by the OpenJS Foundation or any of their affiliates or subsidiaries.
 [^2]: `Node.js` is a registered trademark of the OpenJS Foundation.

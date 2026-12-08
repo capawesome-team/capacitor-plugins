@@ -295,7 +295,6 @@ public class PosthogPlugin: CAPPlugin, CAPBridgedPlugin {
 
         if let sessionReplayConfigDict = getConfig().getObject("sessionReplayConfig") as? [String: Any] {
             config.sessionReplayConfig = SessionReplayOptions(
-                screenshotMode: sessionReplayConfigDict["screenshotMode"] as? Bool ?? false,
                 maskAllTextInputs: sessionReplayConfigDict["maskAllTextInputs"] as? Bool ?? true,
                 maskAllImages: sessionReplayConfigDict["maskAllImages"] as? Bool ?? true,
                 maskAllSandboxedViews: sessionReplayConfigDict["maskAllSandboxedViews"] as? Bool ?? true,

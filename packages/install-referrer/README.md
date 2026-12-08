@@ -31,21 +31,16 @@ The Install Referrer plugin is typically used to attribute app installs to marke
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.x.x          | >=8.x.x           | Active support |
+| 9.x.x          | >=9.x.x           | Active support |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Installation
 
 You can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
- Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome/capacitor-install-referrer` plugin in my project.
+Install the `@capawesome/capacitor-install-referrer` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/install-referrer.md. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -56,14 +51,6 @@ npx cap sync
 ```
 
 The `getInstallReferrer(...)` method is only available on **Android**, the `getAttributionToken(...)` method is only available on **iOS**. On all other platforms, the respective method rejects as unimplemented.
-
-### Android
-
-#### Variables
-
-This plugin will use the following project variables (defined in your app's `variables.gradle` file):
-
-- `$installReferrerVersion` version of `com.android.installreferrer:installreferrer` (default: `2.2`)
 
 ## Configuration
 
@@ -212,7 +199,7 @@ The token returned by `getAttributionToken(...)` is opaque and only the client h
 
 ### Do I need any permissions or special configuration?
 
-No, the plugin does not require any runtime permissions or configuration. On Android, it uses the `com.android.installreferrer:installreferrer` library, whose version can be changed via the `$installReferrerVersion` project variable if needed (see [Installation](#installation)).
+No, the plugin does not require any runtime permissions or configuration.
 
 ### Can I use this plugin with Ionic, React, Vue or Angular?
 

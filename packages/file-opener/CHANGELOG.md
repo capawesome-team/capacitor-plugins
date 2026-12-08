@@ -1,5 +1,23 @@
 # Changelog
 
+## 8.1.1
+
+### Patch Changes
+
+- [`07294218cdd637de9a2bdd2620ace508e1b72d45`](https://github.com/capawesome-team/capacitor-plugins/commit/07294218cdd637de9a2bdd2620ace508e1b72d45) ([#1179](https://github.com/capawesome-team/capacitor-plugins/pull/1179)): fix(android): reject `openFile(...)` with `FILE_NOT_FOUND` for a missing `file://` URI or path
+
+## 8.1.0
+
+### Minor Changes
+
+- [`a0829b13bcdc5154fb082727edf8c4151edfb450`](https://github.com/capawesome-team/capacitor-plugins/commit/a0829b13bcdc5154fb082727edf8c4151edfb450) ([#1163](https://github.com/capawesome-team/capacitor-plugins/pull/1163)): feat: reject `openFile(...)` with the error codes `FILE_NOT_FOUND`, `OPEN_FAILED` and `FILE_ALREADY_OPEN`
+
+## 8.0.6
+
+### Patch Changes
+
+- [`998e77c1cba7beb10f3c37a201ec3d1e6e1d00ea`](https://github.com/capawesome-team/capacitor-plugins/commit/998e77c1cba7beb10f3c37a201ec3d1e6e1d00ea) ([#1145](https://github.com/capawesome-team/capacitor-plugins/pull/1145)): fix(ios): reject `openFile(...)` while a file preview is already open or still being presented instead of stacking a second preview
+
 ## 8.0.5
 
 ### Patch Changes

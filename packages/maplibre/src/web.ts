@@ -1,3 +1,4 @@
+import type { ExceptionCode } from '@capacitor/core';
 import { CapacitorException, WebPlugin } from '@capacitor/core';
 import type * as MapLibreGl from 'maplibre-gl';
 
@@ -13,6 +14,7 @@ import type {
   DestroyMapOptions,
   DisableUserLocationOptions,
   EnableUserLocationOptions,
+  Expression,
   FitBoundsOptions,
   GestureSettings,
   GetCameraOptions,
@@ -20,6 +22,7 @@ import type {
   LatLng,
   LayerPaint,
   MapLibrePlugin,
+  MapPoint,
   Marker,
   Padding,
   PermissionStatus,
@@ -138,6 +141,9 @@ export class MapLibreWeb extends WebPlugin implements MapLibrePlugin {
       source: options.sourceId,
       type: options.type,
     };
+    if (options.filter !== undefined) {
+      layer.filter = options.filter;
+    }
     if (options.maxZoom !== undefined) {
       layer.maxzoom = options.maxZoom;
     }
@@ -546,7 +552,7 @@ export class MapLibreWeb extends WebPlugin implements MapLibrePlugin {
       this.notifyListeners(MapLibreWeb.eventMapClick, {
         coordinates: this.toLatLng(event.lngLat),
         mapId,
-        point: { x: event.point.x, y: event.point.y },
+        point: this.toMapPoint(event.point),
       });
     });
     map.on('movestart', event => {
@@ -672,8 +678,7 @@ export class MapLibreWeb extends WebPlugin implements MapLibrePlugin {
   ): CapacitorException {
     return new CapacitorException(
       message,
-      undefined,
-      code === undefined ? undefined : { code },
+      code as unknown as ExceptionCode | undefined,
     );
   }
 
@@ -687,6 +692,7 @@ export class MapLibreWeb extends WebPlugin implements MapLibrePlugin {
     }
     switch (type) {
       case LayerType.Circle:
+        this.setPaintProperty(result, 'circle-blur', paint.circleBlur);
         this.setPaintProperty(result, 'circle-color', paint.circleColor);
         this.setPaintProperty(result, 'circle-opacity', paint.circleOpacity);
         this.setPaintProperty(result, 'circle-radius', paint.circleRadius);
@@ -709,6 +715,17 @@ export class MapLibreWeb extends WebPlugin implements MapLibrePlugin {
           'fill-outline-color',
           paint.fillOutlineColor,
         );
+        break;
+      case LayerType.Heatmap:
+        this.setPaintProperty(result, 'heatmap-color', paint.heatmapColor);
+        this.setPaintProperty(
+          result,
+          'heatmap-intensity',
+          paint.heatmapIntensity,
+        );
+        this.setPaintProperty(result, 'heatmap-opacity', paint.heatmapOpacity);
+        this.setPaintProperty(result, 'heatmap-radius', paint.heatmapRadius);
+        this.setPaintProperty(result, 'heatmap-weight', paint.heatmapWeight);
         break;
       case LayerType.Line:
         this.setPaintProperty(result, 'line-color', paint.lineColor);
@@ -735,6 +752,7 @@ export class MapLibreWeb extends WebPlugin implements MapLibrePlugin {
         coordinates: this.toLatLng(instance.getLngLat()),
         mapId,
         markerId: marker.id,
+        point: this.toMapPoint(mapState.map.project(instance.getLngLat())),
       });
     });
     instance.on('dragstart', () => {
@@ -975,7 +993,7 @@ export class MapLibreWeb extends WebPlugin implements MapLibrePlugin {
   private setPaintProperty(
     paint: Record<string, unknown>,
     name: string,
-    value: number | string | undefined,
+    value: number | string | Expression | undefined,
   ): void {
     if (value !== undefined) {
       paint[name] = value;
@@ -1008,6 +1026,10 @@ export class MapLibreWeb extends WebPlugin implements MapLibrePlugin {
 
   private toLngLat(coordinates: LatLng): [number, number] {
     return [coordinates.longitude, coordinates.latitude];
+  }
+
+  private toMapPoint(point: { x: number; y: number }): MapPoint {
+    return { x: point.x, y: point.y };
   }
 
   private toPadding(

@@ -4,8 +4,44 @@ This is a comprehensive list of the breaking changes introduced in the major ver
 
 ## Versions
 
+- [Version 9.x.x](#version-9xx)
 - [Version 8.x.x](#version-8xx)
 - [Version 7.x.x](#version-7xx)
+
+## Version 9.x.x
+
+### Capacitor 9
+
+This plugin now requires **Capacitor 9**. The minimum Android SDK version is **26** and the iOS deployment target is **16.0**. See the [Capacitor 9 update guide](https://capacitorjs.com/docs/updating/9-0) to update your app.
+
+### Android Gradle variables
+
+This plugin no longer reads the following variables from your app's `variables.gradle` file:
+
+- `okhttp3Version` (`com.squareup.okhttp3:okhttp`, `com.squareup.okhttp3:okhttp-brotli`)
+- `zip4jVersion` (`net.lingala.zip4j:zip4j`)
+- `ionicLiveUpdateProviderVersion` (`io.ionic:liveupdateprovider`)
+
+If you never set these variables, nothing changes for you. If you did, the plugin now ignores them and you can remove them, unless something else in your app still uses them.
+
+If you need another version of one of the libraries, set it in your app's `android/app/build.gradle` file:
+
+```groovy
+dependencies {
+    constraints {
+        implementation('com.squareup.okhttp3:okhttp') {
+            version {
+                strictly '<version>'
+            }
+        }
+        implementation('com.squareup.okhttp3:okhttp-brotli') {
+            version {
+                strictly '<version>'
+            }
+        }
+    }
+}
+```
 
 ## Version 8.x.x
 

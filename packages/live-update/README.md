@@ -48,9 +48,10 @@ The Live Update plugin is typically used to ship changes to users without going 
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 8.x.x          | >=8.x.x           | Active support |
+| 9.x.x          | >=9.x.x           | Active support |
+| 8.x.x          | 8.x.x             | Maintenance    |
 | 7.x.x          | 7.x.x             | Maintenance    |
-| 6.x.x          | 6.x.x             | Maintenance    |
+| 6.x.x          | 6.x.x             | Deprecated     |
 | 5.x.x          | 5.x.x             | Deprecated     |
 
 ## Demo
@@ -76,16 +77,10 @@ A working example can be found here: [capawesome-team/capacitor-live-update-demo
 ## Installation
 
 You can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
- Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome/capacitor-live-update` plugin in my project.
+Install the `@capawesome/capacitor-live-update` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/live-update.md. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -116,10 +111,7 @@ android {
 
 If needed, you can define the following project variable in your app’s `variables.gradle` file to change the default version of the dependency:
 
-- `$ionicLiveUpdateProviderVersion` version of `io.ionic:liveupdateprovider` (default: `1.0.0`)
 - `$kotlinxCoroutinesVersion` version of `org.jetbrains.kotlinx:kotlinx-coroutines-android` (default: `1.11.0`)
-- `$okhttp3Version` version of `com.squareup.okhttp3:okhttp` and `com.squareup.okhttp3:okhttp-brotli` (default: `5.3.2`)
-- `$zip4jVersion` version of `net.lingala.zip4j:zip4j` (default: `2.11.5`)
 
 This can be useful if you encounter dependency conflicts with other plugins in your project.
 
@@ -256,7 +248,7 @@ In `capacitor.config.json`:
       "httpTimeout": undefined,
       "publicKey": '-----BEGIN PUBLIC KEY-----MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDDodf1SD0OOn6hIlDuKBza0Ed0OqtwyVJwiyjmE9BJaZ7y8ZUfcF+SKmd0l2cDPM45XIg2tAFux5n29uoKyHwSt+6tCi5CJA5Z1/1eZruRRqABLonV77KS3HUtvOgqRLDnKSV89dYZkM++NwmzOPgIF422mvc+VukcVOBfc8/AHQIDAQAB-----END PUBLIC KEY-----',
       "readyTimeout": 10000,
-      "serverDomain": 'api.cloud.capawesome.eu'
+      "serverDomain": 'api.example.com'
     }
   }
 }
@@ -280,7 +272,7 @@ const config: CapacitorConfig = {
       httpTimeout: undefined,
       publicKey: '-----BEGIN PUBLIC KEY-----MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDDodf1SD0OOn6hIlDuKBza0Ed0OqtwyVJwiyjmE9BJaZ7y8ZUfcF+SKmd0l2cDPM45XIg2tAFux5n29uoKyHwSt+6tCi5CJA5Z1/1eZruRRqABLonV77KS3HUtvOgqRLDnKSV89dYZkM++NwmzOPgIF422mvc+VukcVOBfc8/AHQIDAQAB-----END PUBLIC KEY-----',
       readyTimeout: 10000,
-      serverDomain: 'api.cloud.capawesome.eu',
+      serverDomain: 'api.example.com',
     },
   },
 };
@@ -292,20 +284,29 @@ export default config;
 
 ## Usage
 
-All methods are only available on Android and iOS. The following examples show how to sync with Capawesome Cloud, mark the app as ready, check for and download new bundles, switch between and manage bundles, work with channels, inspect the current and next bundle, identify devices, read the app version, and reset to the default bundle.
+All methods are only available on Android, iOS and Electron. The following examples show how to sync with Capawesome Cloud, mark the app as ready, check for and download new bundles, switch between and manage bundles, work with channels, inspect the current and next bundle, identify devices, read the app version, and reset to the default bundle.
 
 ### Sync with Capawesome Cloud
 
 Automatically download and set the latest bundle for the app using [Capawesome Cloud](https://cloud.capawesome.io/). Call `reload()` or restart the app to apply the changes. The `channel` option overrides the channel for this single sync call without persisting it:
 
 ```typescript
-import { LiveUpdate } from '@capawesome/capacitor-live-update';
+import { ErrorCode, LiveUpdate } from '@capawesome/capacitor-live-update';
 
 const sync = async () => {
-  const result = await LiveUpdate.sync({
-    channel: 'production-5',
-  });
-  return result.nextBundleId;
+  try {
+    const result = await LiveUpdate.sync({
+      channel: 'production-5',
+    });
+    return result.nextBundleId;
+  } catch (error) {
+    if (error.code === ErrorCode.RequestFailed) {
+      console.log('The request to the server failed.');
+      return null;
+    } else {
+      throw error;
+    }
+  }
 };
 ```
 
@@ -335,21 +336,30 @@ const ready = async () => {
 Fetch the latest bundle from Capawesome Cloud and compare it with the bundle that is currently in use:
 
 ```typescript
-import { LiveUpdate } from '@capawesome/capacitor-live-update';
+import { ErrorCode, LiveUpdate } from '@capawesome/capacitor-live-update';
 
 const fetchLatestBundle = async () => {
   await LiveUpdate.fetchLatestBundle();
 };
 
 const isNewBundleAvailable = async () => {
-  const { bundleId: latestBundleId } = await LiveUpdate.fetchLatestBundle({
-    channel: 'production-5',
-  });
-  if (latestBundleId) {
-    const { bundleId: currentBundleId } = await LiveUpdate.getCurrentBundle();
-    return latestBundleId !== currentBundleId;
-  } else {
-    return false;
+  try {
+    const { bundleId: latestBundleId } = await LiveUpdate.fetchLatestBundle({
+      channel: 'production-5',
+    });
+    if (latestBundleId) {
+      const { bundleId: currentBundleId } = await LiveUpdate.getCurrentBundle();
+      return latestBundleId !== currentBundleId;
+    } else {
+      return false;
+    }
+  } catch (error) {
+    if (error.code === ErrorCode.RequestFailed) {
+      console.log('The request to the server failed.');
+      return false;
+    } else {
+      throw error;
+    }
   }
 };
 ```
@@ -359,10 +369,18 @@ const isNewBundleAvailable = async () => {
 Download a self-hosted bundle from any URL, without any Capawesome Cloud dependency:
 
 ```typescript
-import { LiveUpdate } from '@capawesome/capacitor-live-update';
+import { ErrorCode, LiveUpdate } from '@capawesome/capacitor-live-update';
 
 const downloadBundle = async () => {
-  await LiveUpdate.downloadBundle({ url: 'https://example.com/1.0.0.zip', bundleId: '1.0.0' });
+  try {
+    await LiveUpdate.downloadBundle({ url: 'https://example.com/1.0.0.zip', bundleId: '1.0.0' });
+  } catch (error) {
+    if (error.code === ErrorCode.BundleAlreadyExists) {
+      console.log('The bundle is already on the device.');
+    } else {
+      throw error;
+    }
+  }
 };
 ```
 
@@ -577,6 +595,9 @@ downloadBundle(options: DownloadBundleOptions) => Promise<void>
 ```
 
 Download a bundle.
+
+The call fails with the error code `BUNDLE_ALREADY_EXISTS` if a bundle with the same identifier
+is already on the device. Use `getBundles()` to check this first.
 
 Only available on Android, iOS and Electron.
 
@@ -1065,6 +1086,9 @@ addListener(eventName: 'downloadBundleProgress', listenerFunc: DownloadBundlePro
 
 Listen for the download progress of a bundle.
 
+On Android and iOS, the event is only sent if there is something to download and its size is known.
+For a zip bundle, the server must report the size of the file.
+
 Only available on Android, iOS and Electron.
 
 | Param              | Type                                                                                      |
@@ -1335,9 +1359,10 @@ Remove all listeners for this plugin.
 
 #### SyncResult
 
-| Prop               | Type                        | Description                                                                                                | Since |
-| ------------------ | --------------------------- | ---------------------------------------------------------------------------------------------------------- | ----- |
-| **`nextBundleId`** | <code>string \| null</code> | The identifier of the next bundle to use. If `null`, the app is up-to-date and no new bundle is available. | 5.0.0 |
+| Prop                   | Type                                    | Description                                                                                                                                | Since |
+| ---------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
+| **`customProperties`** | <code>{ [key: string]: string; }</code> | Custom properties that are associated with the next bundle. Only set if `nextBundleId` is not `null` and the bundle has custom properties. | 8.9.0 |
+| **`nextBundleId`**     | <code>string \| null</code>             | The identifier of the next bundle to use. If `null`, the app is up-to-date and no new bundle is available.                                 | 5.0.0 |
 
 
 #### SyncOptions

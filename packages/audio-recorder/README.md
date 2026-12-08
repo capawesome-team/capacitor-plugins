@@ -49,7 +49,7 @@ The Audio Recorder plugin is typically used whenever an app needs to capture aud
 
 ## Installation
 
-This plugin is only available to [Capawesome Insiders](https://capawesome.io/insiders/). 
+This plugin is only available with a [Capawesome Cloud](https://capawesome.io/pricing/) plan.
 First, make sure you have the Capawesome npm registry set up.
 You can do this by running the following commands:
 
@@ -58,7 +58,7 @@ npm config set @capawesome-team:registry https://npm.registry.capawesome.io
 npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
 ```
 
-**Attention**: Replace `<YOUR_LICENSE_KEY>` with the license key you received from Polar. If you don't have a license key yet, you can get one by becoming a [Capawesome Insider](https://capawesome.io/insiders/).
+**Attention**: Replace `<YOUR_LICENSE_KEY>` with your license key. See [License Keys](https://capawesome.io/docs/cloud/license-keys/) to learn how to get one.
 
 Next, you can use our **AI-Assisted Setup** to install the plugin.
 Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
@@ -98,7 +98,7 @@ If you want to record audio in the background, ensure `Background Modes` capabil
 
 #### Privacy Descriptions
 
-Add the `NSMicrophoneUsageDescription` key to the `ios/App/App/Info.plist` file, which tells the user why your app needs access to the user's contacts:
+Add the `NSMicrophoneUsageDescription` key to the `ios/App/App/Info.plist` file, which tells the user why your app needs access to the microphone:
 
 ```xml
 <key>NSMicrophoneUsageDescription</key>
@@ -111,7 +111,7 @@ No configuration required for this plugin.
 
 ## Usage
 
-The following examples show how to manage permissions, start a recording, save it to a custom location, stop and play it back, pause, resume or cancel it, read the recording status, and listen for recording events.
+The following examples show how to manage permissions, start a recording, save it to a custom location, limit its duration, stop and play it back, pause, resume or cancel it, read the recording status, and listen for recording events.
 
 ### Check and request permissions
 
@@ -162,6 +162,19 @@ const startRecordingToCustomLocation = async () => {
     path: 'recordings/my-recording.aac'
   });
   await AudioRecorder.startRecording({ uri });
+};
+```
+
+### Limit the recording duration
+
+Use the `durationLimitMs` option to stop the recording automatically, for example so that a forgotten recording in the background does not run for hours. Paused time does not count. When the limit is reached, the `recordingStopped` event is emitted with the recorded audio (see [Listen for recording events](#listen-for-recording-events)):
+
+```typescript
+import { AudioRecorder } from '@capawesome-team/capacitor-audio-recorder';
+
+const startRecordingWithDurationLimit = async () => {
+  // Stop the recording automatically after 10 minutes
+  await AudioRecorder.startRecording({ durationLimitMs: 10 * 60 * 1000 });
 };
 ```
 
@@ -494,6 +507,7 @@ or paused or if an error occurs.
 | **`audioSessionCategoryOptions`** | <code>AudioSessionCategoryOption[]</code>                     | The audio session category options for recording. Only available on iOS.                                                                                                                                                                                                    | <code>['duckOthers']</code>           | 7.5.0 |
 | **`audioSessionMode`**            | <code><a href="#audiosessionmode">AudioSessionMode</a></code> | The audio session mode for recording. Only available on iOS.                                                                                                                                                                                                                | <code>AudioSessionMode.Default</code> | 7.4.0 |
 | **`bitRate`**                     | <code>number</code>                                           | The audio bitrate in bytes per second. This option is only available on Android and iOS.                                                                                                                                                                                    | <code>192000</code>                   | 7.2.0 |
+| **`durationLimitMs`**             | <code>number</code>                                           | The duration of recorded audio in milliseconds after which the recording stops automatically. Paused time does not count. When the limit is reached, the `recordingStopped` event is emitted with the recorded audio. The recording has no limit if set to `0`.             | <code>0</code>                        | 8.3.0 |
 | **`sampleRate`**                  | <code>number</code>                                           | The audio sample rate in Hz. This option is only available on Android and iOS.                                                                                                                                                                                              | <code>44100</code>                    | 7.1.0 |
 | **`uri`**                         | <code>string</code>                                           | The URI where the recorded audio should be saved. If not provided, the recording is saved to a temporary location in the cache directory. **Tip:** Generate this path using the `getUri(...)` method of the Capacitor Filesystem plugin. Only available on Android and iOS. |                                       | 8.1.0 |
 

@@ -1,7 +1,6 @@
 package io.capawesome.capacitorjs.plugins.googlesignin;
 
 import android.app.PendingIntent;
-import android.util.Base64;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.credentials.ClearCredentialStateRequest;
@@ -22,7 +21,6 @@ import com.google.android.gms.auth.api.identity.Identity;
 import com.google.android.gms.common.api.Scope;
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
-import io.capawesome.capacitorjs.plugins.googlesignin.classes.CustomException;
 import io.capawesome.capacitorjs.plugins.googlesignin.classes.CustomExceptions;
 import io.capawesome.capacitorjs.plugins.googlesignin.classes.options.AuthorizeOptions;
 import io.capawesome.capacitorjs.plugins.googlesignin.classes.options.InitializeOptions;
@@ -34,9 +32,10 @@ import io.capawesome.capacitorjs.plugins.googlesignin.interfaces.NonEmptyResultC
 import io.capawesome.capacitorjs.plugins.googlesignin.interfaces.Result;
 import java.util.ArrayList;
 import java.util.List;
-import org.json.JSONObject;
 
 public class GoogleSignIn {
+
+    private static final String[] CANCELLATION_MESSAGES = { "Cancelled by user", "activity is cancelled by the user" };
 
     @Nullable
     private String clientId;
@@ -130,8 +129,8 @@ public class GoogleSignIn {
 
                     @Override
                     public void onError(@NonNull GetCredentialException exception) {
-                        if (exception instanceof GetCredentialCancellationException) {
-                            reservedCallback.error(createSignInCanceledException(exception));
+                        if (isCanceledByUser(exception)) {
+                            reservedCallback.error(CustomExceptions.SIGN_IN_CANCELED);
                         } else if (exception instanceof NoCredentialException) {
                             reservedCallback.error(CustomExceptions.NO_CREDENTIAL_AVAILABLE);
                         } else if (exception instanceof GetCredentialProviderConfigurationException) {
@@ -217,21 +216,6 @@ public class GoogleSignIn {
         return new Exception(type + ": " + errorMessage, cause);
     }
 
-    /**
-     * Creates an exception for a canceled sign-in flow.
-     *
-     * Google Play services also reports configuration errors (e.g. a missing Android OAuth client)
-     * as a cancellation, so the original error message must be preserved to stay diagnosable.
-     */
-    @NonNull
-    private CustomException createSignInCanceledException(@NonNull GetCredentialException exception) {
-        CharSequence errorMessage = exception.getErrorMessage();
-        if (errorMessage == null || errorMessage.length() == 0) {
-            return CustomExceptions.SIGN_IN_CANCELED;
-        }
-        return new CustomException(CustomExceptions.SIGN_IN_CANCELED.getCode(), errorMessage.toString());
-    }
-
     private void handleCredentialResponse(@NonNull GetCredentialResponse response, @NonNull NonEmptyResultCallback<SignInResult> callback) {
         Credential credential = response.getCredential();
         if (!(credential instanceof CustomCredential)) {
@@ -244,15 +228,16 @@ public class GoogleSignIn {
             return;
         }
 
-        GoogleIdTokenCredential googleCredential = GoogleIdTokenCredential.createFrom(customCredential.getData());
-        String idToken = googleCredential.getIdToken();
-        String userId = parseUserIdFromIdToken(idToken);
-        if (userId == null) {
-            callback.error(new Exception("Failed to parse user ID from ID token."));
+        GoogleIdTokenCredential googleCredential;
+        try {
+            googleCredential = GoogleIdTokenCredential.createFrom(customCredential.getData());
+        } catch (Exception exception) {
+            callback.error(exception);
             return;
         }
-
-        String email = googleCredential.getId();
+        String idToken = googleCredential.getIdToken();
+        String userId = googleCredential.getUniqueId();
+        String email = googleCredential.getEmail();
         String displayName = googleCredential.getDisplayName();
         String givenName = googleCredential.getGivenName();
         String familyName = googleCredential.getFamilyName();
@@ -291,20 +276,23 @@ public class GoogleSignIn {
         );
     }
 
-    @Nullable
-    private String parseUserIdFromIdToken(@NonNull String idToken) {
-        try {
-            String[] parts = idToken.split("\\.");
-            if (parts.length != 3) {
-                return null;
-            }
-            byte[] decodedBytes = Base64.decode(parts[1], Base64.URL_SAFE | Base64.NO_PADDING | Base64.NO_WRAP);
-            String payload = new String(decodedBytes, "UTF-8");
-            JSONObject json = new JSONObject(payload);
-            return json.optString("sub", null);
-        } catch (Exception e) {
-            return null;
+    /**
+     * Returns whether the user canceled the sign-in flow.
+     *
+     * Google Play services also reports configuration errors (e.g. `[16] Account reauth failed.` for a wrong SHA-1)
+     * as a cancellation, so only known cancellation messages count.
+     */
+    private boolean isCanceledByUser(@NonNull GetCredentialException exception) {
+        CharSequence errorMessage = exception.getErrorMessage();
+        if (!(exception instanceof GetCredentialCancellationException) || errorMessage == null) {
+            return false;
         }
+        for (String cancellationMessage : CANCELLATION_MESSAGES) {
+            if (errorMessage.toString().contains(cancellationMessage)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private synchronized void releaseAuthorization() {

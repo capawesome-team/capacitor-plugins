@@ -33,7 +33,6 @@ import Foundation
 
         if let config = sessionReplayConfig {
             self.sessionReplayConfig = SessionReplayOptions(
-                screenshotMode: config["screenshotMode"] as? Bool ?? false,
                 maskAllTextInputs: config["maskAllTextInputs"] as? Bool ?? true,
                 maskAllImages: config["maskAllImages"] as? Bool ?? true,
                 maskAllSandboxedViews: config["maskAllSandboxedViews"] as? Bool ?? true,
