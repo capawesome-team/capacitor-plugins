@@ -95,9 +95,9 @@ FirebaseMessaging.addListener('notificationReceived', async ({ notification }) =
 
 ### iOS
 
-#### Swift Package Manager
+#### CocoaPods
 
-The Intercom iOS SDK is no longer published to CocoaPods. Therefore, this plugin only supports Swift Package Manager and your app must use it as well. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate from CocoaPods.
+This plugin does not support CocoaPods. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate.
 
 #### Info.plist
 
