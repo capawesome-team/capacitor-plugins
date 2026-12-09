@@ -37,3 +37,25 @@ dependencies {
     }
 }
 ```
+
+### `environmentId` option
+
+The `environmentId` option of the `setup(...)` method has been renamed to `workspaceId`, because the Formbricks SDKs now use this name. Pass the same ID as before:
+
+```typescript
+// Before
+await Formbricks.setup({
+  appUrl: 'https://app.formbricks.com',
+  environmentId: 'YOUR_ENVIRONMENT_ID',
+});
+
+// After
+await Formbricks.setup({
+  appUrl: 'https://app.formbricks.com',
+  workspaceId: 'YOUR_WORKSPACE_ID',
+});
+```
+
+### Formbricks JS SDK
+
+On the Web, this plugin now requires version 5 of the `@formbricks/js` package. Update it with `npm install @formbricks/js@5`. If you host Formbricks yourself, your instance must run Formbricks 5.0.0 or later.
