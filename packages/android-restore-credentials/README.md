@@ -153,7 +153,7 @@ const clearRestoreCredential = async () => {
 
 ### Check if restore credentials are available
 
-Check whether restore credentials are available before you call the other methods. On Android, this resolves with `true` if the device runs Android 9 (API level 28) or higher. On iOS and Web, this always resolves with `false`:
+Check whether restore credentials are available before you call the other methods. On Android, this resolves with `true` if the device runs Android 9 (API level 28) or higher and has Google Play services 24.22 or higher. On iOS and Web, this always resolves with `false`:
 
 ```typescript
 import { AndroidRestoreCredentials } from '@capawesome/capacitor-android-restore-credentials';
@@ -255,7 +255,8 @@ isAvailable() => Promise<IsAvailableResult>
 
 Check if restore credentials are available on this device.
 
-On Android, this resolves to `true` if the device runs Android 9 (API level 28) or higher.
+On Android, this resolves to `true` if the device runs Android 9 (API level 28) or higher
+and has Google Play services 24.22 or higher.
 On iOS and Web, this always resolves to `false`.
 
 **Returns:** <code>Promise&lt;<a href="#isavailableresult">IsAvailableResult</a>&gt;</code>
@@ -335,7 +336,7 @@ Keep the following in mind when testing your integration:
 
 - **No restore during device setup**: Your app gets the restore credential while it runs, for example on its first start on the new device. A restore in the background during device setup is not supported, because it would have to call your server from native code before the web view exists.
 - **One restore credential per app**: A device holds at most one restore credential per app. If several users are signed in, create the restore credential for the main account.
-- **Google Play services required**: On devices without Google Play services, the methods reject as unavailable.
+- **Google Play services required**: On devices without Google Play services 24.22 or higher, `isAvailable()` resolves with `false` and the other methods reject as unavailable.
 
 ## FAQ
 
@@ -357,7 +358,7 @@ No. According to Google, federated sign-in and passkeys alone do not meet the re
 
 ### Which devices support restore credentials?
 
-Restore credentials are supported on Android 9 (API level 28) and higher with Google Play services 24.22 or higher. Use the `isAvailable()` method to check the Android version at runtime. On devices without Google Play services, the other methods reject as unavailable.
+Restore credentials are supported on Android 9 (API level 28) and higher with Google Play services 24.22 or higher. Use the `isAvailable()` method to check this at runtime.
 
 ### What happens if the device has no screen lock or no backup account?
 

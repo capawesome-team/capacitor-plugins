@@ -44,7 +44,8 @@ export interface AndroidRestoreCredentialsPlugin {
   /**
    * Check if restore credentials are available on this device.
    *
-   * On Android, this resolves to `true` if the device runs Android 9 (API level 28) or higher.
+   * On Android, this resolves to `true` if the device runs Android 9 (API level 28) or higher
+   * and has Google Play services 24.22 or higher.
    * On iOS and Web, this always resolves to `false`.
    *
    * @since 0.1.0

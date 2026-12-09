@@ -13,13 +13,12 @@ import androidx.credentials.GetCredentialResponse;
 import androidx.credentials.GetRestoreCredentialOption;
 import androidx.credentials.RestoreCredential;
 import androidx.credentials.exceptions.ClearCredentialException;
-import androidx.credentials.exceptions.ClearCredentialProviderConfigurationException;
 import androidx.credentials.exceptions.CreateCredentialException;
-import androidx.credentials.exceptions.CreateCredentialProviderConfigurationException;
 import androidx.credentials.exceptions.GetCredentialException;
-import androidx.credentials.exceptions.GetCredentialProviderConfigurationException;
 import androidx.credentials.exceptions.NoCredentialException;
 import androidx.credentials.exceptions.restorecredential.E2eeUnavailableException;
+import com.google.android.gms.common.ConnectionResult;
+import com.google.android.gms.common.GoogleApiAvailability;
 import io.capawesome.capacitorjs.plugins.androidrestorecredentials.classes.CustomExceptions;
 import io.capawesome.capacitorjs.plugins.androidrestorecredentials.classes.options.CreateRestoreCredentialOptions;
 import io.capawesome.capacitorjs.plugins.androidrestorecredentials.classes.options.GetRestoreCredentialOptions;
@@ -29,6 +28,12 @@ import io.capawesome.capacitorjs.plugins.androidrestorecredentials.interfaces.Em
 import io.capawesome.capacitorjs.plugins.androidrestorecredentials.interfaces.NonEmptyResultCallback;
 
 public class AndroidRestoreCredentials {
+
+    /**
+     * Google Play services 24.22, the minimum that androidx.credentials 1.6.0 asks for restore credentials.
+     * ALWAYS check this value again when the default of androidxCredentialsVersion changes.
+     */
+    private static final int MINIMUM_GOOGLE_PLAY_SERVICES_VERSION_CODE = 242200000;
 
     @NonNull
     private final AndroidRestoreCredentialsPlugin plugin;
@@ -52,7 +57,7 @@ public class AndroidRestoreCredentials {
 
                 @Override
                 public void onError(@NonNull ClearCredentialException exception) {
-                    callback.error(mapClearCredentialException(exception));
+                    callback.error(exception);
                 }
             }
         );
@@ -94,7 +99,14 @@ public class AndroidRestoreCredentials {
     }
 
     public boolean isAvailable() {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.P;
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+            return false;
+        }
+        int result = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(
+            plugin.getContext(),
+            MINIMUM_GOOGLE_PLAY_SERVICES_VERSION_CODE
+        );
+        return result == ConnectionResult.SUCCESS;
     }
 
     private void createCredential(
@@ -120,7 +132,7 @@ public class AndroidRestoreCredentials {
                         createCredential(new CreateRestoreCredentialRequest(request.getRequestJson(), false), callback);
                         return;
                     }
-                    callback.error(mapCreateCredentialException(exception));
+                    callback.error(exception);
                 }
             }
         );
@@ -151,28 +163,9 @@ public class AndroidRestoreCredentials {
     }
 
     @NonNull
-    private static Exception mapClearCredentialException(@NonNull ClearCredentialException exception) {
-        if (exception instanceof ClearCredentialProviderConfigurationException) {
-            return CustomExceptions.GOOGLE_PLAY_SERVICES_UNAVAILABLE;
-        }
-        return exception;
-    }
-
-    @NonNull
-    private static Exception mapCreateCredentialException(@NonNull CreateCredentialException exception) {
-        if (exception instanceof CreateCredentialProviderConfigurationException) {
-            return CustomExceptions.GOOGLE_PLAY_SERVICES_UNAVAILABLE;
-        }
-        return exception;
-    }
-
-    @NonNull
     private static Exception mapGetCredentialException(@NonNull GetCredentialException exception) {
         if (exception instanceof NoCredentialException) {
             return CustomExceptions.RESTORE_CREDENTIAL_NOT_FOUND;
-        }
-        if (exception instanceof GetCredentialProviderConfigurationException) {
-            return CustomExceptions.GOOGLE_PLAY_SERVICES_UNAVAILABLE;
         }
         return exception;
     }
