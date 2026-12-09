@@ -30,6 +30,11 @@ export interface MapsLauncherPlugin {
    * If no `app` is provided, the system default behavior is used (a chooser on
    * Android, Apple Maps on iOS).
    *
+   * If Google Maps or Waze is set in `app` but not installed, the call rejects
+   * with `UNAVAILABLE`, the `ExceptionCode.Unavailable` code of
+   * `@capacitor/core`. On Android, this also happens if no app on the device
+   * can handle the request.
+   *
    * Only available on Android and iOS.
    *
    * @since 0.1.0
@@ -188,13 +193,18 @@ export type TravelMode = 'driving' | 'walking' | 'bicycling' | 'transit';
  */
 export enum ErrorCode {
   /**
-   * The requested navigation app is not installed or cannot be launched.
+   * The requested navigation app is not supported on this platform, for
+   * example Apple Maps on Android.
+   *
+   * On iOS, only a value that is not part of `NavigationApp` gives this code.
    *
    * @since 0.1.0
    */
   AppNotAvailable = 'APP_NOT_AVAILABLE',
   /**
    * The navigation app could not be launched.
+   *
+   * Only available on iOS.
    *
    * @since 0.1.0
    */

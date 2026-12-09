@@ -18,6 +18,8 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 
 On Web, the `openFile` method now rejects with `OPEN_FAILED` if the browser does not open the new window, for example because of a popup blocker. Before, it resolved. Call this method from a user gesture, such as a click, and handle `OPEN_FAILED`.
 
+On Android, the `openFile` method now rejects with `UNAVAILABLE` instead of `OPEN_FAILED` if no app on the device can open the file. This also happens if no app can open the type set in `mimeType`, so make sure that the type is right. On iOS and Web, the method still rejects with `OPEN_FAILED` if the file cannot be opened. `UNAVAILABLE` is the `ExceptionCode.Unavailable` code of `@capacitor/core`. If your app checks for `OPEN_FAILED` on Android, check for `UNAVAILABLE` instead.
+
 ## Version 8.x.x
 
 ### Capacitor 8

@@ -6,5 +6,5 @@ public class CustomExceptions {
 
     public static final CustomException NUMBER_INVALID = new CustomException(null, "number is invalid.");
 
-    public static final CustomException DIAL_FAILED = new CustomException("DIAL_FAILED", "The phone dialer failed to open.");
+    public static final CustomException UNAVAILABLE = new CustomException("UNAVAILABLE", "This method is not available on this device.");
 }

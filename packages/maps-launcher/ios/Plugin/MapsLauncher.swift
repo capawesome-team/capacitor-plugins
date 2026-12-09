@@ -146,7 +146,7 @@ import UIKit
 
     private func openGoogleMaps(_ options: NavigateOptions, completion: @escaping (Error?) -> Void) {
         guard canOpen(Self.schemeGoogleMaps) else {
-            completion(CustomError.appNotAvailable)
+            completion(CustomError.unavailable)
             return
         }
         var queryItems = [URLQueryItem(name: "daddr", value: formatDestination(options.destination))]
@@ -163,7 +163,7 @@ import UIKit
 
     private func openWaze(_ options: NavigateOptions, completion: @escaping (Error?) -> Void) {
         guard canOpen(Self.schemeWaze) else {
-            completion(CustomError.appNotAvailable)
+            completion(CustomError.unavailable)
             return
         }
         var queryItems: [URLQueryItem] = []

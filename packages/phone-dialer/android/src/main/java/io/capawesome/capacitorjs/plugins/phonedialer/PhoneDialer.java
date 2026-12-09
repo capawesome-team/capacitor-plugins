@@ -34,7 +34,7 @@ public class PhoneDialer {
             plugin.getActivity().startActivity(intent);
             callback.success();
         } catch (ActivityNotFoundException exception) {
-            callback.error(CustomExceptions.DIAL_FAILED);
+            callback.error(CustomExceptions.UNAVAILABLE);
         }
     }
 
