@@ -14,6 +14,10 @@ This is a comprehensive list of the breaking changes introduced in the major ver
 
 This plugin now requires **Capacitor 9**. The minimum Android SDK version is **26** and the iOS deployment target is **16.0**. See the [Capacitor 9 update guide](https://capacitorjs.com/docs/updating/9-0) to update your app.
 
+### Error codes
+
+On Web, the `openFile` method now rejects with `OPEN_FAILED` if the browser does not open the new window, for example because of a popup blocker. Before, it resolved. Call this method from a user gesture, such as a click, and handle `OPEN_FAILED`.
+
 ## Version 8.x.x
 
 ### Capacitor 8

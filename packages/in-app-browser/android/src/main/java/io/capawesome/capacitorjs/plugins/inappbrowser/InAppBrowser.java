@@ -156,7 +156,7 @@ public class InAppBrowser {
             plugin.getActivity().startActivity(intent);
             callback.success();
         } catch (ActivityNotFoundException exception) {
-            callback.error(CustomExceptions.BROWSER_NOT_FOUND);
+            callback.error(CustomExceptions.UNAVAILABLE);
         }
     }
 
@@ -175,7 +175,7 @@ public class InAppBrowser {
                 customTabOpened = true;
                 callback.success();
             } catch (ActivityNotFoundException exception) {
-                callback.error(CustomExceptions.BROWSER_NOT_FOUND);
+                callback.error(CustomExceptions.UNAVAILABLE);
             }
         });
     }

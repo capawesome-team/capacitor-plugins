@@ -7,6 +7,7 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import io.capawesome.capacitorjs.plugins.appreview.classes.CustomException;
 import io.capawesome.capacitorjs.plugins.appreview.interfaces.EmptyCallback;
 
 @CapacitorPlugin(name = "AppReview")
@@ -66,6 +67,11 @@ public class AppReviewPlugin extends Plugin {
             message = ERROR_UNKNOWN_ERROR;
         }
         Logger.error(TAG, message, exception);
-        call.reject(message);
+        String code = exception instanceof CustomException ? ((CustomException) exception).getCode() : null;
+        if (code == null) {
+            call.reject(message);
+        } else {
+            call.reject(message, code);
+        }
     }
 }

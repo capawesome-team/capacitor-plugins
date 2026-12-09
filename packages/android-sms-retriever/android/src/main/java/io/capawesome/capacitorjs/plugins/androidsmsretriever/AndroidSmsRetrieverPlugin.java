@@ -144,7 +144,7 @@ public class AndroidSmsRetrieverPlugin extends Plugin {
     }
 
     private void rejectCallAsUnavailable(@NonNull PluginCall call) {
-        call.unavailable("Google Play services is not available on this device.");
+        call.unavailable("This method is not available on this device.");
     }
 
     private void resolveCall(@NonNull PluginCall call, @Nullable Result result) {

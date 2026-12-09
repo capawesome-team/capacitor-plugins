@@ -31,9 +31,6 @@ class PdfAnnotator(private val plugin: PdfAnnotatorPlugin) {
     }
 
     fun createOpenIntent(options: OpenOptions): Intent {
-        if (!isSupported()) {
-            throw CustomExceptions.NOT_SUPPORTED
-        }
         val file = getFileByPath(options.path)
         if (file == null || !file.exists()) {
             throw CustomExceptions.FILE_NOT_FOUND
@@ -61,7 +58,13 @@ class PdfAnnotator(private val plugin: PdfAnnotatorPlugin) {
     }
 
     fun isAvailable(callback: NonEmptyResultCallback<IsAvailableResult>) {
-        callback.success(IsAvailableResult(isSupported()))
+        callback.success(IsAvailableResult(isPdfAnnotationSupported()))
+    }
+
+    @ChecksSdkIntAtLeast(extension = Build.VERSION_CODES.S, api = MIN_SDK_EXTENSION_VERSION)
+    fun isPdfAnnotationSupported(): Boolean {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+            SdkExtensions.getExtensionVersion(Build.VERSION_CODES.S) >= MIN_SDK_EXTENSION_VERSION
     }
 
     private fun cleanUpDocumentsDirectory() {
@@ -82,12 +85,6 @@ class PdfAnnotator(private val plugin: PdfAnnotatorPlugin) {
         }
         val filePath = (if (scheme == null) path else uri.path) ?: return null
         return File(filePath)
-    }
-
-    @ChecksSdkIntAtLeast(extension = Build.VERSION_CODES.S, api = MIN_SDK_EXTENSION_VERSION)
-    private fun isSupported(): Boolean {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
-            SdkExtensions.getExtensionVersion(Build.VERSION_CODES.S) >= MIN_SDK_EXTENSION_VERSION
     }
 
     companion object {

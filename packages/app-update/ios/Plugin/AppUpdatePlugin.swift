@@ -18,6 +18,7 @@ public class AppUpdatePlugin: CAPPlugin, CAPBridgedPlugin {
     ]
     public let errorAppIdMissing = "appId must be provided."
     public let errorAppIdInvalid = "appId is invalid."
+    public let errorAppStoreNotOpened = "The App Store page could not be opened."
     private static let updateAvailabilityNotAvailable = 1
     private static let updateAvailabilityAvailable = 2
 
@@ -78,25 +79,33 @@ public class AppUpdatePlugin: CAPPlugin, CAPBridgedPlugin {
             return
         }
         DispatchQueue.main.async {
-            UIApplication.shared.open(url) { (_) in
-                call.resolve()
+            UIApplication.shared.open(url) { success in
+                if success {
+                    call.resolve()
+                } else {
+                    call.reject(self.errorAppStoreNotOpened)
+                }
             }
         }
     }
 
     @objc func performImmediateUpdate(_ call: CAPPluginCall) {
-        call.reject("Not available on iOS")
+        rejectCallAsUnimplemented(call)
     }
 
     @objc func startFlexibleUpdate(_ call: CAPPluginCall) {
-        call.reject("Not available on iOS")
+        rejectCallAsUnimplemented(call)
     }
 
     @objc func completeFlexibleUpdate(_ call: CAPPluginCall) {
-        call.reject("Not available on iOS")
+        rejectCallAsUnimplemented(call)
     }
 
     @objc func compareVersions(_ currentVersion: String, _ availableVersion: String) -> ComparisonResult {
         return availableVersion.compare(currentVersion, options: .numeric)
+    }
+
+    private func rejectCallAsUnimplemented(_ call: CAPPluginCall) {
+        call.unimplemented("This method is not implemented on this platform.")
     }
 }

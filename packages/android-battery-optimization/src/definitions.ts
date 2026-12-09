@@ -38,12 +38,3 @@ export interface IsBatteryOptimizationEnabledResult {
    */
   enabled: boolean;
 }
-
-export enum ErrorCode {
-  /**
-   * The picker was canceled by the user.
-   *
-   * @since 0.0.1
-   */
-  unavailable = 'unavailable',
-}

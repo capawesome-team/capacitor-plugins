@@ -33,6 +33,11 @@ public class PasskeysPlugin extends Plugin {
     @PluginMethod
     public void createPasskey(PluginCall call) {
         try {
+            if (!implementation.isAndroidVersionSupported()) {
+                rejectCallAsUnavailable(call);
+                return;
+            }
+
             CreatePasskeyOptions options = new CreatePasskeyOptions(call);
             NonEmptyResultCallback<CreatePasskeyResult> callback = new NonEmptyResultCallback<>() {
                 @Override
@@ -54,6 +59,11 @@ public class PasskeysPlugin extends Plugin {
     @PluginMethod
     public void getPasskey(PluginCall call) {
         try {
+            if (!implementation.isAndroidVersionSupported()) {
+                rejectCallAsUnavailable(call);
+                return;
+            }
+
             GetPasskeyOptions options = new GetPasskeyOptions(call);
             NonEmptyResultCallback<GetPasskeyResult> callback = new NonEmptyResultCallback<>() {
                 @Override
@@ -103,6 +113,10 @@ public class PasskeysPlugin extends Plugin {
         }
         Logger.error(TAG, message, exception);
         call.reject(message, code);
+    }
+
+    private void rejectCallAsUnavailable(@NonNull PluginCall call) {
+        call.unavailable("This method is not available on this device.");
     }
 
     private void resolveCall(@NonNull PluginCall call, @Nullable Result result) {

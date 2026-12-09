@@ -11,14 +11,14 @@ export class ManagedConfigurationsWeb
   implements ManagedConfigurationsPlugin
 {
   async getString(_options: GetOptions): Promise<GetResult<string>> {
-    throw new Error('Not available on web.');
+    throw this.unimplemented('Not implemented on web.');
   }
 
   async getNumber(_options: GetOptions): Promise<GetResult<number>> {
-    throw new Error('Not available on web.');
+    throw this.unimplemented('Not implemented on web.');
   }
 
   async getBoolean(_options: GetOptions): Promise<GetResult<boolean>> {
-    throw new Error('Not available on web.');
+    throw this.unimplemented('Not implemented on web.');
   }
 }

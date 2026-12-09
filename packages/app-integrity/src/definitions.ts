@@ -251,14 +251,6 @@ export interface RequestIntegrityTokenResult {
  */
 export enum ErrorCode {
   /**
-   * The Play Integrity API is not available on this device.
-   *
-   * Only available on Android.
-   *
-   * @since 0.1.0
-   */
-  ApiNotAvailable = 'API_NOT_AVAILABLE',
-  /**
    * The calling app is not installed.
    *
    * Only available on Android.
@@ -347,38 +339,6 @@ export enum ErrorCode {
    * @since 0.1.0
    */
   NetworkError = 'NETWORK_ERROR',
-  /**
-   * Google Play Services is not available on this device.
-   *
-   * Only available on Android.
-   *
-   * @since 0.1.0
-   */
-  PlayServicesNotFound = 'PLAY_SERVICES_NOT_FOUND',
-  /**
-   * Google Play Services needs to be updated.
-   *
-   * Only available on Android.
-   *
-   * @since 0.1.0
-   */
-  PlayServicesVersionOutdated = 'PLAY_SERVICES_VERSION_OUTDATED',
-  /**
-   * No official Play Store app was found on the device.
-   *
-   * Only available on Android.
-   *
-   * @since 0.1.0
-   */
-  PlayStoreNotFound = 'PLAY_STORE_NOT_FOUND',
-  /**
-   * The Play Store app needs to be updated.
-   *
-   * Only available on Android.
-   *
-   * @since 0.1.0
-   */
-  PlayStoreVersionOutdated = 'PLAY_STORE_VERSION_OUTDATED',
   /**
    * The App Attest service is currently unavailable. Retry later.
    *

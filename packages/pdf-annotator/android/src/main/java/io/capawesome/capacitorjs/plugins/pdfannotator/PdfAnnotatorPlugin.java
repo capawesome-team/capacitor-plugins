@@ -53,6 +53,11 @@ public class PdfAnnotatorPlugin extends Plugin {
     @PluginMethod
     public void open(PluginCall call) {
         try {
+            if (!implementation.isPdfAnnotationSupported()) {
+                rejectCallAsUnavailable(call);
+                return;
+            }
+
             OpenOptions options = new OpenOptions(call);
             Intent intent = implementation.createOpenIntent(options);
             startActivityForResult(call, intent, "handleOpenResult");
@@ -95,6 +100,10 @@ public class PdfAnnotatorPlugin extends Plugin {
         }
         Logger.error(TAG, message, exception);
         call.reject(message, code);
+    }
+
+    private void rejectCallAsUnavailable(@NonNull PluginCall call) {
+        call.unavailable("This method is not available on this device.");
     }
 
     private void resolveCall(@NonNull PluginCall call, @NonNull Result result) {

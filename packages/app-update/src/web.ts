@@ -8,22 +8,22 @@ import type {
 
 export class AppUpdateWeb extends WebPlugin implements AppUpdatePlugin {
   async getAppUpdateInfo(): Promise<AppUpdateInfo> {
-    throw new Error('Web platform is not supported.');
+    throw this.unimplemented('Not implemented on web.');
   }
 
   async openAppStore(): Promise<void> {
-    throw new Error('Web platform is not supported.');
+    throw this.unimplemented('Not implemented on web.');
   }
 
   async performImmediateUpdate(): Promise<AppUpdateResult> {
-    throw new Error('Web platform is not supported.');
+    throw this.unimplemented('Not implemented on web.');
   }
 
   async startFlexibleUpdate(): Promise<AppUpdateResult> {
-    throw new Error('Web platform is not supported.');
+    throw this.unimplemented('Not implemented on web.');
   }
 
   async completeFlexibleUpdate(): Promise<void> {
-    throw new Error('Web platform is not supported.');
+    throw this.unimplemented('Not implemented on web.');
   }
 }

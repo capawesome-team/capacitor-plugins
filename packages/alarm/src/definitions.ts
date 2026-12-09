@@ -310,12 +310,6 @@ export interface PermissionStatus {
  */
 export enum ErrorCode {
   /**
-   * No app that can handle alarms was found on the device.
-   *
-   * @since 0.1.0
-   */
-  NoClockApp = 'NO_CLOCK_APP',
-  /**
    * The permission to schedule alarms was denied.
    *
    * @since 0.1.0

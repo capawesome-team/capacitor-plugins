@@ -18,14 +18,12 @@ export class PasskeysWeb extends WebPlugin implements PasskeysPlugin {
     'The passkey could not be created.';
   private static readonly errorGetFailed =
     'The passkey could not be retrieved.';
-  private static readonly errorNotSupported =
-    'Passkeys are not supported in this browser.';
 
   async createPasskey(
     options: CreatePasskeyOptions,
   ): Promise<CreatePasskeyResult> {
     if (!PasskeysWeb.isWebAuthnSupported()) {
-      throw PasskeysWeb.createNotSupportedException();
+      throw this.unavailable('This method is not available on this device.');
     }
     let credential: Credential | null;
     try {
@@ -46,7 +44,7 @@ export class PasskeysWeb extends WebPlugin implements PasskeysPlugin {
 
   async getPasskey(options: GetPasskeyOptions): Promise<GetPasskeyResult> {
     if (!PasskeysWeb.isWebAuthnSupported()) {
-      throw PasskeysWeb.createNotSupportedException();
+      throw this.unavailable('This method is not available on this device.');
     }
     let credential: Credential | null;
     try {
@@ -116,13 +114,6 @@ export class PasskeysWeb extends WebPlugin implements PasskeysPlugin {
     const message =
       error instanceof Error ? error.message : 'An unknown error has occurred.';
     return new CapacitorException(message, code as unknown as ExceptionCode);
-  }
-
-  private static createNotSupportedException(): CapacitorException {
-    return new CapacitorException(
-      PasskeysWeb.errorNotSupported,
-      ErrorCode.NotSupported as unknown as ExceptionCode,
-    );
   }
 
   private static isWebAuthnSupported(): boolean {

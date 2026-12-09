@@ -235,14 +235,6 @@ export enum ErrorCode {
    */
   NoCredentialAvailable = 'NO_CREDENTIAL_AVAILABLE',
   /**
-   * The credential provider is not configured correctly.
-   *
-   * Only available on Android.
-   *
-   * @since 0.1.3
-   */
-  ProviderConfigurationError = 'PROVIDER_CONFIGURATION_ERROR',
-  /**
    * The user canceled the sign-in flow.
    *
    * @since 0.1.0

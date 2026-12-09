@@ -93,12 +93,6 @@ export enum ErrorCode {
    */
   LoadFailed = 'LOAD_FAILED',
   /**
-   * PDF annotation is not supported on this device.
-   *
-   * @since 0.1.0
-   */
-  NotSupported = 'NOT_SUPPORTED',
-  /**
    * The annotated PDF document could not be saved.
    *
    * @since 0.1.0
