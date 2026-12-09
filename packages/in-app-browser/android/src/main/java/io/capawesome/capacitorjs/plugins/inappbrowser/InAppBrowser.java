@@ -163,9 +163,11 @@ public class InAppBrowser {
     public void openInSystemBrowser(@NonNull OpenInSystemBrowserOptions options, @NonNull EmptyCallback callback) {
         plugin.getActivity().runOnUiThread(() -> {
             CustomTabsIntent.Builder builder = new CustomTabsIntent.Builder();
-            Integer toolbarColor = options.getToolbarColor();
-            if (toolbarColor != null) {
-                builder.setDefaultColorSchemeParams(new CustomTabColorSchemeParams.Builder().setToolbarColor(toolbarColor).build());
+            Integer toolbarBackgroundColor = options.getToolbarBackgroundColor();
+            if (toolbarBackgroundColor != null) {
+                builder.setDefaultColorSchemeParams(
+                    new CustomTabColorSchemeParams.Builder().setToolbarColor(toolbarBackgroundColor).build()
+                );
             }
             builder.setShowTitle(options.getShowTitle());
             builder.setUrlBarHidingEnabled(options.getHideToolbarOnScroll());

@@ -5,11 +5,11 @@ import UIKit
 @objc public class WebViewToolbarOptions: NSObject {
     let backgroundColor: UIColor?
     let closeButtonText: String
-    let color: UIColor?
+    let show: Bool
     let showNavigationButtons: Bool
     let showUrl: Bool
+    let textColor: UIColor?
     let title: String?
-    let visible: Bool
 
     init(_ object: JSObject?) throws {
         self.backgroundColor = try WebViewToolbarOptions.getColorFromObject(
@@ -18,11 +18,11 @@ import UIKit
             invalidError: CustomError.backgroundColorInvalid
         )
         self.closeButtonText = object?["closeButtonText"] as? String ?? "Close"
-        self.color = try WebViewToolbarOptions.getColorFromObject(object, key: "color", invalidError: CustomError.colorInvalid)
+        self.show = object?["show"] as? Bool ?? true
         self.showNavigationButtons = object?["showNavigationButtons"] as? Bool ?? false
         self.showUrl = object?["showUrl"] as? Bool ?? false
+        self.textColor = try WebViewToolbarOptions.getColorFromObject(object, key: "textColor", invalidError: CustomError.textColorInvalid)
         self.title = object?["title"] as? String
-        self.visible = object?["visible"] as? Bool ?? true
     }
 
     private static func getColorFromObject(_ object: JSObject?, key: String, invalidError: Error) throws -> UIColor? {

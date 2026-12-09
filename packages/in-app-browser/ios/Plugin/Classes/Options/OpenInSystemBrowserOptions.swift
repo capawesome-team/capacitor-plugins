@@ -4,38 +4,37 @@ import SafariServices
 import UIKit
 
 @objc public class OpenInSystemBrowserOptions: NSObject {
-    let barCollapsing: Bool
-    let dismissButtonStyle: SFSafariViewController.DismissButtonStyle
-    let readerMode: Bool
-    let toolbarColor: UIColor?
+    let enterReaderMode: Bool
+    let hideToolbarOnScroll: Bool
+    let iosDismissButtonStyle: SFSafariViewController.DismissButtonStyle
+    let toolbarBackgroundColor: UIColor?
     let url: URL
 
     init(_ call: CAPPluginCall) throws {
-        let iosOptions = call.getObject("ios")
-        self.barCollapsing = iosOptions?["barCollapsing"] as? Bool ?? true
-        self.dismissButtonStyle = OpenInSystemBrowserOptions.getDismissButtonStyleFromObject(iosOptions)
-        self.readerMode = iosOptions?["readerMode"] as? Bool ?? false
-        self.toolbarColor = try OpenInSystemBrowserOptions.getToolbarColorFromObject(iosOptions)
+        self.enterReaderMode = call.getBool("enterReaderMode", false)
+        self.hideToolbarOnScroll = call.getBool("hideToolbarOnScroll", false)
+        self.iosDismissButtonStyle = OpenInSystemBrowserOptions.getIosDismissButtonStyleFromCall(call)
+        self.toolbarBackgroundColor = try OpenInSystemBrowserOptions.getToolbarBackgroundColorFromCall(call)
         self.url = try OpenInSystemBrowserOptions.getUrlFromCall(call)
     }
 
-    private static func getDismissButtonStyleFromObject(_ object: JSObject?) -> SFSafariViewController.DismissButtonStyle {
-        switch object?["dismissButtonStyle"] as? String {
-        case "cancel":
+    private static func getIosDismissButtonStyleFromCall(_ call: CAPPluginCall) -> SFSafariViewController.DismissButtonStyle {
+        switch call.getString("iosDismissButtonStyle") {
+        case "CANCEL":
             return .cancel
-        case "close":
+        case "CLOSE":
             return .close
         default:
             return .done
         }
     }
 
-    private static func getToolbarColorFromObject(_ object: JSObject?) throws -> UIColor? {
-        guard let toolbarColor = object?["toolbarColor"] as? String else {
+    private static func getToolbarBackgroundColorFromCall(_ call: CAPPluginCall) throws -> UIColor? {
+        guard let toolbarBackgroundColor = call.getString("toolbarBackgroundColor") else {
             return nil
         }
-        guard let color = InAppBrowserHelper.parseColor(toolbarColor) else {
-            throw CustomError.toolbarColorInvalid
+        guard let color = InAppBrowserHelper.parseColor(toolbarBackgroundColor) else {
+            throw CustomError.toolbarBackgroundColorInvalid
         }
         return color
     }

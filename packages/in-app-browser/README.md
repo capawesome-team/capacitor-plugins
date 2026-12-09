@@ -32,7 +32,7 @@ The In-App Browser plugin is typically used whenever an app needs to display web
 - **External links**: Open links, terms of service, or documentation in the system browser without leaving the app context.
 - **Login and checkout flows**: Open a web-based flow in the embedded web view and watch for a redirect using the `browserUrlChanged` event.
 - **Hybrid web content**: Embed a web page with a themed native toolbar and exchange messages between the app and the page.
-- **Background loading**: Load a URL in a hidden web view with the `visible` option and present it once the page has loaded.
+- **Background loading**: Load a URL in a hidden web view with the `preload` option and present it once the page has loaded.
 - **Session control**: Clear the cache and cookies of the web view, or use an isolated data store on iOS.
 
 ## Compatibility
@@ -125,19 +125,17 @@ const openInExternalBrowser = async () => {
 Open a URL in the system browser (Custom Tabs on Android, `SFSafariViewController` on iOS) and customize the toolbar with platform-specific options. Only available on Android and iOS:
 
 ```typescript
-import { InAppBrowser } from '@capawesome/capacitor-in-app-browser';
+import {
+  InAppBrowser,
+  IosDismissButtonStyle,
+} from '@capawesome/capacitor-in-app-browser';
 
 const openInSystemBrowser = async () => {
   await InAppBrowser.openInSystemBrowser({
     url: 'https://capawesome.io',
-    android: {
-      showTitle: true,
-      toolbarColor: '#008080',
-    },
-    ios: {
-      dismissButtonStyle: 'close',
-      toolbarColor: '#008080',
-    },
+    iosDismissButtonStyle: IosDismissButtonStyle.Close,
+    showTitle: true,
+    toolbarBackgroundColor: '#008080',
   });
 };
 ```
@@ -154,8 +152,8 @@ const openInWebView = async () => {
     url: 'https://capawesome.io',
     toolbar: {
       backgroundColor: '#008080',
-      color: '#FFFFFF',
       showNavigationButtons: true,
+      textColor: '#FFFFFF',
     },
   });
 };
@@ -269,7 +267,7 @@ const addListeners = async () => {
 * [`addListener('browserUrlChanged', ...)`](#addlistenerbrowserurlchanged-)
 * [`removeAllListeners()`](#removealllisteners)
 * [Interfaces](#interfaces)
-* [Type Aliases](#type-aliases)
+* [Enums](#enums)
 
 </docgen-index>
 
@@ -364,7 +362,7 @@ getCookies(options: GetCookiesOptions) => Promise<GetCookiesResult>
 Get the cookies for a specific URL.
 
 On iOS, only cookies from the shared data store are returned. Cookies from
-a web view opened with `dataStore: 'isolated'` are not included.
+a web view opened with the `ISOLATED` data store mode are not included.
 
 Only available on Android and iOS.
 
@@ -467,7 +465,7 @@ Only available on Android and iOS.
 show() => Promise<void>
 ```
 
-Show the web view if it was opened with `visible: false`.
+Show the web view if it was opened with `preload: true`.
 
 This method is only available for browsers opened with
 `openInWebView(...)`.
@@ -664,63 +662,33 @@ Remove all listeners for this plugin.
 
 #### OpenInSystemBrowserOptions
 
-| Prop          | Type                                                                                            | Description                                                          | Since |
-| ------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ----- |
-| **`android`** | <code><a href="#openinsystembrowserandroidoptions">OpenInSystemBrowserAndroidOptions</a></code> | Options that are only applied on Android. Only available on Android. | 0.1.0 |
-| **`ios`**     | <code><a href="#openinsystembrowseriosoptions">OpenInSystemBrowserIosOptions</a></code>         | Options that are only applied on iOS. Only available on iOS.         | 0.1.0 |
-| **`url`**     | <code>string</code>                                                                             | The URL to open in the system browser.                               | 0.1.0 |
-
-
-#### OpenInSystemBrowserAndroidOptions
-
-| Prop                      | Type                 | Description                                                                                                | Default            | Since |
-| ------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------ | ----- |
-| **`hideToolbarOnScroll`** | <code>boolean</code> | Whether or not the toolbar should be hidden when the user scrolls down and shown when the user scrolls up. | <code>false</code> | 0.1.0 |
-| **`showTitle`**           | <code>boolean</code> | Whether or not the title of the web page should be shown in the toolbar.                                   | <code>false</code> | 0.1.0 |
-| **`toolbarColor`**        | <code>string</code>  | The background color of the toolbar as a hex color code.                                                   |                    | 0.1.0 |
-
-
-#### OpenInSystemBrowserIosOptions
-
-| Prop                     | Type                                                              | Description                                                                                             | Default             | Since |
-| ------------------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------- | ----- |
-| **`barCollapsing`**      | <code>boolean</code>                                              | Whether or not the toolbar should collapse when the user scrolls down.                                  | <code>true</code>   | 0.1.0 |
-| **`dismissButtonStyle`** | <code><a href="#dismissbuttonstyle">DismissButtonStyle</a></code> | The style of the dismiss button in the toolbar.                                                         | <code>'done'</code> | 0.1.0 |
-| **`readerMode`**         | <code>boolean</code>                                              | Whether or not the reader mode should be entered if it is available for the web page.                   | <code>false</code>  | 0.1.0 |
-| **`toolbarColor`**       | <code>string</code>                                               | The background color of the toolbar as a hex color code. This option has no effect on iOS 26 and later. |                     | 0.1.0 |
+| Prop                         | Type                                                                    | Description                                                                                                                                                       | Default                                 | Since |
+| ---------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ----- |
+| **`enterReaderMode`**        | <code>boolean</code>                                                    | Whether or not the reader mode should be entered if it is available for the web page. Only available on iOS.                                                      | <code>false</code>                      | 0.3.0 |
+| **`hideToolbarOnScroll`**    | <code>boolean</code>                                                    | Whether or not the toolbar should be hidden when the user scrolls down and shown when the user scrolls up. On iOS, the toolbar collapses instead of being hidden. | <code>false</code>                      | 0.3.0 |
+| **`iosDismissButtonStyle`**  | <code><a href="#iosdismissbuttonstyle">IosDismissButtonStyle</a></code> | The style of the dismiss button in the toolbar. Only available on iOS.                                                                                            | <code>IosDismissButtonStyle.Done</code> | 0.3.0 |
+| **`showTitle`**              | <code>boolean</code>                                                    | Whether or not the title of the web page should be shown in the toolbar. Only available on Android.                                                               | <code>false</code>                      | 0.3.0 |
+| **`toolbarBackgroundColor`** | <code>string</code>                                                     | The background color of the toolbar as a hex color code. This option has no effect on iOS 26 and later.                                                           |                                         | 0.3.0 |
+| **`url`**                    | <code>string</code>                                                     | The URL to open in the system browser.                                                                                                                            |                                         | 0.1.0 |
 
 
 #### OpenInWebViewOptions
 
-| Prop                                  | Type                                                                                | Description                                                                                                                                                                                                                                                        | Default               | Since |
-| ------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------- | ----- |
-| **`acceptThirdPartyCookies`**         | <code>boolean</code>                                                                | Whether or not the web view accepts third-party cookies. Only available on Android.                                                                                                                                                                                | <code>false</code>    | 0.2.3 |
-| **`android`**                         | <code><a href="#openinwebviewandroidoptions">OpenInWebViewAndroidOptions</a></code> | Options that are only applied on Android. Only available on Android.                                                                                                                                                                                               |                       | 0.1.0 |
-| **`dataStore`**                       | <code><a href="#webviewdatastore">WebViewDataStore</a></code>                       | The data store to use for the web view. On Android, this option is ignored. The web view always uses the app-global (`shared`) data store. Only available on iOS.                                                                                                  | <code>'shared'</code> | 0.1.0 |
-| **`headers`**                         | <code>{ [key: string]: string; }</code>                                             | Additional HTTP headers to send with the initial request.                                                                                                                                                                                                          |                       | 0.1.0 |
-| **`ios`**                             | <code><a href="#openinwebviewiosoptions">OpenInWebViewIosOptions</a></code>         | Options that are only applied on iOS. Only available on iOS.                                                                                                                                                                                                       |                       | 0.1.0 |
-| **`mediaPlaybackRequiresUserAction`** | <code>boolean</code>                                                                | Whether or not media playback requires user action.                                                                                                                                                                                                                | <code>false</code>    | 0.1.0 |
-| **`toolbar`**                         | <code><a href="#webviewtoolbaroptions">WebViewToolbarOptions</a></code>             | Options for the toolbar of the web view.                                                                                                                                                                                                                           |                       | 0.1.0 |
-| **`url`**                             | <code>string</code>                                                                 | The URL to open in the web view.                                                                                                                                                                                                                                   |                       | 0.1.0 |
-| **`userAgent`**                       | <code>string</code>                                                                 | The custom user agent to use for the web view.                                                                                                                                                                                                                     |                       | 0.1.0 |
-| **`visible`**                         | <code>boolean</code>                                                                | Whether or not the web view is presented when opened. If `false`, the web view loads the URL in the background and stays hidden until `show()` is called. The `browserPageLoaded` event is still emitted and `close()` can be called while the web view is hidden. | <code>true</code>     | 0.1.0 |
-
-
-#### OpenInWebViewAndroidOptions
-
-| Prop                       | Type                 | Description                                                                                                                                                                         | Default            | Since |
-| -------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----- |
-| **`allowZoom`**            | <code>boolean</code> | Whether or not the user can zoom the web page.                                                                                                                                      | <code>false</code> | 0.1.0 |
-| **`hardwareBackButton`**   | <code>boolean</code> | Whether or not the hardware back button navigates back in the web view's history before closing the web view. If `false`, the hardware back button closes the web view immediately. | <code>true</code>  | 0.1.0 |
-| **`pauseMediaWhenHidden`** | <code>boolean</code> | Whether or not media playback is paused when the app is hidden.                                                                                                                     | <code>true</code>  | 0.1.0 |
-
-
-#### OpenInWebViewIosOptions
-
-| Prop                                      | Type                 | Description                                                                                   | Default            | Since |
-| ----------------------------------------- | -------------------- | --------------------------------------------------------------------------------------------- | ------------------ | ----- |
-| **`allowsBackForwardNavigationGestures`** | <code>boolean</code> | Whether or not horizontal swipe gestures navigate back and forward in the web view's history. | <code>false</code> | 0.1.0 |
-| **`overscroll`**                          | <code>boolean</code> | Whether or not the web view bounces when scrolled past the edge of the content.               | <code>true</code>  | 0.1.0 |
+| Prop                                        | Type                                                                    | Description                                                                                                                                                                                                                                | Default                           | Since |
+| ------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------- | ----- |
+| **`acceptThirdPartyCookies`**               | <code>boolean</code>                                                    | Whether or not the web view accepts third-party cookies. Only available on Android.                                                                                                                                                        | <code>false</code>                | 0.2.3 |
+| **`allowOverscroll`**                       | <code>boolean</code>                                                    | Whether or not the web view bounces when scrolled past the edge of the content. Only available on iOS.                                                                                                                                     | <code>true</code>                 | 0.3.0 |
+| **`allowZoom`**                             | <code>boolean</code>                                                    | Whether or not the user can zoom the web page. Only available on Android.                                                                                                                                                                  | <code>false</code>                | 0.3.0 |
+| **`androidGoBackOnBackPress`**              | <code>boolean</code>                                                    | Whether or not the back button or the back gesture navigates back in the web view's history before closing the web view. If `false`, the back button or the back gesture closes the web view immediately. Only available on Android.       | <code>true</code>                 | 0.3.0 |
+| **`dataStoreMode`**                         | <code><a href="#datastoremode">DataStoreMode</a></code>                 | The data store mode of the web view. On Android, this option is ignored. The web view always uses the app-global (`SHARED`) data store. Only available on iOS.                                                                             | <code>DataStoreMode.Shared</code> | 0.3.0 |
+| **`headers`**                               | <code>{ [key: string]: string; }</code>                                 | Additional HTTP headers to send with the initial request.                                                                                                                                                                                  |                                   | 0.1.0 |
+| **`iosAllowBackForwardNavigationGestures`** | <code>boolean</code>                                                    | Whether or not horizontal swipe gestures navigate back and forward in the web view's history. Only available on iOS.                                                                                                                       | <code>false</code>                | 0.3.0 |
+| **`pauseMediaInBackground`**                | <code>boolean</code>                                                    | Whether or not media playback is paused while the app is in the background. Only available on Android.                                                                                                                                     | <code>true</code>                 | 0.3.0 |
+| **`preload`**                               | <code>boolean</code>                                                    | Whether or not the web view loads the URL without being presented. If `true`, the web view stays hidden until `show()` is called. The `browserPageLoaded` event is still emitted and `close()` can be called while the web view is hidden. | <code>false</code>                | 0.3.0 |
+| **`requireUserActionForMediaPlayback`**     | <code>boolean</code>                                                    | Whether or not media playback requires user action.                                                                                                                                                                                        | <code>false</code>                | 0.3.0 |
+| **`toolbar`**                               | <code><a href="#webviewtoolbaroptions">WebViewToolbarOptions</a></code> | Options for the toolbar of the web view.                                                                                                                                                                                                   |                                   | 0.1.0 |
+| **`url`**                                   | <code>string</code>                                                     | The URL to open in the web view.                                                                                                                                                                                                           |                                   | 0.1.0 |
+| **`userAgent`**                             | <code>string</code>                                                     | The custom user agent to use for the web view.                                                                                                                                                                                             |                                   | 0.1.0 |
 
 
 #### WebViewToolbarOptions
@@ -729,11 +697,11 @@ Remove all listeners for this plugin.
 | --------------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ----- |
 | **`backgroundColor`**       | <code>string</code>  | The background color of the toolbar as a hex color code. On iOS 26 and later, this replaces the Liquid Glass toolbar with an opaque toolbar. |                      | 0.1.0 |
 | **`closeButtonText`**       | <code>string</code>  | The text of the close button in the toolbar.                                                                                                 | <code>'Close'</code> | 0.1.0 |
-| **`color`**                 | <code>string</code>  | The text color of the toolbar as a hex color code.                                                                                           |                      | 0.1.0 |
+| **`show`**                  | <code>boolean</code> | Whether or not the toolbar should be shown.                                                                                                  | <code>true</code>    | 0.3.0 |
 | **`showNavigationButtons`** | <code>boolean</code> | Whether or not the back and forward navigation buttons should be shown in the toolbar.                                                       | <code>false</code>   | 0.1.0 |
 | **`showUrl`**               | <code>boolean</code> | Whether or not the current URL should be displayed in the toolbar instead of the title.                                                      | <code>false</code>   | 0.1.0 |
+| **`textColor`**             | <code>string</code>  | The text color of the toolbar as a hex color code.                                                                                           |                      | 0.3.0 |
 | **`title`**                 | <code>string</code>  | The fixed title to display in the toolbar. If not set, the title of the current web page is displayed.                                       |                      | 0.1.0 |
-| **`visible`**               | <code>boolean</code> | Whether or not the toolbar should be visible.                                                                                                | <code>true</code>    | 0.1.0 |
 
 
 #### PostMessageOptions
@@ -771,30 +739,24 @@ Remove all listeners for this plugin.
 | **`url`** | <code>string</code> | The new URL of the web view. | 0.1.0 |
 
 
-### Type Aliases
+### Enums
 
 
-#### DismissButtonStyle
+#### IosDismissButtonStyle
 
-The style of the dismiss button in the toolbar of the system browser.
-
-- `cancel`: A button with the text "Cancel".
-- `close`: A button with the text "Close".
-- `done`: A button with the text "Done".
-
-<code>'cancel' | 'close' | 'done'</code>
+| Members      | Value                 | Description        | Since |
+| ------------ | --------------------- | ------------------ | ----- |
+| **`Cancel`** | <code>'CANCEL'</code> | A "Cancel" button. | 0.3.0 |
+| **`Close`**  | <code>'CLOSE'</code>  | A "Close" button.  | 0.3.0 |
+| **`Done`**   | <code>'DONE'</code>   | A "Done" button.   | 0.3.0 |
 
 
-#### WebViewDataStore
+#### DataStoreMode
 
-The data store to use for the web view.
-
-- `isolated`: The web view uses a non-persistent data store. Cookies and
-  web storage are discarded when the web view is closed.
-- `shared`: The web view uses the app-global data store which is shared
-  with other web views.
-
-<code>'isolated' | 'shared'</code>
+| Members        | Value                   | Description                                                                                                       | Since |
+| -------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------- | ----- |
+| **`Isolated`** | <code>'ISOLATED'</code> | The web view uses a non-persistent data store. Cookies and web storage are discarded when the web view is closed. | 0.3.0 |
+| **`Shared`**   | <code>'SHARED'</code>   | The web view uses the app-global data store which is shared with other web views.                                 | 0.3.0 |
 
 </docgen-api>
 
@@ -827,7 +789,7 @@ window.addEventListener('capacitorInAppBrowserMessage', event => {
 The three browser modes behave differently on each platform. Keep the following differences in mind:
 
 - **System browser**: Tracking the visited URLs is not possible by design. If you need the `browserNavigationCompleted` or `browserUrlChanged` event, use the `openInWebView(...)` method instead. On Android, the `browserPageLoaded` event is not emitted for the system browser and the `browserClosed` event is emitted when the user returns to the app.
-- **Embedded web view**: The web view always uses the app-global (`shared`) data store on Android. The `dataStore` option is only supported on iOS. Third-party cookies are blocked on Android unless the `acceptThirdPartyCookies` option is set. On iOS, hiding the toolbar removes the close button, so the browser can then only be closed using the `close(...)` method.
+- **Embedded web view**: The web view always uses the app-global (`SHARED`) data store on Android. The `dataStoreMode` option is only supported on iOS. Third-party cookies are blocked on Android unless the `acceptThirdPartyCookies` option is set. On iOS, hiding the toolbar removes the close button, so the browser can then only be closed using the `close(...)` method.
 - **External browser**: The browser is opened in a separate app. For this reason, no events are emitted and the `close(...)` method has no effect.
 
 ## FAQ
@@ -854,7 +816,7 @@ Yes, camera and microphone permission requests from web pages opened in the embe
 
 ### Can I load a URL in the background before showing it?
 
-Yes, open the URL with `openInWebView(...)` and set the `visible` option to `false`. The web view then loads the URL in the background and stays hidden until you call the `show()` method. The `browserPageLoaded` event is still emitted and `close()` can be called while the web view is hidden.
+Yes, open the URL with `openInWebView(...)` and set the `preload` option to `true`. The web view then loads the URL in the background and stays hidden until you call the `show()` method. The `browserPageLoaded` event is still emitted and `close()` can be called while the web view is hidden.
 
 ### Can I use this plugin with Ionic, React, Vue or Angular?
 

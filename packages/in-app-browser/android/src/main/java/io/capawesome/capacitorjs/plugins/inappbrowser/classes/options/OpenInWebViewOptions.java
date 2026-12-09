@@ -14,13 +14,14 @@ public class OpenInWebViewOptions {
 
     private final boolean acceptThirdPartyCookies;
     private final boolean allowZoom;
-    private final boolean hardwareBackButton;
+    private final boolean androidGoBackOnBackPress;
 
     @NonNull
     private final Map<String, String> headers;
 
-    private final boolean mediaPlaybackRequiresUserAction;
-    private final boolean pauseMediaWhenHidden;
+    private final boolean pauseMediaInBackground;
+    private final boolean preload;
+    private final boolean requireUserActionForMediaPlayback;
 
     @NonNull
     private final WebViewToolbarOptions toolbar;
@@ -31,20 +32,17 @@ public class OpenInWebViewOptions {
     @Nullable
     private final String userAgent;
 
-    private final boolean visible;
-
     public OpenInWebViewOptions(@NonNull PluginCall call) throws Exception {
         this.acceptThirdPartyCookies = call.getBoolean("acceptThirdPartyCookies", false);
-        JSObject androidOptions = call.getObject("android");
-        this.allowZoom = androidOptions != null && androidOptions.optBoolean("allowZoom", false);
-        this.hardwareBackButton = androidOptions == null || androidOptions.optBoolean("hardwareBackButton", true);
+        this.allowZoom = call.getBoolean("allowZoom", false);
+        this.androidGoBackOnBackPress = call.getBoolean("androidGoBackOnBackPress", true);
         this.headers = OpenInWebViewOptions.getHeadersFromCall(call);
-        this.mediaPlaybackRequiresUserAction = call.getBoolean("mediaPlaybackRequiresUserAction", false);
-        this.pauseMediaWhenHidden = androidOptions == null || androidOptions.optBoolean("pauseMediaWhenHidden", true);
+        this.pauseMediaInBackground = call.getBoolean("pauseMediaInBackground", true);
+        this.preload = call.getBoolean("preload", false);
+        this.requireUserActionForMediaPlayback = call.getBoolean("requireUserActionForMediaPlayback", false);
         this.toolbar = new WebViewToolbarOptions(call.getObject("toolbar"));
         this.uri = OpenInWebViewOptions.getUriFromCall(call);
         this.userAgent = call.getString("userAgent");
-        this.visible = call.getBoolean("visible", true);
     }
 
     public boolean getAcceptThirdPartyCookies() {
@@ -55,8 +53,8 @@ public class OpenInWebViewOptions {
         return allowZoom;
     }
 
-    public boolean getHardwareBackButton() {
-        return hardwareBackButton;
+    public boolean getAndroidGoBackOnBackPress() {
+        return androidGoBackOnBackPress;
     }
 
     @NonNull
@@ -64,12 +62,16 @@ public class OpenInWebViewOptions {
         return headers;
     }
 
-    public boolean getMediaPlaybackRequiresUserAction() {
-        return mediaPlaybackRequiresUserAction;
+    public boolean getPauseMediaInBackground() {
+        return pauseMediaInBackground;
     }
 
-    public boolean getPauseMediaWhenHidden() {
-        return pauseMediaWhenHidden;
+    public boolean getPreload() {
+        return preload;
+    }
+
+    public boolean getRequireUserActionForMediaPlayback() {
+        return requireUserActionForMediaPlayback;
     }
 
     @NonNull
@@ -85,10 +87,6 @@ public class OpenInWebViewOptions {
     @Nullable
     public String getUserAgent() {
         return userAgent;
-    }
-
-    public boolean getVisible() {
-        return visible;
     }
 
     @NonNull

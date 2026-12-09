@@ -4,7 +4,6 @@ import android.graphics.Color;
 import android.net.Uri;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import com.getcapacitor.JSObject;
 import com.getcapacitor.PluginCall;
 import io.capawesome.capacitorjs.plugins.inappbrowser.classes.CustomExceptions;
 
@@ -14,16 +13,15 @@ public class OpenInSystemBrowserOptions {
     private final boolean showTitle;
 
     @Nullable
-    private final Integer toolbarColor;
+    private final Integer toolbarBackgroundColor;
 
     @NonNull
     private final Uri uri;
 
     public OpenInSystemBrowserOptions(@NonNull PluginCall call) throws Exception {
-        JSObject androidOptions = call.getObject("android");
-        this.hideToolbarOnScroll = androidOptions != null && androidOptions.optBoolean("hideToolbarOnScroll", false);
-        this.showTitle = androidOptions != null && androidOptions.optBoolean("showTitle", false);
-        this.toolbarColor = OpenInSystemBrowserOptions.getToolbarColorFromObject(androidOptions);
+        this.hideToolbarOnScroll = call.getBoolean("hideToolbarOnScroll", false);
+        this.showTitle = call.getBoolean("showTitle", false);
+        this.toolbarBackgroundColor = OpenInSystemBrowserOptions.getToolbarBackgroundColorFromCall(call);
         this.uri = OpenInSystemBrowserOptions.getUriFromCall(call);
     }
 
@@ -36,8 +34,8 @@ public class OpenInSystemBrowserOptions {
     }
 
     @Nullable
-    public Integer getToolbarColor() {
-        return toolbarColor;
+    public Integer getToolbarBackgroundColor() {
+        return toolbarBackgroundColor;
     }
 
     @NonNull
@@ -46,15 +44,15 @@ public class OpenInSystemBrowserOptions {
     }
 
     @Nullable
-    private static Integer getToolbarColorFromObject(@Nullable JSObject object) throws Exception {
-        String toolbarColor = object == null ? null : object.getString("toolbarColor");
-        if (toolbarColor == null) {
+    private static Integer getToolbarBackgroundColorFromCall(@NonNull PluginCall call) throws Exception {
+        String toolbarBackgroundColor = call.getString("toolbarBackgroundColor");
+        if (toolbarBackgroundColor == null) {
             return null;
         }
         try {
-            return Color.parseColor(toolbarColor);
+            return Color.parseColor(toolbarBackgroundColor);
         } catch (IllegalArgumentException exception) {
-            throw CustomExceptions.TOOLBAR_COLOR_INVALID;
+            throw CustomExceptions.TOOLBAR_BACKGROUND_COLOR_INVALID;
         }
     }
 

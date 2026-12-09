@@ -87,14 +87,14 @@ public class WebViewDialog extends Dialog {
 
     public void handleOnPause() {
         WebView webView = this.webView;
-        if (options.getPauseMediaWhenHidden() && webView != null) {
+        if (options.getPauseMediaInBackground() && webView != null) {
             webView.onPause();
         }
     }
 
     public void handleOnResume() {
         WebView webView = this.webView;
-        if (options.getPauseMediaWhenHidden() && webView != null) {
+        if (options.getPauseMediaInBackground() && webView != null) {
             webView.onResume();
         }
     }
@@ -102,7 +102,7 @@ public class WebViewDialog extends Dialog {
     @Override
     public void onBackPressed() {
         WebView webView = this.webView;
-        if (options.getHardwareBackButton() && webView != null && webView.canGoBack()) {
+        if (options.getAndroidGoBackOnBackPress() && webView != null && webView.canGoBack()) {
             webView.goBack();
         } else {
             dismiss();
@@ -135,7 +135,7 @@ public class WebViewDialog extends Dialog {
         this.webView = webView;
         setContentView(createContentView(webView));
         setOnDismissListener(dialog -> handleDismiss());
-        if (!options.getVisible()) {
+        if (options.getPreload()) {
             hideWebView();
         }
         webView.loadUrl(options.getUri().toString(), options.getHeaders());
@@ -147,7 +147,7 @@ public class WebViewDialog extends Dialog {
         contentView.setOrientation(LinearLayout.VERTICAL);
         contentView.setFitsSystemWindows(true);
         contentView.setBackgroundColor(Color.WHITE);
-        if (options.getToolbar().getVisible()) {
+        if (options.getToolbar().getShow()) {
             contentView.addView(
                 createToolbar(),
                 new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dpToPx(TOOLBAR_HEIGHT_IN_DP))
@@ -160,7 +160,7 @@ public class WebViewDialog extends Dialog {
     @NonNull
     private LinearLayout createToolbar() {
         WebViewToolbarOptions toolbarOptions = options.getToolbar();
-        int textColor = toolbarOptions.getColor() == null ? Color.BLACK : toolbarOptions.getColor();
+        int textColor = toolbarOptions.getTextColor() == null ? Color.BLACK : toolbarOptions.getTextColor();
 
         LinearLayout toolbar = new LinearLayout(getContext());
         toolbar.setOrientation(LinearLayout.HORIZONTAL);
@@ -229,7 +229,7 @@ public class WebViewDialog extends Dialog {
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
-        settings.setMediaPlaybackRequiresUserGesture(options.getMediaPlaybackRequiresUserAction());
+        settings.setMediaPlaybackRequiresUserGesture(options.getRequireUserActionForMediaPlayback());
         settings.setSupportZoom(options.getAllowZoom());
         settings.setBuiltInZoomControls(options.getAllowZoom());
         settings.setDisplayZoomControls(false);
