@@ -37,8 +37,6 @@ export interface BadgePlugin {
    * Get the badge count.
    * The badge count won't be lost after a reboot or app restart.
    *
-   * Default: `0`.
-   *
    * On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
    * not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
    * browser has no Badging API. Use `isSupported()` to check this.
@@ -105,6 +103,11 @@ export interface BadgePlugin {
 }
 
 export interface GetBadgeResult {
+  /**
+   * The badge count.
+   *
+   * @default 0
+   */
   count: number;
 }
 

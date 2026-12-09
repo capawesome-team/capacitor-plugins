@@ -256,8 +256,6 @@ get() => Promise<GetBadgeResult>
 Get the badge count.
 The badge count won't be lost after a reboot or app restart.
 
-Default: `0`.
-
 On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
 not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
 browser has no Badging API. Use `isSupported()` to check this.
@@ -389,9 +387,9 @@ browser has no Badging API. Use `isSupported()` to check this.
 
 #### GetBadgeResult
 
-| Prop        | Type                |
-| ----------- | ------------------- |
-| **`count`** | <code>number</code> |
+| Prop        | Type                | Description      | Default        |
+| ----------- | ------------------- | ---------------- | -------------- |
+| **`count`** | <code>number</code> | The badge count. | <code>0</code> |
 
 
 #### SetBadgeOptions
