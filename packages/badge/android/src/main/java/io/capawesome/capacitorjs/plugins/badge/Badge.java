@@ -1,10 +1,10 @@
 package io.capawesome.capacitorjs.plugins.badge;
 
-import static me.leolin.shortcutbadger.ShortcutBadger.isBadgeCounterSupported;
-
 import android.content.Context;
 import android.content.SharedPreferences;
 import com.getcapacitor.Logger;
+import io.capawesome.capacitorjs.plugins.badge.classes.CustomException;
+import io.capawesome.capacitorjs.plugins.badge.classes.CustomExceptions;
 import me.leolin.shortcutbadger.ShortcutBadger;
 
 public class Badge {
@@ -15,25 +15,21 @@ public class Badge {
 
     Badge(Context context, BadgeConfig config) {
         this.config = config;
-        if (isBadgeCounterSupported(context)) {
+        if (ShortcutBadger.isBadgeCounterSupported(context)) {
             this.context = context;
         } else {
             this.context = context.getApplicationContext();
         }
         boolean restoreCount = this.config.getPersist();
         if (restoreCount) {
-            restore();
+            trySet(get());
         }
     }
 
     public void handleOnResume() {
-        try {
-            boolean resetCount = this.config.getAutoClear();
-            if (resetCount) {
-                set(0);
-            }
-        } catch (Exception ex) {
-            Logger.error(ex.getLocalizedMessage(), ex);
+        boolean resetCount = this.config.getAutoClear();
+        if (resetCount) {
+            trySet(0);
         }
     }
 
@@ -41,50 +37,60 @@ public class Badge {
         return getPrefs().getInt(STORAGE_KEY, 0);
     }
 
-    public void set(int count) {
+    public void set(int count) throws CustomException {
+        sendCountToLauncher(count);
         SharedPreferences.Editor editor = getPrefs().edit();
         editor.putInt(STORAGE_KEY, count);
         editor.apply();
-        ShortcutBadger.applyCount(context, count);
     }
 
-    public void increase() {
+    public void increase() throws CustomException {
         int count = get();
         set(count + 1);
     }
 
-    public void decrease() {
+    public void decrease() throws CustomException {
         int count = get();
-        if (count < 1) {
-            return;
-        }
-        set(count - 1);
+        // Also call the launcher at 0, so that a launcher that does not accept the badge rejects the call.
+        set(Math.max(count - 1, 0));
     }
 
-    public void clear() {
+    public void clear() throws CustomException {
         set(0);
+    }
+
+    public boolean isBadgeCounterSupported() {
+        return ShortcutBadger.isBadgeCounterSupported(context);
     }
 
     public boolean isSupported() {
         int count = get();
         // Doing this check causes the side effect of resetting the counter if it's supported.
-        boolean isSupported = ShortcutBadger.isBadgeCounterSupported(context);
+        boolean isSupported = isBadgeCounterSupported();
         if (isSupported) {
-            set(count);
+            trySet(count);
         }
         return isSupported;
     }
 
-    private void restore() {
-        try {
-            int count = get();
-            ShortcutBadger.applyCount(context, count);
-        } catch (Exception ex) {
-            Logger.error(ex.getLocalizedMessage(), ex);
+    private SharedPreferences getPrefs() {
+        return context.getSharedPreferences(STORAGE_KEY, Context.MODE_PRIVATE);
+    }
+
+    private void sendCountToLauncher(int count) throws CustomException {
+        boolean isAccepted = ShortcutBadger.applyCount(context, count);
+        if (!isAccepted) {
+            throw CustomExceptions.UNAVAILABLE;
         }
     }
 
-    private SharedPreferences getPrefs() {
-        return context.getSharedPreferences(STORAGE_KEY, Context.MODE_PRIVATE);
+    private void trySet(int count) {
+        try {
+            set(count);
+        } catch (CustomException exception) {
+            // A launcher that does not accept the badge is expected here, so nothing is logged.
+        } catch (Exception exception) {
+            Logger.warn(BadgePlugin.TAG, "Failed to set the badge count: " + exception.getMessage());
+        }
     }
 }

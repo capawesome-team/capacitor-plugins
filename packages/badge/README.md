@@ -62,6 +62,10 @@ npm install @capawesome/capacitor-badge
 npx cap sync
 ```
 
+### Android
+
+The plugin declares the required [package visibility](https://developer.android.com/training/package-visibility) `<queries>` for the launcher badge APIs in its own `AndroidManifest.xml`. No additional configuration is required.
+
 ### iOS
 
 #### Privacy manifest
@@ -252,7 +256,9 @@ get() => Promise<GetBadgeResult>
 Get the badge count.
 The badge count won't be lost after a reboot or app restart.
 
-Default: `0`.
+On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
+not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
+browser has no Badging API. Use `isSupported()` to check this.
 
 **Returns:** <code>Promise&lt;<a href="#getbadgeresult">GetBadgeResult</a>&gt;</code>
 
@@ -266,6 +272,11 @@ set(options: SetBadgeOptions) => Promise<void>
 ```
 
 Set the badge count.
+
+On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
+not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
+browser has no Badging API. In the usual case, `isSupported()` tells this
+in advance.
 
 | Param         | Type                                                        |
 | ------------- | ----------------------------------------------------------- |
@@ -282,6 +293,11 @@ increase() => Promise<void>
 
 Increase the badge count.
 
+On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
+not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
+browser has no Badging API. In the usual case, `isSupported()` tells this
+in advance.
+
 --------------------
 
 
@@ -292,6 +308,11 @@ decrease() => Promise<void>
 ```
 
 Decrease the badge count.
+
+On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
+not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
+browser has no Badging API. In the usual case, `isSupported()` tells this
+in advance.
 
 --------------------
 
@@ -305,6 +326,11 @@ clear() => Promise<void>
 Clear the badge count.
 
 On **iOS**, this will remove the badge and also clear all notifications.
+
+On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
+not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
+browser has no Badging API. In the usual case, `isSupported()` tells this
+in advance.
 
 --------------------
 
@@ -330,6 +356,10 @@ checkPermissions() => Promise<PermissionStatus>
 
 Check permission to display badge.
 
+On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
+not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
+browser has no Badging API. Use `isSupported()` to check this.
+
 **Returns:** <code>Promise&lt;<a href="#permissionstatus">PermissionStatus</a>&gt;</code>
 
 --------------------
@@ -343,6 +373,10 @@ requestPermissions() => Promise<PermissionStatus>
 
 Request permission to display badge.
 
+On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
+not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
+browser has no Badging API. Use `isSupported()` to check this.
+
 **Returns:** <code>Promise&lt;<a href="#permissionstatus">PermissionStatus</a>&gt;</code>
 
 --------------------
@@ -353,9 +387,9 @@ Request permission to display badge.
 
 #### GetBadgeResult
 
-| Prop        | Type                |
-| ----------- | ------------------- |
-| **`count`** | <code>number</code> |
+| Prop        | Type                | Description      | Default        |
+| ----------- | ------------------- | ---------------- | -------------- |
+| **`count`** | <code>number</code> | The badge count. | <code>0</code> |
 
 
 #### SetBadgeOptions
@@ -390,7 +424,7 @@ Request permission to display badge.
 
 ## Quirks
 
-On **Android** there is no official API to set a badge, so not all launchers support badges. This plugin uses [ShortcutBadger](https://github.com/leolin310148/ShortcutBadger), which relies on vendor-specific mechanisms. All supported launchers are listed [there](https://github.com/leolin310148/ShortcutBadger#supported-launchers). On stock Android launchers, such as the Pixel Launcher, no badge is displayed.
+On **Android** there is no official API to set a badge, so not all launchers support badges. This plugin uses [ShortcutBadger](https://github.com/leolin310148/ShortcutBadger), which relies on vendor-specific mechanisms. All supported launchers are listed [there](https://github.com/leolin310148/ShortcutBadger#supported-launchers). Xiaomi is listed there, but it needs a notification for the badge, which this plugin does not create. Yandex Launcher is listed there too, but the version of ShortcutBadger that this plugin uses does not support it. On stock Android launchers, such as the Pixel Launcher, no badge is displayed.
 
 On **Web**, the app must run as an installed PWA (in the taskbar or dock).
 
@@ -398,7 +432,7 @@ On **Web**, the app must run as an installed PWA (in the taskbar or dock).
 
 ### Why is the badge not showing on my Android device?
 
-Android provides no official API to set a badge on the launcher icon. This plugin therefore uses [ShortcutBadger](https://github.com/leolin310148/ShortcutBadger) under the hood, which relies on vendor-specific mechanisms offered by some manufacturers (such as Samsung, Xiaomi, HTC and Sony). Only the launchers listed as [supported launchers](https://github.com/leolin310148/ShortcutBadger#supported-launchers) can display the badge. On stock Android launchers, most notably the Pixel Launcher, no badge is displayed. You can use the `isSupported()` method to check whether badges are supported on the current device.
+Android provides no official API to set a badge on the launcher icon. This plugin therefore uses [ShortcutBadger](https://github.com/leolin310148/ShortcutBadger) under the hood, which relies on vendor-specific mechanisms offered by some manufacturers (such as Samsung, HTC and Sony). Only the launchers listed as [supported launchers](https://github.com/leolin310148/ShortcutBadger#supported-launchers) can display the badge. On stock Android launchers, most notably the Pixel Launcher, no badge is displayed. You can use the `isSupported()` method to check whether badges are supported on the current device.
 
 ### Can the plugin display an Android notification badge (dot) instead?
 
@@ -412,9 +446,9 @@ Yes, by default the badge count is restored after a reboot or app restart. You c
 
 Set the `autoClear` configuration option to `true` to reset the counter after resuming the application. Note that on iOS, this will also clear all notifications. See the [Configuration](#configuration) section for an example.
 
-### Why does `checkPermissions()` always return `granted` on Android and Web?
+### Why does `checkPermissions()` return `granted` on Android and Web?
 
-Only iOS requires a permission to display a badge. On Android and Web no permission is needed, so the permission state is always `granted`.
+Only iOS requires a permission to display a badge. On Android and Web no permission is needed, so the permission state is `granted`. If the launcher does not accept the badge or the browser has no Badging API, the method rejects with `UNAVAILABLE` instead.
 
 ### Why does clearing the badge also remove my notifications on iOS?
 

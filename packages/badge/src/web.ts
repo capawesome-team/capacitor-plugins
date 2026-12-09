@@ -10,27 +10,41 @@ import type {
 
 export class BadgeWeb extends WebPlugin implements BadgePlugin {
   private static STORAGE_KEY = 'capacitor.badge';
+  private static errorUnavailable =
+    'This method is not available on this device.';
 
   constructor() {
     super();
-    this.restore();
+    void this.tryRestore();
   }
 
   public async checkPermissions(): Promise<PermissionStatus> {
+    if (!this.isBadgingApiSupported()) {
+      throw this.unavailable(BadgeWeb.errorUnavailable);
+    }
     return { display: 'granted' };
   }
 
   public async requestPermissions(): Promise<PermissionStatus> {
+    if (!this.isBadgingApiSupported()) {
+      throw this.unavailable(BadgeWeb.errorUnavailable);
+    }
     return { display: 'granted' };
   }
 
   public async get(): Promise<GetBadgeResult> {
+    if (!this.isBadgingApiSupported()) {
+      throw this.unavailable(BadgeWeb.errorUnavailable);
+    }
     const value = localStorage.getItem(BadgeWeb.STORAGE_KEY);
     const count = value ? parseInt(value, 10) : 0;
     return { count };
   }
 
   public async set(options: SetBadgeOptions): Promise<void> {
+    if (!this.isBadgingApiSupported()) {
+      throw this.unavailable(BadgeWeb.errorUnavailable);
+    }
     const count = options.count;
     if (count === 0) {
       await navigator.clearAppBadge();
@@ -60,9 +74,13 @@ export class BadgeWeb extends WebPlugin implements BadgePlugin {
 
   public async isSupported(): Promise<IsSupportedResult> {
     const result = {
-      isSupported: 'setAppBadge' in navigator,
+      isSupported: this.isBadgingApiSupported(),
     };
     return result;
+  }
+
+  private isBadgingApiSupported(): boolean {
+    return 'setAppBadge' in navigator;
   }
 
   private async restore(): Promise<void> {
@@ -72,6 +90,14 @@ export class BadgeWeb extends WebPlugin implements BadgePlugin {
     }
     const count = parseInt(value, 10);
     await navigator.setAppBadge(count);
+  }
+
+  private async tryRestore(): Promise<void> {
+    try {
+      await this.restore();
+    } catch (error) {
+      console.warn('Failed to restore the badge count.', error);
+    }
   }
 }
 
