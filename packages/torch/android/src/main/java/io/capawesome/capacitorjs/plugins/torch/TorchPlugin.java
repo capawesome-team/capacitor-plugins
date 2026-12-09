@@ -64,6 +64,7 @@ public class TorchPlugin extends Plugin {
             boolean isAvailable = implementation.isAvailable();
 
             JSObject result = new JSObject();
+            result.put("isAvailable", isAvailable);
             result.put("available", isAvailable);
             call.resolve(result);
         } catch (Exception exception) {

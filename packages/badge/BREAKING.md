@@ -38,15 +38,15 @@ dependencies {
 
 ### Launchers and browsers without badges
 
-On Android, all methods except `isSupported` now reject with `UNAVAILABLE` on a launcher that does not accept the badge, such as the Pixel Launcher. Before, these methods resolved there, and `set`, `increase`, `decrease` and `clear` stored the count.
+On Android, all methods except `isAvailable` and `isSupported` now reject with `UNAVAILABLE` on a launcher that does not accept the badge, such as the Pixel Launcher. Before, these methods resolved there, and `set`, `increase`, `decrease` and `clear` stored the count.
 
 On a launcher that accepts badges, `set`, `increase`, `decrease` and `clear` now reject with `UNAVAILABLE` if the launcher call fails, and the count is not stored. Before, the plugin stored the count first and the method resolved.
 
-On Web, all methods except `isSupported` now reject with `UNAVAILABLE` if the browser has no Badging API. Before, `set`, `increase` and `clear` failed there with a `TypeError`. `decrease` resolved, because the count was always 0 there. `get`, `checkPermissions` and `requestPermissions` resolved too.
+On Web, all methods except `isAvailable` and `isSupported` now reject with `UNAVAILABLE` if the browser has no Badging API. Before, `set`, `increase` and `clear` failed there with a `TypeError`. `decrease` resolved, because the count was always 0 there. `get`, `checkPermissions` and `requestPermissions` resolved too.
 
 On iOS, nothing changes.
 
-Call `isSupported` first or catch `UNAVAILABLE`. If your app calls one of these methods with `await` and without a `catch`, the code after the call no longer runs on such a device.
+Call `isAvailable` first or catch `UNAVAILABLE`. If your app calls one of these methods with `await` and without a `catch`, the code after the call no longer runs on such a device.
 
 ## Version 8.x.x
 

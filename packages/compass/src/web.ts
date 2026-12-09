@@ -12,7 +12,7 @@ export class CompassWeb extends WebPlugin implements CompassPlugin {
   }
 
   async isAvailable(): Promise<IsAvailableResult> {
-    return { available: false };
+    return { isAvailable: false, available: false };
   }
 
   async startHeadingUpdates(): Promise<void> {

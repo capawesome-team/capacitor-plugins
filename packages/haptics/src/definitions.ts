@@ -285,7 +285,15 @@ export interface IsAvailableResult {
   /**
    * Whether or not haptic feedback is available on the device.
    *
+   * @since 0.3.0
+   * @example true
+   */
+  isAvailable: boolean;
+  /**
+   * Deprecated alias for `isAvailable`.
+   *
    * @since 0.1.0
+   * @deprecated Use `isAvailable` instead.
    * @example true
    */
   available: boolean;

@@ -24,9 +24,9 @@ document.addEventListener('DOMContentLoaded', () => {
       await Badge.clear();
     });
   document
-    .querySelector('#is-supported-button')
+    .querySelector('#is-available-button')
     .addEventListener('click', async () => {
-      const result = await Badge.isSupported();
+      const result = await Badge.isAvailable();
       console.log(result);
     });
   document

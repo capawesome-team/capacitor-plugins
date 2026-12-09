@@ -107,8 +107,8 @@ On the Web, keeping the screen awake depends on whether the browser supports the
 import { KeepAwake } from '@capawesome/capacitor-keep-awake';
 
 const isAvailable = async () => {
-  const { available } = await KeepAwake.isAvailable();
-  return available;
+  const { isAvailable } = await KeepAwake.isAvailable();
+  return isAvailable;
 };
 ```
 
@@ -205,9 +205,10 @@ Only available on Android, iOS and Web.
 
 #### IsAvailableResult
 
-| Prop            | Type                 | Description                                                          | Since |
-| --------------- | -------------------- | -------------------------------------------------------------------- | ----- |
-| **`available`** | <code>boolean</code> | Whether keeping the screen awake is available on this device or not. | 0.1.0 |
+| Prop              | Type                 | Description                                                          | Since |
+| ----------------- | -------------------- | -------------------------------------------------------------------- | ----- |
+| **`isAvailable`** | <code>boolean</code> | Whether keeping the screen awake is available on this device or not. | 9.0.0 |
+| **`available`**   | <code>boolean</code> | Deprecated alias for `isAvailable`.                                  | 0.1.0 |
 
 
 #### IsKeptAwakeResult

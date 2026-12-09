@@ -15,7 +15,7 @@ export class ProximitySensorWeb
   }
 
   async isAvailable(): Promise<IsAvailableResult> {
-    return { available: false };
+    return { isAvailable: false, available: false };
   }
 
   async startMeasurementUpdates(): Promise<void> {

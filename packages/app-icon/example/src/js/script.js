@@ -2,8 +2,8 @@ import { AppIcon } from '@capawesome/capacitor-app-icon';
 
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelector('#isAvailable').addEventListener('click', async () => {
-    const { available } = await AppIcon.isAvailable();
-    console.log('available:', available);
+    const { isAvailable } = await AppIcon.isAvailable();
+    console.log('isAvailable:', isAvailable);
   });
   document
     .querySelector('#getCurrentIcon')

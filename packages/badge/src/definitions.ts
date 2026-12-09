@@ -39,7 +39,7 @@ export interface BadgePlugin {
    *
    * On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
    * not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
-   * browser has no Badging API. Use `isSupported()` to check this.
+   * browser has no Badging API. Use `isAvailable()` to check this.
    */
   get(): Promise<GetBadgeResult>;
   /**
@@ -47,7 +47,7 @@ export interface BadgePlugin {
    *
    * On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
    * not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
-   * browser has no Badging API. In the usual case, `isSupported()` tells this
+   * browser has no Badging API. In the usual case, `isAvailable()` tells this
    * in advance.
    */
   set(options: SetBadgeOptions): Promise<void>;
@@ -56,7 +56,7 @@ export interface BadgePlugin {
    *
    * On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
    * not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
-   * browser has no Badging API. In the usual case, `isSupported()` tells this
+   * browser has no Badging API. In the usual case, `isAvailable()` tells this
    * in advance.
    */
   increase(): Promise<void>;
@@ -65,7 +65,7 @@ export interface BadgePlugin {
    *
    * On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
    * not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
-   * browser has no Badging API. In the usual case, `isSupported()` tells this
+   * browser has no Badging API. In the usual case, `isAvailable()` tells this
    * in advance.
    */
   decrease(): Promise<void>;
@@ -76,12 +76,24 @@ export interface BadgePlugin {
    *
    * On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
    * not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
-   * browser has no Badging API. In the usual case, `isSupported()` tells this
+   * browser has no Badging API. In the usual case, `isAvailable()` tells this
    * in advance.
    */
   clear(): Promise<void>;
   /**
+   * Check if the badge count is available on this device.
+   *
+   * On **Android**, the result is `false` if the launcher does not accept
+   * the badge. On **Web**, it is `false` if the browser has no Badging API.
+   */
+  isAvailable(): Promise<IsAvailableResult>;
+  /**
    * Check if the badge count is supported.
+   *
+   * On **Android**, this method also sends the stored badge count to the
+   * launcher again. `isAvailable()` does not do that.
+   *
+   * @deprecated Use `isAvailable()` instead.
    */
   isSupported(): Promise<IsSupportedResult>;
   /**
@@ -89,7 +101,7 @@ export interface BadgePlugin {
    *
    * On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
    * not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
-   * browser has no Badging API. Use `isSupported()` to check this.
+   * browser has no Badging API. Use `isAvailable()` to check this.
    */
   checkPermissions(): Promise<PermissionStatus>;
   /**
@@ -97,7 +109,7 @@ export interface BadgePlugin {
    *
    * On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
    * not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
-   * browser has no Badging API. Use `isSupported()` to check this.
+   * browser has no Badging API. Use `isAvailable()` to check this.
    */
   requestPermissions(): Promise<PermissionStatus>;
 }
@@ -118,6 +130,13 @@ export interface SetBadgeOptions {
    * On **iOS**, setting the count to `0` will remove the badge and also clear all notifications.
    */
   count: number;
+}
+
+export interface IsAvailableResult {
+  /**
+   * Whether the badge count is available on this device.
+   */
+  isAvailable: boolean;
 }
 
 export interface IsSupportedResult {

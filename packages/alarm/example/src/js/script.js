@@ -2,8 +2,8 @@ import { Alarm } from '@capawesome/capacitor-alarm';
 
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelector('#isAvailable').addEventListener('click', async () => {
-    const { available } = await Alarm.isAvailable();
-    window.alert(`Available: ${available}`);
+    const { isAvailable } = await Alarm.isAvailable();
+    window.alert(`Available: ${isAvailable}`);
   });
   document
     .querySelector('#checkPermissions')

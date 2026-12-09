@@ -61,7 +61,14 @@ export interface IsAvailableResult {
   /**
    * Whether keeping the screen awake is available on this device or not.
    *
+   * @since 9.0.0
+   */
+  isAvailable: boolean;
+  /**
+   * Deprecated alias for `isAvailable`.
+   *
    * @since 0.1.0
+   * @deprecated Use `isAvailable` instead.
    */
   available: boolean;
 }

@@ -143,7 +143,7 @@ export default config;
 
 ## Usage
 
-The following examples show how to get, set, increase, decrease, and clear the badge count, check whether badges are supported, and check and request permissions.
+The following examples show how to get, set, increase, decrease, and clear the badge count, check whether badges are available, and check and request permissions.
 
 ### Get the current badge count
 
@@ -198,16 +198,16 @@ const clear = async () => {
 };
 ```
 
-### Check if badges are supported
+### Check if badges are available
 
-Check whether the badge count is supported on the current device, for example since not every Android launcher supports badges:
+Check whether the badge count is available on the current device, for example since not every Android launcher supports badges:
 
 ```typescript
 import { Badge } from '@capawesome/capacitor-badge';
 
-const isSupported = async () => {
-  const result = await Badge.isSupported();
-  return result.isSupported;
+const isAvailable = async () => {
+  const result = await Badge.isAvailable();
+  return result.isAvailable;
 };
 ```
 
@@ -236,6 +236,7 @@ const requestPermissions = async () => {
 * [`increase()`](#increase)
 * [`decrease()`](#decrease)
 * [`clear()`](#clear)
+* [`isAvailable()`](#isavailable)
 * [`isSupported()`](#issupported)
 * [`checkPermissions()`](#checkpermissions)
 * [`requestPermissions()`](#requestpermissions)
@@ -258,7 +259,7 @@ The badge count won't be lost after a reboot or app restart.
 
 On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
 not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
-browser has no Badging API. Use `isSupported()` to check this.
+browser has no Badging API. Use `isAvailable()` to check this.
 
 **Returns:** <code>Promise&lt;<a href="#getbadgeresult">GetBadgeResult</a>&gt;</code>
 
@@ -275,7 +276,7 @@ Set the badge count.
 
 On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
 not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
-browser has no Badging API. In the usual case, `isSupported()` tells this
+browser has no Badging API. In the usual case, `isAvailable()` tells this
 in advance.
 
 | Param         | Type                                                        |
@@ -295,7 +296,7 @@ Increase the badge count.
 
 On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
 not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
-browser has no Badging API. In the usual case, `isSupported()` tells this
+browser has no Badging API. In the usual case, `isAvailable()` tells this
 in advance.
 
 --------------------
@@ -311,7 +312,7 @@ Decrease the badge count.
 
 On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
 not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
-browser has no Badging API. In the usual case, `isSupported()` tells this
+browser has no Badging API. In the usual case, `isAvailable()` tells this
 in advance.
 
 --------------------
@@ -329,8 +330,24 @@ On **iOS**, this will remove the badge and also clear all notifications.
 
 On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
 not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
-browser has no Badging API. In the usual case, `isSupported()` tells this
+browser has no Badging API. In the usual case, `isAvailable()` tells this
 in advance.
+
+--------------------
+
+
+### isAvailable()
+
+```typescript
+isAvailable() => Promise<IsAvailableResult>
+```
+
+Check if the badge count is available on this device.
+
+On **Android**, the result is `false` if the launcher does not accept
+the badge. On **Web**, it is `false` if the browser has no Badging API.
+
+**Returns:** <code>Promise&lt;<a href="#isavailableresult">IsAvailableResult</a>&gt;</code>
 
 --------------------
 
@@ -342,6 +359,9 @@ isSupported() => Promise<IsSupportedResult>
 ```
 
 Check if the badge count is supported.
+
+On **Android**, this method also sends the stored badge count to the
+launcher again. `isAvailable()` does not do that.
 
 **Returns:** <code>Promise&lt;<a href="#issupportedresult">IsSupportedResult</a>&gt;</code>
 
@@ -358,7 +378,7 @@ Check permission to display badge.
 
 On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
 not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
-browser has no Badging API. Use `isSupported()` to check this.
+browser has no Badging API. Use `isAvailable()` to check this.
 
 **Returns:** <code>Promise&lt;<a href="#permissionstatus">PermissionStatus</a>&gt;</code>
 
@@ -375,7 +395,7 @@ Request permission to display badge.
 
 On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
 not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
-browser has no Badging API. Use `isSupported()` to check this.
+browser has no Badging API. Use `isAvailable()` to check this.
 
 **Returns:** <code>Promise&lt;<a href="#permissionstatus">PermissionStatus</a>&gt;</code>
 
@@ -397,6 +417,13 @@ browser has no Badging API. Use `isSupported()` to check this.
 | Prop        | Type                | Description                                                                                                          |
 | ----------- | ------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | **`count`** | <code>number</code> | The badge count to set. On **iOS**, setting the count to `0` will remove the badge and also clear all notifications. |
+
+
+#### IsAvailableResult
+
+| Prop              | Type                 | Description                                          |
+| ----------------- | -------------------- | ---------------------------------------------------- |
+| **`isAvailable`** | <code>boolean</code> | Whether the badge count is available on this device. |
 
 
 #### IsSupportedResult
@@ -432,7 +459,7 @@ On **Web**, the app must run as an installed PWA (in the taskbar or dock).
 
 ### Why is the badge not showing on my Android device?
 
-Android provides no official API to set a badge on the launcher icon. This plugin therefore uses [ShortcutBadger](https://github.com/leolin310148/ShortcutBadger) under the hood, which relies on vendor-specific mechanisms offered by some manufacturers (such as Samsung, HTC and Sony). Only the launchers listed as [supported launchers](https://github.com/leolin310148/ShortcutBadger#supported-launchers) can display the badge. On stock Android launchers, most notably the Pixel Launcher, no badge is displayed. You can use the `isSupported()` method to check whether badges are supported on the current device.
+Android provides no official API to set a badge on the launcher icon. This plugin therefore uses [ShortcutBadger](https://github.com/leolin310148/ShortcutBadger) under the hood, which relies on vendor-specific mechanisms offered by some manufacturers (such as Samsung, HTC and Sony). Only the launchers listed as [supported launchers](https://github.com/leolin310148/ShortcutBadger#supported-launchers) can display the badge. On stock Android launchers, most notably the Pixel Launcher, no badge is displayed. You can use the `isAvailable()` method to check whether badges are available on the current device.
 
 ### Can the plugin display an Android notification badge (dot) instead?
 
@@ -456,7 +483,7 @@ On iOS, calling `clear()` or setting the badge count to `0` removes the badge an
 
 ### Does this plugin work on the Web?
 
-Yes, but the app must run as an installed PWA (in the taskbar or dock). Also make sure to check whether the browser supports badges using the `isSupported()` method.
+Yes, but the app must run as an installed PWA (in the taskbar or dock). Also make sure to check whether the browser supports badges using the `isAvailable()` method.
 
 ### Can I use this plugin with Ionic, React, Vue or Angular?
 

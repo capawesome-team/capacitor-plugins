@@ -116,6 +116,18 @@ public class BadgePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void isAvailable(PluginCall call) {
+        try {
+            boolean isAvailable = implementation.isBadgeCounterSupported();
+            JSObject ret = new JSObject();
+            ret.put("isAvailable", isAvailable);
+            call.resolve(ret);
+        } catch (Exception exception) {
+            rejectCall(call, exception);
+        }
+    }
+
+    @PluginMethod
     public void isSupported(PluginCall call) {
         try {
             boolean isSupported = implementation.isSupported();

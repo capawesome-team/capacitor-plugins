@@ -17,8 +17,8 @@ export class TorchWeb extends WebPlugin implements TorchPlugin {
   private stream?: MediaStream;
 
   async enable(options?: EnableOptions): Promise<void> {
-    const { available } = await this.isAvailable();
-    if (!available) {
+    const { isAvailable } = await this.isAvailable();
+    if (!isAvailable) {
       throw this.unavailable(TorchWeb.errorUnavailable);
     }
     const { enabled } = await this.isEnabled(options);
@@ -45,8 +45,8 @@ export class TorchWeb extends WebPlugin implements TorchPlugin {
   }
 
   async disable(options?: DisableOptions): Promise<void> {
-    const { available } = await this.isAvailable();
-    if (!available) {
+    const { isAvailable } = await this.isAvailable();
+    if (!isAvailable) {
       throw this.unavailable(TorchWeb.errorUnavailable);
     }
     if (options?.stream) {
@@ -67,15 +67,16 @@ export class TorchWeb extends WebPlugin implements TorchPlugin {
       navigator.mediaDevices?.getSupportedConstraints() as
         | (MediaTrackSupportedConstraints & { torch?: boolean })
         | undefined;
-    const available = !!supportedConstraints?.torch;
+    const isAvailable = !!supportedConstraints?.torch;
     return {
-      available,
+      isAvailable,
+      available: isAvailable,
     };
   }
 
   public async isEnabled(options?: IsEnabledOptions): Promise<IsEnabledResult> {
-    const { available } = await this.isAvailable();
-    if (!available) {
+    const { isAvailable } = await this.isAvailable();
+    if (!isAvailable) {
       throw this.unavailable(TorchWeb.errorUnavailable);
     }
     const stream = options?.stream || this.stream;
@@ -97,8 +98,8 @@ export class TorchWeb extends WebPlugin implements TorchPlugin {
   }
 
   public async toggle(options?: ToggleOptions): Promise<void> {
-    const { available } = await this.isAvailable();
-    if (!available) {
+    const { isAvailable } = await this.isAvailable();
+    if (!isAvailable) {
       throw this.unavailable(TorchWeb.errorUnavailable);
     }
     const { enabled } = await this.isEnabled(options);

@@ -14,4 +14,4 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 
 ### `isAvailable` on iOS and Web
 
-On iOS and Web, the `isAvailable` method now resolves with `available: false` instead of rejecting with `UNIMPLEMENTED`. If your app catches this error, read `available` instead.
+On iOS and Web, the `isAvailable` method now resolves with `isAvailable: false` instead of rejecting with `UNIMPLEMENTED`. If your app catches this error, read `isAvailable` instead.

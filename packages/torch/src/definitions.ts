@@ -82,7 +82,14 @@ export interface IsAvailableResult {
   /**
    * Whether the torch is available or not.
    *
+   * @since 9.0.0
+   */
+  isAvailable: boolean;
+  /**
+   * Deprecated alias for `isAvailable`.
+   *
    * @since 6.0.0
+   * @deprecated Use `isAvailable` instead.
    */
   available: boolean;
 }

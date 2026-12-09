@@ -149,8 +149,8 @@ Use `isAvailable()` to check whether the current device supports alternate icons
 import { AppIcon } from '@capawesome/capacitor-app-icon';
 
 const isAvailable = async () => {
-  const { available } = await AppIcon.isAvailable();
-  return available;
+  const { isAvailable } = await AppIcon.isAvailable();
+  return isAvailable;
 };
 ```
 
@@ -309,9 +309,10 @@ Only available on Android and iOS.
 
 #### IsAvailableResult
 
-| Prop            | Type                 | Description                                                              | Since |
-| --------------- | -------------------- | ------------------------------------------------------------------------ | ----- |
-| **`available`** | <code>boolean</code> | Whether or not changing the app icon is supported on the current device. | 0.1.0 |
+| Prop              | Type                 | Description                                                              | Since |
+| ----------------- | -------------------- | ------------------------------------------------------------------------ | ----- |
+| **`isAvailable`** | <code>boolean</code> | Whether or not changing the app icon is supported on the current device. | 9.0.0 |
+| **`available`**   | <code>boolean</code> | Deprecated alias for `isAvailable`.                                      | 0.1.0 |
 
 
 #### ResetIconOptions

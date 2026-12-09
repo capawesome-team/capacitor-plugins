@@ -76,8 +76,8 @@ Check whether Google Play Services is installed, enabled and up to date before u
 import { GooglePlayServices } from '@capawesome/capacitor-google-play-services';
 
 const isAvailable = async () => {
-  const { available } = await GooglePlayServices.isAvailable();
-  return available;
+  const { isAvailable } = await GooglePlayServices.isAvailable();
+  return isAvailable;
 };
 ```
 
@@ -245,9 +245,10 @@ Only available on Android.
 
 #### IsAvailableResult
 
-| Prop            | Type                 | Description                                                      | Since |
-| --------------- | -------------------- | ---------------------------------------------------------------- | ----- |
-| **`available`** | <code>boolean</code> | Whether or not Google Play Services is available on this device. | 0.1.0 |
+| Prop              | Type                 | Description                                                      | Since |
+| ----------------- | -------------------- | ---------------------------------------------------------------- | ----- |
+| **`isAvailable`** | <code>boolean</code> | Whether or not Google Play Services is available on this device. | 0.2.0 |
+| **`available`**   | <code>boolean</code> | Deprecated alias for `isAvailable`.                              | 0.1.0 |
 
 
 ### Enums
@@ -274,7 +275,7 @@ It focuses on one thing: telling your app whether Google Play Services can be us
 
 ### Does this plugin work on iOS or Web?
 
-No, this plugin only provides an Android implementation. Google Play Services does not exist on other platforms. On iOS and Web, `isAvailable()` resolves with `available: false` and all other methods are rejected with the `UNIMPLEMENTED` error code. Check the platform with `Capacitor.getPlatform()` before calling the other methods in a cross-platform app.
+No, this plugin only provides an Android implementation. Google Play Services does not exist on other platforms. On iOS and Web, `isAvailable()` resolves with `isAvailable: false` and all other methods are rejected with the `UNIMPLEMENTED` error code. Check the platform with `Capacitor.getPlatform()` before calling the other methods in a cross-platform app.
 
 ### Does this plugin crash on devices without Google Play Services?
 

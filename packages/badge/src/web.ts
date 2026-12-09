@@ -3,6 +3,7 @@ import { WebPlugin } from '@capacitor/core';
 import type {
   BadgePlugin,
   GetBadgeResult,
+  IsAvailableResult,
   IsSupportedResult,
   PermissionStatus,
   SetBadgeOptions,
@@ -70,6 +71,10 @@ export class BadgeWeb extends WebPlugin implements BadgePlugin {
 
   public async clear(): Promise<void> {
     await this.set({ count: 0 });
+  }
+
+  public async isAvailable(): Promise<IsAvailableResult> {
+    return { isAvailable: this.isBadgingApiSupported() };
   }
 
   public async isSupported(): Promise<IsSupportedResult> {

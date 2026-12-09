@@ -65,11 +65,11 @@ export class PasskeysWeb extends WebPlugin implements PasskeysPlugin {
 
   async isAvailable(): Promise<IsAvailableResult> {
     if (!PasskeysWeb.isWebAuthnSupported()) {
-      return { available: false };
+      return { isAvailable: false, available: false };
     }
-    const available =
+    const isAvailable =
       await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-    return { available };
+    return { isAvailable, available: isAvailable };
   }
 
   private static arrayBufferToBase64Url(buffer: ArrayBuffer): string {
