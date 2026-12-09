@@ -26,8 +26,7 @@ export interface GooglePlayServicesPlugin {
    * Check whether Google Play Services is available on this device.
    *
    * This resolves to `true` if Google Play Services is installed, enabled and up to date.
-   *
-   * Only available on Android.
+   * On iOS and Web, this always resolves to `false`.
    *
    * @since 0.1.0
    */

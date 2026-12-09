@@ -193,8 +193,7 @@ isAvailable() => Promise<IsAvailableResult>
 Check whether Google Play Services is available on this device.
 
 This resolves to `true` if Google Play Services is installed, enabled and up to date.
-
-Only available on Android.
+On iOS and Web, this always resolves to `false`.
 
 **Returns:** <code>Promise&lt;<a href="#isavailableresult">IsAvailableResult</a>&gt;</code>
 
@@ -274,7 +273,7 @@ It focuses on one thing: telling your app whether Google Play Services can be us
 
 ### Does this plugin work on iOS or Web?
 
-No, this plugin only provides an Android implementation. Google Play Services does not exist on other platforms, so all methods are rejected with the `UNIMPLEMENTED` error code on iOS and Web. Check the platform with `Capacitor.getPlatform()` before calling the plugin in a cross-platform app.
+No, this plugin only provides an Android implementation. Google Play Services does not exist on other platforms. On iOS and Web, `isAvailable()` resolves with `available: false` and all other methods are rejected with the `UNIMPLEMENTED` error code. Check the platform with `Capacitor.getPlatform()` before calling the other methods in a cross-platform app.
 
 ### Does this plugin crash on devices without Google Play Services?
 
