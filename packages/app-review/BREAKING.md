@@ -39,9 +39,9 @@ dependencies {
 
 - On Android, the `requestReview` method now rejects with `UNAVAILABLE` if no official Play Store app is installed. Before, it rejected without a code.
 - On Android, the `openAppStore` method now rejects with `UNAVAILABLE` if neither a store app nor a browser can open the store page. Before, it rejected without a code.
-- On iOS, the `openAppStore` method now rejects without a code if the App Store page could not be opened. Before, it resolved.
+- On iOS, the `openAppStore` method now rejects with `UNAVAILABLE` if the App Store page could not be opened. Before, it resolved.
 
-If your app handles these cases, check for `UNAVAILABLE` on Android and handle the rejection on iOS.
+If your app handles these cases, check for `UNAVAILABLE`.
 
 ## Version 8.x.x
 

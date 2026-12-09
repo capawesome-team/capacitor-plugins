@@ -2,9 +2,9 @@ export interface MapsLauncherPlugin {
   /**
    * Get the navigation apps that are installed and can be launched.
    *
-   * On iOS, Apple Maps is always included. Google Maps and Waze are only
-   * included if the corresponding `LSApplicationQueriesSchemes` entries are
-   * added to the `Info.plist` file of your app.
+   * On iOS, Apple Maps, Google Maps and Waze are only included if the
+   * corresponding `LSApplicationQueriesSchemes` entries are added to the
+   * `Info.plist` file of your app.
    *
    * Only available on Android and iOS.
    *
@@ -32,8 +32,8 @@ export interface MapsLauncherPlugin {
    *
    * If Google Maps or Waze is set in `app` but not installed, the call rejects
    * with `UNAVAILABLE`, the `ExceptionCode.Unavailable` code of
-   * `@capacitor/core`. On Android, this also happens if no app on the device
-   * can handle the request.
+   * `@capacitor/core`. This also happens if no app on the device can handle
+   * the request.
    *
    * Only available on Android and iOS.
    *
@@ -202,7 +202,8 @@ export enum ErrorCode {
    */
   AppNotAvailable = 'APP_NOT_AVAILABLE',
   /**
-   * The navigation app could not be launched.
+   * The navigation app could not be launched because no valid URL could be
+   * built from the options.
    *
    * Only available on iOS.
    *

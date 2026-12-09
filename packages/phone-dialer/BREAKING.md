@@ -14,4 +14,4 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 
 ### Error codes
 
-On Android, the `dial` method no longer rejects with `DIAL_FAILED`. It rejects with `UNAVAILABLE` if the device has no phone dialer app. On iOS, nothing changes and the method still rejects with `DIAL_FAILED` if the phone dialer fails to open. `UNAVAILABLE` is the `ExceptionCode.Unavailable` code of `@capacitor/core`. If your app checks for `DIAL_FAILED` on Android, check for `UNAVAILABLE` instead.
+On Android and iOS, the `dial` method no longer rejects with `DIAL_FAILED`. It rejects with `UNAVAILABLE` if the phone dialer could not be opened, for example if the device has no phone dialer app. `UNAVAILABLE` is the `ExceptionCode.Unavailable` code of `@capacitor/core`. The `ErrorCode` enum has been removed, since no method uses it. If your app checks for `DIAL_FAILED`, check for `UNAVAILABLE` instead and remove all references to `ErrorCode`.

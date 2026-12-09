@@ -44,11 +44,11 @@ dependencies {
 - On Android, the `getAppUpdateInfo` method now rejects with `UNAVAILABLE` if Google Play Services is missing, disabled or too old, if the Play Store app is missing or if the in-app update API is not available on the device. Before, it rejected without a code.
 - On Android, the `completeFlexibleUpdate` method now rejects with `UNAVAILABLE` if the Play Store app is missing or if the in-app update API is not available on the device. Before, it rejected without a code.
 - On Android, the `openAppStore` method now rejects with `UNAVAILABLE` if neither a store app nor a browser can open the store page. Before, it rejected without a code.
-- On iOS, the `openAppStore` method now rejects without a code if the App Store page could not be opened. Before, it resolved.
+- On iOS, the `openAppStore` method now rejects with `UNAVAILABLE` if the App Store page could not be opened. Before, it resolved.
 - On iOS, the `performImmediateUpdate`, `startFlexibleUpdate` and `completeFlexibleUpdate` methods now reject with `UNIMPLEMENTED`. Before, they rejected without a code.
 - On Web, all methods now reject with `UNIMPLEMENTED`. Before, they rejected without a code.
 
-If your app handles these errors, check for the codes named above. The rejection of `openAppStore` on iOS has no code.
+If your app handles these errors, check for the codes named above.
 
 ## Version 8.x.x
 

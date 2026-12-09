@@ -8,6 +8,7 @@ import UIKit
     static let appAppleMaps = "APPLE_MAPS"
     static let appGoogleMaps = "GOOGLE_MAPS"
     static let appWaze = "WAZE"
+    static let schemeAppleMaps = "maps"
     static let schemeGoogleMaps = "comgooglemaps"
     static let schemeWaze = "waze"
 
@@ -18,7 +19,10 @@ import UIKit
     }
 
     @objc public func getAvailableApps(completion: @escaping (GetAvailableAppsResult?, Error?) -> Void) {
-        var apps = [Self.appAppleMaps]
+        var apps: [String] = []
+        if canOpen(Self.schemeAppleMaps) {
+            apps.append(Self.appAppleMaps)
+        }
         if canOpen(Self.schemeGoogleMaps) {
             apps.append(Self.appGoogleMaps)
         }
@@ -114,7 +118,7 @@ import UIKit
     private func open(_ url: URL, completion: @escaping (Error?) -> Void) {
         DispatchQueue.main.async {
             UIApplication.shared.open(url, options: [:]) { success in
-                completion(success ? nil : CustomError.launchFailed)
+                completion(success ? nil : CustomError.unavailable)
             }
         }
     }
@@ -132,8 +136,8 @@ import UIKit
             items.append(destinationItem)
             let launchOptions = [MKLaunchOptionsDirectionsModeKey: appleMapsDirectionsMode(options.travelMode)]
             DispatchQueue.main.async {
-                MKMapItem.openMaps(with: items, launchOptions: launchOptions)
-                completion(nil)
+                let success = MKMapItem.openMaps(with: items, launchOptions: launchOptions)
+                completion(success ? nil : CustomError.unavailable)
             }
         } else {
             guard let url = buildAppleMapsUrl(options) else {

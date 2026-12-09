@@ -23,7 +23,7 @@ import UIKit
         }
         DispatchQueue.main.async {
             UIApplication.shared.open(url, options: [:]) { success in
-                completion(success ? nil : CustomError.dialFailed)
+                completion(success ? nil : CustomError.unavailable)
             }
         }
     }

@@ -7,6 +7,7 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import androidx.annotation.NonNull;
+import io.capawesome.capacitorjs.plugins.applauncher.classes.CustomExceptions;
 import io.capawesome.capacitorjs.plugins.applauncher.classes.options.CanOpenUrlOptions;
 import io.capawesome.capacitorjs.plugins.applauncher.classes.options.OpenUrlOptions;
 import io.capawesome.capacitorjs.plugins.applauncher.classes.results.CanOpenUrlResult;
@@ -28,8 +29,12 @@ public class AppLauncher {
     }
 
     public void openUrl(@NonNull OpenUrlOptions options, @NonNull NonEmptyResultCallback<OpenUrlResult> callback) {
-        boolean completed = openUrl(options.getUrl());
-        callback.success(new OpenUrlResult(completed));
+        boolean isOpened = openUrl(options.getUrl());
+        if (!isOpened) {
+            callback.error(CustomExceptions.UNAVAILABLE);
+            return;
+        }
+        callback.success(new OpenUrlResult(true));
     }
 
     private boolean canOpenUrl(@NonNull String url) {

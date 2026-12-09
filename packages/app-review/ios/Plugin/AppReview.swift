@@ -16,7 +16,7 @@ import StoreKit
         }
         DispatchQueue.main.async {
             UIApplication.shared.open(url) { success in
-                completion(success ? nil : CustomError.appStoreNotOpened)
+                completion(success ? nil : CustomError.unavailable)
             }
         }
     }

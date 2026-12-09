@@ -19,8 +19,8 @@ import UIKit
             return
         }
         DispatchQueue.main.async {
-            UIApplication.shared.open(url, options: [:]) { _ in
-                completion(nil)
+            UIApplication.shared.open(url, options: [:]) { success in
+                completion(success ? nil : CustomError.unavailable)
             }
         }
     }

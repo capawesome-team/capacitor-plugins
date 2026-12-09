@@ -3,8 +3,21 @@ import Foundation
 public enum CustomError: Error {
     case appIdMissing
     case appIdInvalid
-    case appStoreNotOpened
+    case unavailable
     case unknown
+
+    var code: String? {
+        switch self {
+        case .appIdMissing:
+            return nil
+        case .appIdInvalid:
+            return nil
+        case .unavailable:
+            return "UNAVAILABLE"
+        case .unknown:
+            return nil
+        }
+    }
 }
 
 extension CustomError: LocalizedError {
@@ -14,8 +27,8 @@ extension CustomError: LocalizedError {
             return NSLocalizedString("appId must be provided.", comment: "appIdMissing")
         case .appIdInvalid:
             return NSLocalizedString("appId is invalid.", comment: "appIdInvalid")
-        case .appStoreNotOpened:
-            return NSLocalizedString("The App Store page could not be opened.", comment: "appStoreNotOpened")
+        case .unavailable:
+            return NSLocalizedString("This method is not available on this device.", comment: "unavailable")
         case .unknown:
             return NSLocalizedString("An unknown error occurred.", comment: "unknown")
         }

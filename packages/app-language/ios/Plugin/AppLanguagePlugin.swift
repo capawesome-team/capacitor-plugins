@@ -50,7 +50,8 @@ public class AppLanguagePlugin: CAPPlugin, CAPBridgedPlugin {
 
     private func rejectCall(_ call: CAPPluginCall, _ error: Error) {
         CAPLog.print("[", AppLanguagePlugin.tag, "] ", error)
-        call.reject(error.localizedDescription)
+        let code = (error as? CustomError)?.code
+        call.reject(error.localizedDescription, code)
     }
 
     private func rejectCallAsUnimplemented(_ call: CAPPluginCall) {
