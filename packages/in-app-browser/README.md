@@ -126,14 +126,14 @@ Open a URL in the system browser (Custom Tabs on Android, `SFSafariViewControlle
 
 ```typescript
 import {
-  DismissButtonStyle,
   InAppBrowser,
+  IosDismissButtonStyle,
 } from '@capawesome/capacitor-in-app-browser';
 
 const openInSystemBrowser = async () => {
   await InAppBrowser.openInSystemBrowser({
     url: 'https://capawesome.io',
-    iosDismissButtonStyle: DismissButtonStyle.Close,
+    iosDismissButtonStyle: IosDismissButtonStyle.Close,
     showTitle: true,
     toolbarBackgroundColor: '#008080',
   });
@@ -662,14 +662,14 @@ Remove all listeners for this plugin.
 
 #### OpenInSystemBrowserOptions
 
-| Prop                         | Type                                                              | Description                                                                                                                                                       | Default                              | Since |
-| ---------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ----- |
-| **`enterReaderMode`**        | <code>boolean</code>                                              | Whether or not the reader mode should be entered if it is available for the web page. Only available on iOS.                                                      | <code>false</code>                   | 0.3.0 |
-| **`hideToolbarOnScroll`**    | <code>boolean</code>                                              | Whether or not the toolbar should be hidden when the user scrolls down and shown when the user scrolls up. On iOS, the toolbar collapses instead of being hidden. | <code>false</code>                   | 0.3.0 |
-| **`iosDismissButtonStyle`**  | <code><a href="#dismissbuttonstyle">DismissButtonStyle</a></code> | The style of the dismiss button in the toolbar. Only available on iOS.                                                                                            | <code>DismissButtonStyle.Done</code> | 0.3.0 |
-| **`showTitle`**              | <code>boolean</code>                                              | Whether or not the title of the web page should be shown in the toolbar. Only available on Android.                                                               | <code>false</code>                   | 0.3.0 |
-| **`toolbarBackgroundColor`** | <code>string</code>                                               | The background color of the toolbar as a hex color code. This option has no effect on iOS 26 and later.                                                           |                                      | 0.3.0 |
-| **`url`**                    | <code>string</code>                                               | The URL to open in the system browser.                                                                                                                            |                                      | 0.1.0 |
+| Prop                         | Type                                                                    | Description                                                                                                                                                       | Default                                 | Since |
+| ---------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ----- |
+| **`enterReaderMode`**        | <code>boolean</code>                                                    | Whether or not the reader mode should be entered if it is available for the web page. Only available on iOS.                                                      | <code>false</code>                      | 0.3.0 |
+| **`hideToolbarOnScroll`**    | <code>boolean</code>                                                    | Whether or not the toolbar should be hidden when the user scrolls down and shown when the user scrolls up. On iOS, the toolbar collapses instead of being hidden. | <code>false</code>                      | 0.3.0 |
+| **`iosDismissButtonStyle`**  | <code><a href="#iosdismissbuttonstyle">IosDismissButtonStyle</a></code> | The style of the dismiss button in the toolbar. Only available on iOS.                                                                                            | <code>IosDismissButtonStyle.Done</code> | 0.3.0 |
+| **`showTitle`**              | <code>boolean</code>                                                    | Whether or not the title of the web page should be shown in the toolbar. Only available on Android.                                                               | <code>false</code>                      | 0.3.0 |
+| **`toolbarBackgroundColor`** | <code>string</code>                                                     | The background color of the toolbar as a hex color code. This option has no effect on iOS 26 and later.                                                           |                                         | 0.3.0 |
+| **`url`**                    | <code>string</code>                                                     | The URL to open in the system browser.                                                                                                                            |                                         | 0.1.0 |
 
 
 #### OpenInWebViewOptions
@@ -742,13 +742,13 @@ Remove all listeners for this plugin.
 ### Enums
 
 
-#### DismissButtonStyle
+#### IosDismissButtonStyle
 
-| Members      | Value                 | Description                      | Since |
-| ------------ | --------------------- | -------------------------------- | ----- |
-| **`Cancel`** | <code>'CANCEL'</code> | A button with the text "Cancel". | 0.3.0 |
-| **`Close`**  | <code>'CLOSE'</code>  | A button with the text "Close".  | 0.3.0 |
-| **`Done`**   | <code>'DONE'</code>   | A button with the text "Done".   | 0.3.0 |
+| Members      | Value                 | Description        | Since |
+| ------------ | --------------------- | ------------------ | ----- |
+| **`Cancel`** | <code>'CANCEL'</code> | A "Cancel" button. | 0.3.0 |
+| **`Close`**  | <code>'CLOSE'</code>  | A "Close" button.  | 0.3.0 |
+| **`Done`**   | <code>'DONE'</code>   | A "Done" button.   | 0.3.0 |
 
 
 #### DataStoreMode

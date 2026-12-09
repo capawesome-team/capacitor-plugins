@@ -1,6 +1,6 @@
 import {
-  DismissButtonStyle,
   InAppBrowser,
+  IosDismissButtonStyle,
 } from '@capawesome/capacitor-in-app-browser';
 
 const url = 'https://capawesome.io';
@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
     .addEventListener('click', async () => {
       await InAppBrowser.openInSystemBrowser({
         url,
-        iosDismissButtonStyle: DismissButtonStyle.Close,
+        iosDismissButtonStyle: IosDismissButtonStyle.Close,
         showTitle: true,
         toolbarBackgroundColor: '#008080',
       });

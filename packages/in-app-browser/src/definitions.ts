@@ -222,10 +222,10 @@ export interface OpenInSystemBrowserOptions {
    *
    * Only available on iOS.
    *
-   * @default DismissButtonStyle.Done
+   * @default IosDismissButtonStyle.Done
    * @since 0.3.0
    */
-  iosDismissButtonStyle?: DismissButtonStyle;
+  iosDismissButtonStyle?: IosDismissButtonStyle;
   /**
    * Whether or not the title of the web page should be shown in the toolbar.
    *
@@ -581,32 +581,6 @@ export enum DataStoreMode {
 }
 
 /**
- * The style of the dismiss button in the toolbar of the system browser.
- *
- * @since 0.3.0
- */
-export enum DismissButtonStyle {
-  /**
-   * A button with the text "Cancel".
-   *
-   * @since 0.3.0
-   */
-  Cancel = 'CANCEL',
-  /**
-   * A button with the text "Close".
-   *
-   * @since 0.3.0
-   */
-  Close = 'CLOSE',
-  /**
-   * A button with the text "Done".
-   *
-   * @since 0.3.0
-   */
-  Done = 'DONE',
-}
-
-/**
  * @since 0.1.0
  */
 export enum ErrorCode {
@@ -616,4 +590,31 @@ export enum ErrorCode {
    * @since 0.1.0
    */
   NoBrowserOpen = 'NO_BROWSER_OPEN',
+}
+
+/**
+ * The style of the dismiss button in the toolbar of the system browser on
+ * iOS. The system decides whether a style is shown as text or as an icon.
+ *
+ * @since 0.3.0
+ */
+export enum IosDismissButtonStyle {
+  /**
+   * A "Cancel" button.
+   *
+   * @since 0.3.0
+   */
+  Cancel = 'CANCEL',
+  /**
+   * A "Close" button.
+   *
+   * @since 0.3.0
+   */
+  Close = 'CLOSE',
+  /**
+   * A "Done" button.
+   *
+   * @since 0.3.0
+   */
+  Done = 'DONE',
 }

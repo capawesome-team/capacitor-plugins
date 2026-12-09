@@ -44,7 +44,7 @@ Some options also changed their meaning, default or values:
 - The `preload` option has the opposite meaning of the `visible` option. Replace `visible: false` with `preload: true`.
 - The `hideToolbarOnScroll` option is `false` by default on both platforms. On iOS, the toolbar collapsed by default before. Set `hideToolbarOnScroll: true` to keep this behavior.
 - The `hideToolbarOnScroll` and `toolbarBackgroundColor` options now apply to both platforms. If you used a different value per platform, choose the value with `Capacitor.getPlatform()`.
-- The `iosDismissButtonStyle` and `dataStoreMode` options now take the `DismissButtonStyle` and `DataStoreMode` enums, which the plugin exports. Their values are upper case, for example `'CLOSE'` and `'ISOLATED'`.
+- The `iosDismissButtonStyle` and `dataStoreMode` options now take the `IosDismissButtonStyle` and `DataStoreMode` enums, which the plugin exports. Their values are upper case, for example `'CLOSE'` and `'ISOLATED'`.
 
 An old option name or an old lower case value is ignored without an error, so make sure to update every call:
 
@@ -74,7 +74,7 @@ await InAppBrowser.openInWebView({
 });
 ```
 
-The `OpenInSystemBrowserAndroidOptions`, `OpenInSystemBrowserIosOptions`, `OpenInWebViewAndroidOptions` and `OpenInWebViewIosOptions` interfaces and the `WebViewDataStore` type have been removed.
+The `OpenInSystemBrowserAndroidOptions`, `OpenInSystemBrowserIosOptions`, `OpenInWebViewAndroidOptions` and `OpenInWebViewIosOptions` interfaces and the `DismissButtonStyle` and `WebViewDataStore` types have been removed.
 
 ## Version 0.2.x
 
