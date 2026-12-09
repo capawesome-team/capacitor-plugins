@@ -90,7 +90,9 @@ Without `urlTemplate`, the bundle is loaded from the plain address as before thi
 
 The SDK sends `Accept-Encoding: identity` when it downloads the zip file of a bundle with `urlTemplate`. Otherwise the zip file may arrive compressed and without `Content-Length`, and the SDK could report the downloaded bytes but not the total size. Every other file is downloaded with the default encodings of the platform.
 
-`fetchLatestBundle()` returns the plain address as `downloadUrl`. `downloadBundle()` loads a bundle from that address as before this protocol.
+`sync()` and `downloadLatestBundle()` load a bundle in this way. `downloadLatestBundle()` does the same as `sync()`, but it does not set the bundle as the next bundle.
+
+`fetchLatestBundle()` hands an address to the app only for a bundle that the app owner hosts. For such a bundle it returns `url` as `downloadUrl`, together with `artifactType`, `checksum` and `signature`. For a bundle that Capawesome Cloud hosts it returns none of the four. `downloadBundle()` loads a bundle from the address that the app passes, as before this protocol.
 
 ## The manifest
 
@@ -111,11 +113,11 @@ With `urlTemplate`, the first file is verified against the checksum, and also ag
 | `url-template.json` | `urlTemplate` and `checksum` give `expectedUrl` |
 | `manifest.json` | `parse`: `text` gives `expectedItems`, or `null` for a manifest that cannot be used. `plan`: `currentItems` and `latestItems` give the files to `copy` and to `download`, in the order of the new manifest. |
 
-Four fields of `expected` in `check-response.json` need a word:
+These fields of `expected` in `check-response.json` need a word:
 
 - `result` is the `result` of a processed answer, and `null` for every other answer.
 - `reason` is the `reason` of a skipped check as the server sent it, and `null` for every other answer.
-- `url` of `bundle` is the plain address: `url`, or else `legacyUrl`.
+- `url` and `legacyUrl` of `bundle` are the values of the answer. A missing one is `null`.
 - `retryAfterMs` is the wait after a 429 or a 503.
 
 A test compares JSON bodies as values, not as text.

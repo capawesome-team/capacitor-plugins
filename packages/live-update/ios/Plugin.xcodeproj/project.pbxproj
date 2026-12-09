@@ -62,6 +62,9 @@
 		AA0700000000000000010008 /* CreateCheckResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0600000000000000010008 /* CreateCheckResponse.swift */; };
 		AA0700000000000000010009 /* ProtocolTestCasesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0600000000000000010009 /* ProtocolTestCasesTests.swift */; };
 		AA0700000000000000010011 /* LiveUpdateHttpClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0600000000000000010011 /* LiveUpdateHttpClientTests.swift */; };
+		AA0700000000000000010012 /* DownloadLatestBundleOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0600000000000000010012 /* DownloadLatestBundleOptions.swift */; };
+		AA0700000000000000010013 /* DownloadLatestBundleResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0600000000000000010013 /* DownloadLatestBundleResult.swift */; };
+		AA0700000000000000010014 /* FetchLatestBundleResultTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0600000000000000010014 /* FetchLatestBundleResultTests.swift */; };
 		AA0700000000000000010010 /* protocol-test-cases in Resources */ = {isa = PBXBuildFile; fileRef = AA0600000000000000010010 /* protocol-test-cases */; };
 /* End PBXBuildFile section */
 
@@ -136,6 +139,9 @@
 		AA0600000000000000010008 /* CreateCheckResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateCheckResponse.swift; sourceTree = "<group>"; };
 		AA0600000000000000010009 /* ProtocolTestCasesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtocolTestCasesTests.swift; sourceTree = "<group>"; };
 		AA0600000000000000010011 /* LiveUpdateHttpClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveUpdateHttpClientTests.swift; sourceTree = "<group>"; };
+		AA0600000000000000010012 /* DownloadLatestBundleOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadLatestBundleOptions.swift; sourceTree = "<group>"; };
+		AA0600000000000000010013 /* DownloadLatestBundleResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadLatestBundleResult.swift; sourceTree = "<group>"; };
+		AA0600000000000000010014 /* FetchLatestBundleResultTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FetchLatestBundleResultTests.swift; sourceTree = "<group>"; };
 		AA0600000000000000010010 /* protocol-test-cases */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "protocol-test-cases"; path = "../protocol-test-cases"; sourceTree = SOURCE_ROOT; };
 		F65BB2953ECE002E1EF3E424 /* Pods-PluginTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PluginTests.release.xcconfig"; path = "Pods/Target Support Files/Pods-PluginTests/Pods-PluginTests.release.xcconfig"; sourceTree = "<group>"; };
 		F6753A823D3815DB436415E3 /* Pods_PluginTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_PluginTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -206,6 +212,7 @@
 				50ADFF96201F53D600D50D53 /* LiveUpdateIonicPreferencesTests.swift */,
 				AA0600000000000000010009 /* ProtocolTestCasesTests.swift */,
 				AA0600000000000000010011 /* LiveUpdateHttpClientTests.swift */,
+				AA0600000000000000010014 /* FetchLatestBundleResultTests.swift */,
 				50ADFF98201F53D600D50D53 /* Info.plist */,
 				AA0600000000000000010010 /* protocol-test-cases */,
 			);
@@ -244,6 +251,7 @@
 				7C2011562BA9661B001FABAD /* DeleteBundleOptions.swift */,
 				7CAB12662DEFA3E0003BB4F7 /* SetConfigOptions.swift */,
 				7C2011582BA966F4001FABAD /* DownloadBundleOptions.swift */,
+				AA0600000000000000010012 /* DownloadLatestBundleOptions.swift */,
 				7C6715CE2BB1BC920000878A /* SetChannelOptions.swift */,
 				7C6715D02BB1BC9E0000878A /* SetCustomIdOptions.swift */,
 			);
@@ -256,6 +264,7 @@
 				7C4F2B132D149296005E2310 /* GetNextBundleResult.swift */,
 				7C4F2B112D14928F005E2310 /* GetCurrentBundleResult.swift */,
 				7CAB13022DEFB110003BC5B3 /* ChannelResult.swift */,
+				AA0600000000000000010013 /* DownloadLatestBundleResult.swift */,
 				7CAB13042DEFB120003BC5C4 /* FetchChannelsResult.swift */,
 				7CB7B8AD2CC9419000833086 /* FetchLatestBundleResult.swift */,
 				7C2011522BA96555001FABAD /* GetBundlesResult.swift */,
@@ -573,6 +582,8 @@
 				AA0300000000000000010001 /* LiveUpdatePlugin+LiveUpdateProvider.swift in Sources */,
 				AA0300000000000000010002 /* LiveUpdateIonicManager.swift in Sources */,
 				AA0300000000000000010003 /* LiveUpdateIonicPreferences.swift in Sources */,
+				AA0700000000000000010012 /* DownloadLatestBundleOptions.swift in Sources */,
+				AA0700000000000000010013 /* DownloadLatestBundleResult.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -583,6 +594,7 @@
 				50ADFF97201F53D600D50D53 /* LiveUpdateIonicPreferencesTests.swift in Sources */,
 				AA0700000000000000010009 /* ProtocolTestCasesTests.swift in Sources */,
 				AA0700000000000000010011 /* LiveUpdateHttpClientTests.swift in Sources */,
+				AA0700000000000000010014 /* FetchLatestBundleResultTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

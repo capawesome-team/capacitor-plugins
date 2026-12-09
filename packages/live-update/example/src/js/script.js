@@ -109,6 +109,16 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
   document
+    .querySelector('#download-latest-bundle-button')
+    .addEventListener('click', async () => {
+      const channel =
+        document.querySelector('#channel-input').value || undefined;
+      const result = await LiveUpdate.downloadLatestBundle({
+        channel,
+      });
+      document.querySelector('#bundle-id-input').value = result.bundleId || '';
+    });
+  document
     .querySelector('#fetch-channels-button')
     .addEventListener('click', async () => {
       const result = await LiveUpdate.fetchChannels();

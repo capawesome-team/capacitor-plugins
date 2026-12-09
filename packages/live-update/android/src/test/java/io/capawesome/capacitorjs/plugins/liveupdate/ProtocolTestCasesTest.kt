@@ -7,6 +7,7 @@ import io.capawesome.capacitorjs.plugins.liveupdate.classes.UrlTemplate
 import io.capawesome.capacitorjs.plugins.liveupdate.classes.api.CreateCheckRequest
 import io.capawesome.capacitorjs.plugins.liveupdate.classes.api.CreateCheckResponse
 import io.capawesome.capacitorjs.plugins.liveupdate.classes.api.CreateCheckResponseBundle
+import io.capawesome.capacitorjs.plugins.liveupdate.classes.options.DownloadBundleOptions
 import io.capawesome.capacitorjs.plugins.liveupdate.enums.FailureReason
 import java.io.File
 import org.json.JSONArray
@@ -69,6 +70,19 @@ class ProtocolTestCasesTest {
     }
 
     @Test
+    fun checkResponseDownloadUrl() {
+        forEachCase(readArray("check-response.json")) { case ->
+            val expectedBundle = case.optJSONObject("expected")?.optJSONObject("bundle") ?: return@forEachCase
+            val body = if (case.has("rawBody")) case.getString("rawBody") else case.get("body").toString()
+            val bundle = CreateCheckResponse.parse(case.getInt("statusCode"), case.optStringOrNull("retryAfter"), body).bundle!!
+
+            val options = DownloadBundleOptions(bundle, "test-app")
+
+            assertEquals(expectedBundle.optStringOrNull("url") ?: expectedBundle.optStringOrNull("legacyUrl"), options.url)
+        }
+    }
+
+    @Test
     fun urlTemplate() {
         forEachCase(readArray("url-template.json")) { case ->
             val url = UrlTemplate(case.getString("urlTemplate")).buildFileUrl(case.getString("checksum"))
@@ -122,6 +136,7 @@ class ProtocolTestCasesTest {
         assertEquals(expected.getString("id"), actual!!.id)
         assertEquals(expected.getString("artifactType"), actual.artifactType.value)
         assertEquals(expected.optStringOrNull("url"), actual.url)
+        assertEquals(expected.optStringOrNull("legacyUrl"), actual.legacyUrl)
         assertEquals(expected.optStringOrNull("urlTemplate"), actual.urlTemplate?.value)
         assertEquals(expected.optStringOrNull("checksum"), actual.checksum)
         assertEquals(expected.optStringOrNull("signature"), actual.signature)

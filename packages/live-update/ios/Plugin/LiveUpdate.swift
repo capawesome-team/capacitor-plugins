@@ -95,6 +95,18 @@ import CommonCrypto
         try await downloadBundleAndRecordFailure(options)
     }
 
+    @objc public func downloadLatestBundle(_ options: DownloadLatestBundleOptions) async throws -> DownloadLatestBundleResult {
+        if syncInProgress {
+            throw CustomError.syncInProgress
+        }
+        syncInProgress = true
+        defer {
+            syncInProgress = false
+        }
+
+        return try await downloadOfferedBundle(FetchLatestBundleOptions(channel: options.getChannel()))
+    }
+
     @objc public func fetchChannels(_ options: FetchChannelsOptions) async throws -> FetchChannelsResult {
         var parameters = [String: String]()
         if let limit = options.getLimit() {
@@ -348,8 +360,11 @@ import CommonCrypto
             syncInProgress = false
         }
 
-        let response = try await fetchCheck(FetchLatestBundleOptions(channel: options.getChannel()))
-        return try await handleSyncCheckResponse(response)
+        let result = try await downloadOfferedBundle(FetchLatestBundleOptions(channel: options.getChannel()))
+        if let bundleId = result.bundleId {
+            setNextBundleById(bundleId)
+        }
+        return SyncResult(customProperties: result.customProperties, nextBundleId: result.bundleId)
     }
 
     private func addBundle(bundleId: String, directory: URL) throws {
@@ -665,6 +680,11 @@ import CommonCrypto
         try verifyChecksum(url: file, expectedChecksum: item.checksum)
     }
 
+    private func downloadOfferedBundle(_ options: FetchLatestBundleOptions) async throws -> DownloadLatestBundleResult {
+        let response = try await fetchCheck(options)
+        return try await handleDownloadLatestBundleCheckResponse(response)
+    }
+
     /// Downloads without the device id header and without compression.
     private func downloadZipFileWithUrlTemplate(url: String, file: URL, callback: ((Progress) -> Void)?) async throws {
         let destination = buildDownloadDestination(file: file)
@@ -797,36 +817,29 @@ import CommonCrypto
         return appVersionName
     }
 
+    private func handleDownloadLatestBundleCheckResponse(_ response: CreateCheckResponse) async throws -> DownloadLatestBundleResult {
+        guard response.result == .available, let bundle = response.bundle else {
+            return DownloadLatestBundleResult(bundle: nil)
+        }
+        if isBlockedBundleId(bundle.id) {
+            CAPLog.print("[", LiveUpdatePlugin.tag, "] ", "Bundle is blocked and will not be downloaded.")
+            return DownloadLatestBundleResult(bundle: nil)
+        }
+        if hasBundleById(bundle.id) {
+            if bundle.id == getCurrentBundleId() {
+                return DownloadLatestBundleResult(bundle: nil)
+            }
+            return DownloadLatestBundleResult(bundle: bundle)
+        }
+        try await downloadBundleAndRecordFailure(DownloadBundleOptions(bundle: bundle, appId: requireAppId()))
+        return DownloadLatestBundleResult(bundle: bundle)
+    }
+
     private func handleRequestFailure(_ error: Error) throws -> Never {
         if let urlError = error as? URLError, urlError.code == .timedOut {
             throw CustomError.requestFailed(message: LiveUpdatePlugin.errorHttpTimeout)
         }
         throw CustomError.requestFailed(message: error.localizedDescription)
-    }
-
-    private func handleSyncCheckResponse(_ response: CreateCheckResponse) async throws -> SyncResult {
-        guard response.result == .available, let bundle = response.bundle else {
-            return SyncResult(customProperties: nil, nextBundleId: nil)
-        }
-        // Check if the bundle is blocked
-        if isBlockedBundleId(bundle.id) {
-            CAPLog.print("[", LiveUpdatePlugin.tag, "] ", "Bundle is blocked and will not be downloaded.")
-            return SyncResult(customProperties: nil, nextBundleId: nil)
-        }
-        // Check if bundle already exists
-        if hasBundleById(bundle.id) {
-            let currentBundleId = self.getCurrentBundleId()
-            if bundle.id == currentBundleId {
-                return SyncResult(customProperties: nil, nextBundleId: nil)
-            }
-            // Set the next bundle
-            setNextBundleById(bundle.id)
-            return SyncResult(customProperties: bundle.customProperties, nextBundleId: bundle.id)
-        }
-        try await downloadBundleAndRecordFailure(DownloadBundleOptions(bundle: bundle, appId: requireAppId()))
-        // Set the next bundle
-        setNextBundleById(bundle.id)
-        return SyncResult(customProperties: bundle.customProperties, nextBundleId: bundle.id)
     }
 
     private func hasBundleById(_ bundleId: String) -> Bool {

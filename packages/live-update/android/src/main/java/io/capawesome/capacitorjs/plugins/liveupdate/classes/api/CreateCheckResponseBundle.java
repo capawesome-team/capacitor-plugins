@@ -23,9 +23,12 @@ public class CreateCheckResponseBundle {
     private String id;
 
     @Nullable
+    private String legacyUrl;
+
+    @Nullable
     private String signature;
 
-    @NonNull
+    @Nullable
     private String url;
 
     @Nullable
@@ -56,15 +59,23 @@ public class CreateCheckResponseBundle {
         return id;
     }
 
+    /**
+     * @return The address of a bundle that Capawesome Cloud hosts.
+     */
+    @Nullable
+    public String getLegacyUrl() {
+        return legacyUrl;
+    }
+
     @Nullable
     public String getSignature() {
         return signature;
     }
 
     /**
-     * @return The plain address of the bundle: `url`, or else `legacyUrl`.
+     * @return The address of a self-hosted bundle.
      */
-    @NonNull
+    @Nullable
     public String getUrl() {
         return url;
     }
@@ -75,7 +86,7 @@ public class CreateCheckResponseBundle {
     }
 
     /**
-     * The plain address is `url`, or else `legacyUrl`. A `urlTemplate` is optional, but it needs `checksum` and the placeholder.
+     * A bundle needs `url` or `legacyUrl`. A `urlTemplate` is optional, but it needs `checksum` and the placeholder.
      *
      * @return The bundle, or `null` if a needed field is missing, the URL template cannot be used or the artifact type is unknown.
      */
@@ -86,14 +97,12 @@ public class CreateCheckResponseBundle {
         bundle.checksum = getNonEmptyString(json, "checksum");
         bundle.customProperties = json.optJSONObject("customProperties");
         bundle.id = getNonEmptyString(json, "id");
+        bundle.legacyUrl = getNonEmptyString(json, "legacyUrl");
         bundle.signature = getNonEmptyString(json, "signature");
         bundle.url = getNonEmptyString(json, "url");
-        if (bundle.url == null) {
-            bundle.url = getNonEmptyString(json, "legacyUrl");
-        }
         String urlTemplateText = getNonEmptyString(json, "urlTemplate");
         bundle.urlTemplate = urlTemplateText == null ? null : new UrlTemplate(urlTemplateText);
-        if (bundle.artifactType == null || bundle.id == null || bundle.url == null) {
+        if (bundle.artifactType == null || bundle.id == null || (bundle.url == null && bundle.legacyUrl == null)) {
             return null;
         }
         if (bundle.urlTemplate != null && (bundle.checksum == null || !bundle.urlTemplate.hasChecksumPlaceholder())) {

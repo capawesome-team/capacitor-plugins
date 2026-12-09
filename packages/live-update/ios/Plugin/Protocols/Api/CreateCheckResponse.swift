@@ -8,9 +8,11 @@ struct CreateCheckResponse {
         /// Always set with `urlTemplate`.
         let checksum: String?
         let customProperties: [String: Any]?
+        /// The address of a bundle that Capawesome Cloud hosts.
+        let legacyUrl: String?
         let signature: String?
-        /// The plain address of the bundle: `url`, or else `legacyUrl`.
-        let url: String
+        /// The address of a self-hosted bundle.
+        let url: String?
         let urlTemplate: UrlTemplate?
     }
 
@@ -72,12 +74,16 @@ struct CreateCheckResponse {
         }
     }
 
-    /// The plain address is `url`, or else `legacyUrl`. A `urlTemplate` is optional, but it needs `checksum` and the placeholder.
+    /// A bundle needs `url` or `legacyUrl`. A `urlTemplate` is optional, but it needs `checksum` and the placeholder.
     private static func parseBundle(_ object: Any?) -> Bundle? {
         guard let object = object as? [String: Any],
               let id = getNonEmptyString(object["id"]),
-              let artifactType = getNonEmptyString(object["artifactType"]).flatMap(ArtifactType.init(rawValue:)),
-              let url = getNonEmptyString(object["url"]) ?? getNonEmptyString(object["legacyUrl"]) else {
+              let artifactType = getNonEmptyString(object["artifactType"]).flatMap(ArtifactType.init(rawValue:)) else {
+            return nil
+        }
+        let url = getNonEmptyString(object["url"])
+        let legacyUrl = getNonEmptyString(object["legacyUrl"])
+        if url == nil && legacyUrl == nil {
             return nil
         }
         let checksum = getNonEmptyString(object["checksum"])
@@ -86,7 +92,7 @@ struct CreateCheckResponse {
             return nil
         }
         return Bundle(id: id, artifactType: artifactType, checksum: checksum,
-                      customProperties: object["customProperties"] as? [String: Any],
+                      customProperties: object["customProperties"] as? [String: Any], legacyUrl: legacyUrl,
                       signature: getNonEmptyString(object["signature"]), url: url, urlTemplate: urlTemplate)
     }
 
