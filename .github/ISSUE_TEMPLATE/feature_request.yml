@@ -20,6 +20,7 @@ body:
         - label: Android Edge-to-Edge Support
         - label: Android Foreground Service
         - label: Android Intent Launcher
+        - label: Android Restore Credentials
         - label: Android SMS Retriever
         - label: App Icon
         - label: App Integrity
