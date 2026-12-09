@@ -26,20 +26,10 @@ public class SetNextAgeSignalsExceptionOptions {
 
     private int mapErrorCodeToAgeSignalsErrorCode(@NonNull String errorCode) throws Exception {
         switch (errorCode) {
-            case "API_NOT_AVAILABLE":
-                return AgeSignalsErrorCode.API_NOT_AVAILABLE;
-            case "PLAY_STORE_NOT_FOUND":
-                return AgeSignalsErrorCode.PLAY_STORE_NOT_FOUND;
             case "NETWORK_ERROR":
                 return AgeSignalsErrorCode.NETWORK_ERROR;
-            case "PLAY_SERVICES_NOT_FOUND":
-                return AgeSignalsErrorCode.PLAY_SERVICES_NOT_FOUND;
             case "CANNOT_BIND_TO_SERVICE":
                 return AgeSignalsErrorCode.CANNOT_BIND_TO_SERVICE;
-            case "PLAY_STORE_VERSION_OUTDATED":
-                return AgeSignalsErrorCode.PLAY_STORE_VERSION_OUTDATED;
-            case "PLAY_SERVICES_VERSION_OUTDATED":
-                return AgeSignalsErrorCode.PLAY_SERVICES_VERSION_OUTDATED;
             case "CLIENT_TRANSIENT_ERROR":
                 return AgeSignalsErrorCode.CLIENT_TRANSIENT_ERROR;
             case "APP_NOT_OWNED":
@@ -48,8 +38,6 @@ public class SetNextAgeSignalsExceptionOptions {
                 return AgeSignalsErrorCode.INTERNAL_ERROR;
             case "SDK_VERSION_OUTDATED":
                 return AgeSignalsErrorCode.SDK_VERSION_OUTDATED;
-            case "NOT_SUPPORTED":
-                return AgeSignalsErrorCode.DEVICE_NOT_SUPPORTED;
             default:
                 throw new Exception("Invalid errorCode: " + errorCode);
         }

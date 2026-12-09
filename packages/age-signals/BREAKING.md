@@ -37,6 +37,17 @@ dependencies {
 }
 ```
 
+### Error codes
+
+The plugin now rejects with `UNAVAILABLE` (`ExceptionCode.Unavailable` of `@capacitor/core`) if the device cannot run the called method:
+
+- On Android, if the Play Store app or Play Services is missing or too old, or if the Play Age Signals API does not support the device. This affects the `getAgeRange()`, `getRegulatoryRequirements()` and `requestAgeRange(...)` methods. They used to reject with `API_NOT_AVAILABLE`, `NOT_SUPPORTED`, `PLAY_SERVICES_NOT_FOUND`, `PLAY_SERVICES_VERSION_OUTDATED`, `PLAY_STORE_NOT_FOUND` or `PLAY_STORE_VERSION_OUTDATED`.
+- On iOS, if the iOS version is too old for the method. This affects the `getRegulatoryRequirements()`, `requestAgeRange(...)` and `showSignificantUpdateAcknowledgment(...)` methods. They used to reject with `NOT_SUPPORTED`. If the app was built with an Xcode version below 26.4, `showSignificantUpdateAcknowledgment(...)` now rejects without an error code.
+
+The `NOT_SUPPORTED`, `PLAY_SERVICES_NOT_FOUND`, `PLAY_SERVICES_VERSION_OUTDATED`, `PLAY_STORE_NOT_FOUND` and `PLAY_STORE_VERSION_OUTDATED` values have been removed from the `ErrorCode` enum. If your app checks for one of these codes, check for `UNAVAILABLE` instead. `API_NOT_AVAILABLE` is now only used on iOS. If your app checks for it, check for `UNAVAILABLE` on Android and keep the check for `API_NOT_AVAILABLE` on iOS.
+
+The fake manager methods `setNextAgeSignalsException(...)`, `setNextApplicableAgeFeaturesException(...)` and `setNextRequestAgeSignalsAccessException(...)` no longer accept the removed codes or `API_NOT_AVAILABLE`. These failures can no longer be simulated with the fake manager.
+
 ## Version 0.5.x
 
 ### Play Age Signals 0.0.4

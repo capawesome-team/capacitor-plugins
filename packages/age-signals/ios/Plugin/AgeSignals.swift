@@ -12,12 +12,9 @@ import DeclaredAgeRange
         self.plugin = plugin
     }
 
+    @available(iOS 26.2, *)
     @objc func getRegulatoryRequirements(completion: @escaping (GetRegulatoryRequirementsResult?, Error?) -> Void) {
         #if canImport(DeclaredAgeRange)
-        guard #available(iOS 26.2, *) else {
-            completion(nil, CustomError.notSupported)
-            return
-        }
         Task {
             do {
                 let ageAssuranceRequired = try await AgeRangeService.shared.isEligibleForAgeFeatures
@@ -31,7 +28,7 @@ import DeclaredAgeRange
             }
         }
         #else
-        completion(nil, CustomError.notSupported)
+        completion(nil, CustomError.xcodeVersionOutdated)
         #endif
     }
 
@@ -47,12 +44,9 @@ import DeclaredAgeRange
         #endif
     }
 
+    @available(iOS 26.0, *)
     @objc func requestAgeRange(_ options: RequestAgeRangeOptions, completion: @escaping (RequestAgeRangeResult?, Error?) -> Void) {
         #if canImport(DeclaredAgeRange)
-        guard #available(iOS 26.0, *) else {
-            completion(nil, CustomError.notSupported)
-            return
-        }
         Task { @MainActor in
             do {
                 guard let viewController = self.plugin.bridge?.viewController else {
@@ -80,20 +74,17 @@ import DeclaredAgeRange
             }
         }
         #else
-        completion(nil, CustomError.notSupported)
+        completion(nil, CustomError.xcodeVersionOutdated)
         #endif
     }
 
+    @available(iOS 26.4, *)
     @objc func showSignificantUpdateAcknowledgment(
         _ options: ShowSignificantUpdateAcknowledgmentOptions,
         completion: @escaping (Error?) -> Void
     ) {
         // `showSignificantUpdateAcknowledgment` requires the iOS 26.4 SDK (Xcode 26.4, Swift 6.3).
         #if compiler(>=6.3) && canImport(DeclaredAgeRange)
-        guard #available(iOS 26.4, *) else {
-            completion(CustomError.notSupported)
-            return
-        }
         Task { @MainActor in
             do {
                 guard let windowScene = self.plugin.bridge?.viewController?.view.window?.windowScene else {
@@ -111,7 +102,7 @@ import DeclaredAgeRange
             }
         }
         #else
-        completion(CustomError.notSupported)
+        completion(CustomError.xcodeVersionOutdated)
         #endif
     }
 

@@ -215,27 +215,22 @@ public class AgeSignals {
         }
         switch (((AgeSignalsException) exception).getErrorCode()) {
             case AgeSignalsErrorCode.API_NOT_AVAILABLE:
-                return CustomExceptions.API_NOT_AVAILABLE;
+            case AgeSignalsErrorCode.DEVICE_NOT_SUPPORTED:
+            case AgeSignalsErrorCode.PLAY_SERVICES_NOT_FOUND:
+            case AgeSignalsErrorCode.PLAY_SERVICES_VERSION_OUTDATED:
+            case AgeSignalsErrorCode.PLAY_STORE_NOT_FOUND:
+            case AgeSignalsErrorCode.PLAY_STORE_VERSION_OUTDATED:
+                return CustomExceptions.UNAVAILABLE;
             case AgeSignalsErrorCode.APP_NOT_OWNED:
                 return CustomExceptions.APP_NOT_OWNED;
             case AgeSignalsErrorCode.CANNOT_BIND_TO_SERVICE:
                 return CustomExceptions.CANNOT_BIND_TO_SERVICE;
             case AgeSignalsErrorCode.CLIENT_TRANSIENT_ERROR:
                 return CustomExceptions.CLIENT_TRANSIENT_ERROR;
-            case AgeSignalsErrorCode.DEVICE_NOT_SUPPORTED:
-                return CustomExceptions.NOT_SUPPORTED;
             case AgeSignalsErrorCode.INTERNAL_ERROR:
                 return CustomExceptions.INTERNAL_ERROR;
             case AgeSignalsErrorCode.NETWORK_ERROR:
                 return CustomExceptions.NETWORK_ERROR;
-            case AgeSignalsErrorCode.PLAY_SERVICES_NOT_FOUND:
-                return CustomExceptions.PLAY_SERVICES_NOT_FOUND;
-            case AgeSignalsErrorCode.PLAY_SERVICES_VERSION_OUTDATED:
-                return CustomExceptions.PLAY_SERVICES_VERSION_OUTDATED;
-            case AgeSignalsErrorCode.PLAY_STORE_NOT_FOUND:
-                return CustomExceptions.PLAY_STORE_NOT_FOUND;
-            case AgeSignalsErrorCode.PLAY_STORE_VERSION_OUTDATED:
-                return CustomExceptions.PLAY_STORE_VERSION_OUTDATED;
             case AgeSignalsErrorCode.SDK_VERSION_OUTDATED:
                 return CustomExceptions.SDK_VERSION_OUTDATED;
             default:
