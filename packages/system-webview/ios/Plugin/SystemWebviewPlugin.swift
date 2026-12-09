@@ -24,6 +24,6 @@ public class SystemWebviewPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     private func rejectCallAsUnimplemented(_ call: CAPPluginCall) {
-        call.unimplemented("This method is not available on this platform.")
+        call.unimplemented("This method is not implemented on this platform.")
     }
 }
