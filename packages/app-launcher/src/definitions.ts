@@ -10,6 +10,9 @@ export interface AppLauncherPlugin {
    * declared in the `<queries>` element of your app's `AndroidManifest.xml`.
    * Otherwise this method always resolves with `value: false`.
    *
+   * On **Web**, this method cannot check the URL and always resolves with
+   * `value: true`.
+   *
    * @since 0.1.0
    */
   canOpenUrl(options: CanOpenUrlOptions): Promise<CanOpenUrlResult>;

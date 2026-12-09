@@ -14,6 +14,10 @@ This is a comprehensive list of the breaking changes introduced in the major ver
 
 This plugin now requires **Capacitor 9**. The minimum Android SDK version is **26** and the iOS deployment target is **16.0**. See the [Capacitor 9 update guide](https://capacitorjs.com/docs/updating/9-0) to update your app.
 
+### Errors of `editPhoto`
+
+On Android, the `editPhoto` method now rejects with `UNAVAILABLE` if no app can edit the photo. On iOS and Web, it now rejects with `UNIMPLEMENTED` instead of an error without a code. Handle these codes if your app catches the error.
+
 ## Version 8.x.x
 
 ### Capacitor 8

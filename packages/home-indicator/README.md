@@ -120,6 +120,9 @@ The home indicator auto-hides while the screen is idle and reappears
 when the user touches the screen. The system does not allow permanently
 removing the home indicator.
 
+On a device without a home indicator, such as an iPhone with a Home
+button, this method resolves without effect.
+
 Only available on iOS.
 
 **Since:** 0.1.0
@@ -155,6 +158,9 @@ show() => Promise<void>
 ```
 
 Show the home indicator.
+
+On a device without a home indicator, such as an iPhone with a Home
+button, this method resolves without effect.
 
 Only available on iOS.
 

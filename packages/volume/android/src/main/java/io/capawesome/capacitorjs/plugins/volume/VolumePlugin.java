@@ -93,6 +93,10 @@ public class VolumePlugin extends Plugin {
 
     @PluginMethod
     public void setVolume(PluginCall call) {
+        if (implementation.isVolumeFixed()) {
+            rejectCallAsUnavailable(call);
+            return;
+        }
         try {
             SetVolumeOptions options = new SetVolumeOptions(call);
             EmptyCallback callback = new EmptyCallback() {
@@ -172,6 +176,10 @@ public class VolumePlugin extends Plugin {
         }
         Logger.error(TAG, message, exception);
         call.reject(message, code);
+    }
+
+    private void rejectCallAsUnavailable(@NonNull PluginCall call) {
+        call.unavailable("This method is not available on this device.");
     }
 
     private void resolveCall(@NonNull PluginCall call) {

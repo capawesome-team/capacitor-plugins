@@ -19,10 +19,6 @@ import PassKit
             }
             passes.append(pass)
         }
-        guard PKAddPassesViewController.canAddPasses() else {
-            completion(CustomError.unavailable)
-            return
-        }
         DispatchQueue.main.async {
             guard let viewController = self.plugin.bridge?.viewController,
                   let addPassesViewController = PKAddPassesViewController(passes: passes) else {
@@ -36,9 +32,12 @@ import PassKit
     }
 
     @objc public func canAddPasses(completion: @escaping (_ result: CanAddPassesResult?, _ error: Error?) -> Void) {
-        let canAdd = PKAddPassesViewController.canAddPasses()
-        let result = CanAddPassesResult(canAdd: canAdd)
+        let result = CanAddPassesResult(canAdd: supportsAddingPasses())
         completion(result, nil)
+    }
+
+    @objc public func supportsAddingPasses() -> Bool {
+        return PKAddPassesViewController.canAddPasses()
     }
 }
 

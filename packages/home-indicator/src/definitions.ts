@@ -6,6 +6,9 @@ export interface HomeIndicatorPlugin {
    * when the user touches the screen. The system does not allow permanently
    * removing the home indicator.
    *
+   * On a device without a home indicator, such as an iPhone with a Home
+   * button, this method resolves without effect.
+   *
    * Only available on iOS.
    *
    * @since 0.1.0
@@ -25,6 +28,9 @@ export interface HomeIndicatorPlugin {
   isHidden(): Promise<IsHiddenResult>;
   /**
    * Show the home indicator.
+   *
+   * On a device without a home indicator, such as an iPhone with a Home
+   * button, this method resolves without effect.
    *
    * Only available on iOS.
    *

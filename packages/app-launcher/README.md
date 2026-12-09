@@ -150,6 +150,9 @@ On **Android**, every package name or URL scheme you want to check must be
 declared in the `<queries>` element of your app's `AndroidManifest.xml`.
 Otherwise this method always resolves with `value: false`.
 
+On **Web**, this method cannot check the URL and always resolves with
+`value: true`.
+
 | Param         | Type                                                            |
 | ------------- | --------------------------------------------------------------- |
 | **`options`** | <code><a href="#canopenurloptions">CanOpenUrlOptions</a></code> |

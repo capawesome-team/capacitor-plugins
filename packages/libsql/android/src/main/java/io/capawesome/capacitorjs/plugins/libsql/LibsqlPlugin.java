@@ -217,10 +217,6 @@ public class LibsqlPlugin extends Plugin {
         call.reject(message);
     }
 
-    private void rejectCallAsUnimplemented(@NonNull PluginCall call) {
-        call.unimplemented("Not implemented on this platform.");
-    }
-
     private void resolveCall(@NonNull PluginCall call) {
         call.resolve();
     }

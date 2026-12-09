@@ -55,6 +55,10 @@ public class Volume {
         callback.success(new GetVolumeResult(volume));
     }
 
+    public boolean isVolumeFixed() {
+        return audioManager.isVolumeFixed();
+    }
+
     public void isWatching(@NonNull NonEmptyResultCallback<IsWatchingResult> callback) {
         callback.success(new IsWatchingResult(watching));
     }

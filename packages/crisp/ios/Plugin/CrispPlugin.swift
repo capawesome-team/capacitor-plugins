@@ -223,7 +223,7 @@ public class CrispPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     private func rejectCallAsUnimplemented(_ call: CAPPluginCall) {
-        call.unimplemented("This method is not available on iOS.")
+        call.unimplemented("This method is not implemented on this platform.")
     }
 
     private func resolveCall(_ call: CAPPluginCall) {

@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
-import { CapacitorException, ExceptionCode, WebPlugin } from '@capacitor/core';
+import { WebPlugin } from '@capacitor/core';
 
 import type {
   GyroscopePlugin,
@@ -9,12 +9,18 @@ import type {
 } from './definitions';
 
 export class GyroscopeWeb extends WebPlugin implements GyroscopePlugin {
+  private static readonly errorUnavailable =
+    'This method is not available on this device.';
+
   // @ts-ignore
   private _gyroscope: Gyroscope | undefined;
   private readonly _isAvailable = 'Gyroscope' in window;
   private measurementEventStarted = false;
 
   async checkPermissions(): Promise<PermissionStatus> {
+    if (!this._isAvailable) {
+      throw this.unavailable(GyroscopeWeb.errorUnavailable);
+    }
     const { state } = await navigator.permissions.query({
       name: 'gyroscope' as PermissionName,
     });
@@ -23,13 +29,13 @@ export class GyroscopeWeb extends WebPlugin implements GyroscopePlugin {
 
   async getMeasurement(): Promise<Measurement> {
     if (!this._isAvailable) {
-      throw this.createUnavailableException();
+      throw this.unavailable(GyroscopeWeb.errorUnavailable);
     }
     const gyroscope = this.createOrGetGyroscope();
     return new Promise<Measurement>((resolve, reject) => {
       gyroscope.onerror = (event: any) => {
         console.error(event);
-        reject(event);
+        reject(this.createExceptionForSensorError(event.error));
       };
       gyroscope.onreading = () => {
         const measurement = this.readMeasurementFromGyroscope();
@@ -71,6 +77,9 @@ export class GyroscopeWeb extends WebPlugin implements GyroscopePlugin {
   }
 
   async requestPermissions(): Promise<PermissionStatus> {
+    if (!this._isAvailable) {
+      throw this.unavailable(GyroscopeWeb.errorUnavailable);
+    }
     const { state } = await navigator.permissions.query({
       name: 'gyroscope' as PermissionName,
     });
@@ -79,7 +88,7 @@ export class GyroscopeWeb extends WebPlugin implements GyroscopePlugin {
 
   async startMeasurementUpdates(): Promise<void> {
     if (!this._isAvailable) {
-      throw this.createUnavailableException();
+      throw this.unavailable(GyroscopeWeb.errorUnavailable);
     }
     if (this.measurementEventStarted) {
       return;
@@ -92,7 +101,7 @@ export class GyroscopeWeb extends WebPlugin implements GyroscopePlugin {
 
   async stopMeasurementUpdates(): Promise<void> {
     if (!this._isAvailable) {
-      throw this.createUnavailableException();
+      throw this.unavailable(GyroscopeWeb.errorUnavailable);
     }
     if (!this.measurementEventStarted) {
       return;
@@ -121,11 +130,11 @@ export class GyroscopeWeb extends WebPlugin implements GyroscopePlugin {
     return this._gyroscope;
   }
 
-  private createUnavailableException(): CapacitorException {
-    return new CapacitorException(
-      'This plugin method is not available on this platform.',
-      ExceptionCode.Unavailable,
-    );
+  private createExceptionForSensorError(error: DOMException): Error {
+    if (error.name === 'NotReadableError') {
+      return this.unavailable(GyroscopeWeb.errorUnavailable);
+    }
+    return new Error(error.message);
   }
 
   private handleMeasurementEvent(): void {

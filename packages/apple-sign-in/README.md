@@ -137,7 +137,7 @@ Initialize the plugin.
 
 This method must be called before `signIn()` on **Android** and **Web**.
 
-Only available on Android and Web.
+On iOS, the plugin needs no setup, so this method resolves at once.
 
 | Param         | Type                                                            |
 | ------------- | --------------------------------------------------------------- |

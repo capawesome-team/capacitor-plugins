@@ -320,7 +320,7 @@ public class SuperwallPlugin extends Plugin {
     }
 
     private void rejectCallAsUnimplemented(@NonNull PluginCall call) {
-        call.unimplemented("Not implemented on this platform.");
+        call.unimplemented("This method is not implemented on this platform.");
     }
 
     private void rejectCallAsUnavailable(@NonNull PluginCall call) {

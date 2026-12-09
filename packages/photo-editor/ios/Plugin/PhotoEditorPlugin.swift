@@ -15,6 +15,10 @@ public class PhotoEditorPlugin: CAPPlugin, CAPBridgedPlugin {
     private let implementation = PhotoEditor()
 
     @objc func editPhoto(_ call: CAPPluginCall) {
-        call.reject("Not available on iOS.")
+        rejectCallAsUnimplemented(call)
+    }
+
+    private func rejectCallAsUnimplemented(_ call: CAPPluginCall) {
+        call.unimplemented("This method is not implemented on this platform.")
     }
 }

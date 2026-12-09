@@ -1,4 +1,4 @@
-import { CapacitorException, ExceptionCode, WebPlugin } from '@capacitor/core';
+import { WebPlugin } from '@capacitor/core';
 
 import type {
   DisableOptions,
@@ -11,12 +11,15 @@ import type {
 } from './definitions';
 
 export class TorchWeb extends WebPlugin implements TorchPlugin {
+  private static readonly errorUnavailable =
+    'This method is not available on this device.';
+
   private stream?: MediaStream;
 
   async enable(options?: EnableOptions): Promise<void> {
     const { available } = await this.isAvailable();
     if (!available) {
-      throw this.createUnavailableException();
+      throw this.unavailable(TorchWeb.errorUnavailable);
     }
     const { enabled } = await this.isEnabled(options);
     if (enabled) {
@@ -44,7 +47,7 @@ export class TorchWeb extends WebPlugin implements TorchPlugin {
   async disable(options?: DisableOptions): Promise<void> {
     const { available } = await this.isAvailable();
     if (!available) {
-      throw this.createUnavailableException();
+      throw this.unavailable(TorchWeb.errorUnavailable);
     }
     if (options?.stream) {
       const [videoTrack] = options.stream.getVideoTracks();
@@ -73,7 +76,7 @@ export class TorchWeb extends WebPlugin implements TorchPlugin {
   public async isEnabled(options?: IsEnabledOptions): Promise<IsEnabledResult> {
     const { available } = await this.isAvailable();
     if (!available) {
-      throw this.createUnavailableException();
+      throw this.unavailable(TorchWeb.errorUnavailable);
     }
     const stream = options?.stream || this.stream;
     if (stream?.active) {
@@ -96,7 +99,7 @@ export class TorchWeb extends WebPlugin implements TorchPlugin {
   public async toggle(options?: ToggleOptions): Promise<void> {
     const { available } = await this.isAvailable();
     if (!available) {
-      throw this.createUnavailableException();
+      throw this.unavailable(TorchWeb.errorUnavailable);
     }
     const { enabled } = await this.isEnabled(options);
     if (enabled) {
@@ -104,12 +107,5 @@ export class TorchWeb extends WebPlugin implements TorchPlugin {
     } else {
       return this.enable(options);
     }
-  }
-
-  private createUnavailableException(): CapacitorException {
-    return new CapacitorException(
-      'This plugin method is not available on this platform.',
-      ExceptionCode.Unavailable,
-    );
   }
 }

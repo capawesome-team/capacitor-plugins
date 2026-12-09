@@ -20,15 +20,15 @@ public class WalletPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func addPasses(_ call: CAPPluginCall) {
+        guard implementation?.supportsAddingPasses() == true else {
+            rejectCallAsUnavailable(call)
+            return
+        }
         do {
             let options = try AddPassesOptions(call)
             implementation?.addPasses(options, completion: { error in
                 if let error = error {
-                    if let customError = error as? CustomError, case .unavailable = customError {
-                        self.rejectCallAsUnavailable(call)
-                    } else {
-                        self.rejectCall(call, error)
-                    }
+                    self.rejectCall(call, error)
                     return
                 }
                 self.resolveCall(call)
@@ -59,7 +59,7 @@ public class WalletPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     private func rejectCallAsUnavailable(_ call: CAPPluginCall) {
-        call.unavailable("Passes cannot be added to Apple Wallet on this device.")
+        call.unavailable("This method is not available on this device.")
     }
 
     private func rejectCallAsUnimplemented(_ call: CAPPluginCall) {

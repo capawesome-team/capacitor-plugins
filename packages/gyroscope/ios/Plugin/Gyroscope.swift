@@ -14,11 +14,6 @@ import CoreMotion
     }
 
     @objc func getMeasurement(completion: @escaping (Measurement?, Error?) -> Void) {
-        guard motionManager.isGyroAvailable else {
-            completion(nil, CustomError.notAvailable)
-            return
-        }
-
         if isRunning, let lastMeasurement = lastMeasurement {
             completion(lastMeasurement, nil)
             return
@@ -45,14 +40,14 @@ import CoreMotion
     }
 
     @objc func isAvailable(completion: @escaping (IsAvailableResult?, Error?) -> Void) {
-        completion(IsAvailableResult(available: motionManager.isGyroAvailable), nil)
+        completion(IsAvailableResult(available: isGyroscopeAvailable()), nil)
+    }
+
+    @objc public func isGyroscopeAvailable() -> Bool {
+        return motionManager.isGyroAvailable
     }
 
     @objc public func startMeasurementUpdates(completion: @escaping (Error?) -> Void) {
-        guard motionManager.isGyroAvailable else {
-            completion(CustomError.notAvailable)
-            return
-        }
         guard !isRunning else {
             completion(nil)
             return
@@ -73,11 +68,6 @@ import CoreMotion
     }
 
     @objc func stopMeasurementUpdates(completion: ((Error?) -> Void)? = nil) {
-        guard motionManager.isGyroAvailable else {
-            completion?(CustomError.notAvailable)
-            return
-        }
-
         motionManager.stopGyroUpdates()
         if let completion = completion {
             isRunning = false

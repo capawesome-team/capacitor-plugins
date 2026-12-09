@@ -22,8 +22,6 @@ import io.capawesome.capacitorjs.plugins.haptics.interfaces.Result;
 @CapacitorPlugin(name = "Haptics")
 public class HapticsPlugin extends Plugin {
 
-    public static final String ERROR_ANDROID_VERSION_UNSUPPORTED = "This method requires Android 12 or newer.";
-    public static final String ERROR_PRIMITIVES_UNSUPPORTED = "This device does not support haptic primitives.";
     public static final String ERROR_UNKNOWN_ERROR = "An unknown error has occurred.";
     public static final String TAG = "HapticsPlugin";
 
@@ -37,6 +35,10 @@ public class HapticsPlugin extends Plugin {
 
     @PluginMethod
     public void impact(PluginCall call) {
+        if (!implementation.supportsHaptics()) {
+            rejectCallAsUnavailable(call);
+            return;
+        }
         try {
             ImpactOptions options = new ImpactOptions(call);
             EmptyCallback callback = new EmptyCallback() {
@@ -78,6 +80,10 @@ public class HapticsPlugin extends Plugin {
 
     @PluginMethod
     public void notification(PluginCall call) {
+        if (!implementation.supportsHaptics()) {
+            rejectCallAsUnavailable(call);
+            return;
+        }
         try {
             NotificationOptions options = new NotificationOptions(call);
             EmptyCallback callback = new EmptyCallback() {
@@ -99,6 +105,10 @@ public class HapticsPlugin extends Plugin {
 
     @PluginMethod
     public void performAndroidHapticFeedback(PluginCall call) {
+        if (!implementation.supportsHaptics()) {
+            rejectCallAsUnavailable(call);
+            return;
+        }
         try {
             PerformAndroidHapticFeedbackOptions options = new PerformAndroidHapticFeedbackOptions(call);
             EmptyCallback callback = new EmptyCallback() {
@@ -121,11 +131,11 @@ public class HapticsPlugin extends Plugin {
     @PluginMethod
     public void playAndroidComposition(PluginCall call) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            call.unavailable(ERROR_ANDROID_VERSION_UNSUPPORTED);
+            rejectCallAsUnavailable(call);
             return;
         }
         if (!implementation.supportsPrimitives()) {
-            call.unavailable(ERROR_PRIMITIVES_UNSUPPORTED);
+            rejectCallAsUnavailable(call);
             return;
         }
         try {
@@ -149,6 +159,10 @@ public class HapticsPlugin extends Plugin {
 
     @PluginMethod
     public void playPattern(PluginCall call) {
+        if (!implementation.supportsHaptics()) {
+            rejectCallAsUnavailable(call);
+            return;
+        }
         try {
             PlayPatternOptions options = new PlayPatternOptions(call);
             EmptyCallback callback = new EmptyCallback() {
@@ -170,6 +184,10 @@ public class HapticsPlugin extends Plugin {
 
     @PluginMethod
     public void selectionChanged(PluginCall call) {
+        if (!implementation.supportsHaptics()) {
+            rejectCallAsUnavailable(call);
+            return;
+        }
         try {
             EmptyCallback callback = new EmptyCallback() {
                 @Override
@@ -190,6 +208,10 @@ public class HapticsPlugin extends Plugin {
 
     @PluginMethod
     public void selectionEnd(PluginCall call) {
+        if (!implementation.supportsHaptics()) {
+            rejectCallAsUnavailable(call);
+            return;
+        }
         try {
             EmptyCallback callback = new EmptyCallback() {
                 @Override
@@ -210,6 +232,10 @@ public class HapticsPlugin extends Plugin {
 
     @PluginMethod
     public void selectionStart(PluginCall call) {
+        if (!implementation.supportsHaptics()) {
+            rejectCallAsUnavailable(call);
+            return;
+        }
         try {
             EmptyCallback callback = new EmptyCallback() {
                 @Override
@@ -230,6 +256,10 @@ public class HapticsPlugin extends Plugin {
 
     @PluginMethod
     public void vibrate(PluginCall call) {
+        if (!implementation.supportsHaptics()) {
+            rejectCallAsUnavailable(call);
+            return;
+        }
         try {
             VibrateOptions options = new VibrateOptions(call);
             EmptyCallback callback = new EmptyCallback() {
@@ -260,6 +290,10 @@ public class HapticsPlugin extends Plugin {
         }
         Logger.error(TAG, message, exception);
         call.reject(message, code);
+    }
+
+    private void rejectCallAsUnavailable(@NonNull PluginCall call) {
+        call.unavailable("This method is not available on this device.");
     }
 
     private void resolveCall(@NonNull PluginCall call) {

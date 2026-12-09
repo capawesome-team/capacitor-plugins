@@ -3,6 +3,9 @@ import type { PluginListenerHandle } from '@capacitor/core';
 export interface ScreenOrientationPlugin {
   /**
    * Locks the device orientation.
+   *
+   * On iOS, the system can refuse the new orientation. This method resolves
+   * anyway.
    */
   lock(options?: LockOptions): Promise<void>;
   /**
