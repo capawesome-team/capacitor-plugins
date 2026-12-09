@@ -46,7 +46,7 @@ export interface InAppBrowserPlugin {
    * Get the cookies for a specific URL.
    *
    * On iOS, only cookies from the shared data store are returned. Cookies from
-   * a web view opened with `dataStore: 'isolated'` are not included.
+   * a web view opened with the `ISOLATED` data store mode are not included.
    *
    * Only available on Android and iOS.
    *
@@ -92,7 +92,7 @@ export interface InAppBrowserPlugin {
    */
   postMessage(options: PostMessageOptions): Promise<void>;
   /**
-   * Show the web view if it was opened with `visible: false`.
+   * Show the web view if it was opened with `preload: true`.
    *
    * This method is only available for browsers opened with
    * `openInWebView(...)`.
@@ -198,21 +198,52 @@ export interface OpenInExternalBrowserOptions {
  */
 export interface OpenInSystemBrowserOptions {
   /**
-   * Options that are only applied on Android.
-   *
-   * Only available on Android.
-   *
-   * @since 0.1.0
-   */
-  android?: OpenInSystemBrowserAndroidOptions;
-  /**
-   * Options that are only applied on iOS.
+   * Whether or not the reader mode should be entered if it is available for
+   * the web page.
    *
    * Only available on iOS.
    *
-   * @since 0.1.0
+   * @default false
+   * @since 0.3.0
    */
-  ios?: OpenInSystemBrowserIosOptions;
+  enterReaderMode?: boolean;
+  /**
+   * Whether or not the toolbar should be hidden when the user scrolls down
+   * and shown when the user scrolls up.
+   *
+   * On iOS, the toolbar collapses instead of being hidden.
+   *
+   * @default false
+   * @since 0.3.0
+   */
+  hideToolbarOnScroll?: boolean;
+  /**
+   * The style of the dismiss button in the toolbar.
+   *
+   * Only available on iOS.
+   *
+   * @default DismissButtonStyle.Done
+   * @since 0.3.0
+   */
+  iosDismissButtonStyle?: DismissButtonStyle;
+  /**
+   * Whether or not the title of the web page should be shown in the toolbar.
+   *
+   * Only available on Android.
+   *
+   * @default false
+   * @since 0.3.0
+   */
+  showTitle?: boolean;
+  /**
+   * The background color of the toolbar as a hex color code.
+   *
+   * This option has no effect on iOS 26 and later.
+   *
+   * @example '#008080'
+   * @since 0.3.0
+   */
+  toolbarBackgroundColor?: string;
   /**
    * The URL to open in the system browser.
    *
@@ -220,71 +251,6 @@ export interface OpenInSystemBrowserOptions {
    * @since 0.1.0
    */
   url: string;
-}
-
-/**
- * @since 0.1.0
- */
-export interface OpenInSystemBrowserAndroidOptions {
-  /**
-   * Whether or not the toolbar should be hidden when the user scrolls down
-   * and shown when the user scrolls up.
-   *
-   * @default false
-   * @since 0.1.0
-   */
-  hideToolbarOnScroll?: boolean;
-  /**
-   * Whether or not the title of the web page should be shown in the toolbar.
-   *
-   * @default false
-   * @since 0.1.0
-   */
-  showTitle?: boolean;
-  /**
-   * The background color of the toolbar as a hex color code.
-   *
-   * @example '#008080'
-   * @since 0.1.0
-   */
-  toolbarColor?: string;
-}
-
-/**
- * @since 0.1.0
- */
-export interface OpenInSystemBrowserIosOptions {
-  /**
-   * Whether or not the toolbar should collapse when the user scrolls down.
-   *
-   * @default true
-   * @since 0.1.0
-   */
-  barCollapsing?: boolean;
-  /**
-   * The style of the dismiss button in the toolbar.
-   *
-   * @default 'done'
-   * @since 0.1.0
-   */
-  dismissButtonStyle?: DismissButtonStyle;
-  /**
-   * Whether or not the reader mode should be entered if it is available for
-   * the web page.
-   *
-   * @default false
-   * @since 0.1.0
-   */
-  readerMode?: boolean;
-  /**
-   * The background color of the toolbar as a hex color code.
-   *
-   * This option has no effect on iOS 26 and later.
-   *
-   * @example '#008080'
-   * @since 0.1.0
-   */
-  toolbarColor?: string;
 }
 
 /**
@@ -301,25 +267,49 @@ export interface OpenInWebViewOptions {
    */
   acceptThirdPartyCookies?: boolean;
   /**
-   * Options that are only applied on Android.
-   *
-   * Only available on Android.
-   *
-   * @since 0.1.0
-   */
-  android?: OpenInWebViewAndroidOptions;
-  /**
-   * The data store to use for the web view.
-   *
-   * On Android, this option is ignored. The web view always uses the
-   * app-global (`shared`) data store.
+   * Whether or not the web view bounces when scrolled past the edge of the
+   * content.
    *
    * Only available on iOS.
    *
-   * @default 'shared'
-   * @since 0.1.0
+   * @default true
+   * @since 0.3.0
    */
-  dataStore?: WebViewDataStore;
+  allowOverscroll?: boolean;
+  /**
+   * Whether or not the user can zoom the web page.
+   *
+   * Only available on Android.
+   *
+   * @default false
+   * @since 0.3.0
+   */
+  allowZoom?: boolean;
+  /**
+   * Whether or not the back button or the back gesture navigates back in the
+   * web view's history before closing the web view.
+   *
+   * If `false`, the back button or the back gesture closes the web view
+   * immediately.
+   *
+   * Only available on Android.
+   *
+   * @default true
+   * @since 0.3.0
+   */
+  androidGoBackOnBackPress?: boolean;
+  /**
+   * The data store mode of the web view.
+   *
+   * On Android, this option is ignored. The web view always uses the
+   * app-global (`SHARED`) data store.
+   *
+   * Only available on iOS.
+   *
+   * @default DataStoreMode.Shared
+   * @since 0.3.0
+   */
+  dataStoreMode?: DataStoreMode;
   /**
    * Additional HTTP headers to send with the initial request.
    *
@@ -327,20 +317,43 @@ export interface OpenInWebViewOptions {
    */
   headers?: { [key: string]: string };
   /**
-   * Options that are only applied on iOS.
+   * Whether or not horizontal swipe gestures navigate back and forward in
+   * the web view's history.
    *
    * Only available on iOS.
    *
-   * @since 0.1.0
+   * @default false
+   * @since 0.3.0
    */
-  ios?: OpenInWebViewIosOptions;
+  iosAllowBackForwardNavigationGestures?: boolean;
+  /**
+   * Whether or not media playback is paused while the app is in the
+   * background.
+   *
+   * Only available on Android.
+   *
+   * @default true
+   * @since 0.3.0
+   */
+  pauseMediaInBackground?: boolean;
+  /**
+   * Whether or not the web view loads the URL without being presented.
+   *
+   * If `true`, the web view stays hidden until `show()` is called. The
+   * `browserPageLoaded` event is still emitted and `close()` can be called
+   * while the web view is hidden.
+   *
+   * @default false
+   * @since 0.3.0
+   */
+  preload?: boolean;
   /**
    * Whether or not media playback requires user action.
    *
    * @default false
-   * @since 0.1.0
+   * @since 0.3.0
    */
-  mediaPlaybackRequiresUserAction?: boolean;
+  requireUserActionForMediaPlayback?: boolean;
   /**
    * Options for the toolbar of the web view.
    *
@@ -360,18 +373,6 @@ export interface OpenInWebViewOptions {
    * @since 0.1.0
    */
   userAgent?: string;
-  /**
-   * Whether or not the web view is presented when opened.
-   *
-   * If `false`, the web view loads the URL in the background and stays
-   * hidden until `show()` is called. The `browserPageLoaded` event is
-   * still emitted and `close()` can be called while the web view is
-   * hidden.
-   *
-   * @default true
-   * @since 0.1.0
-   */
-  visible?: boolean;
 }
 
 /**
@@ -396,12 +397,12 @@ export interface WebViewToolbarOptions {
    */
   closeButtonText?: string;
   /**
-   * The text color of the toolbar as a hex color code.
+   * Whether or not the toolbar should be shown.
    *
-   * @example '#FFFFFF'
-   * @since 0.1.0
+   * @default true
+   * @since 0.3.0
    */
-  color?: string;
+  show?: boolean;
   /**
    * Whether or not the back and forward navigation buttons should be shown
    * in the toolbar.
@@ -419,6 +420,13 @@ export interface WebViewToolbarOptions {
    */
   showUrl?: boolean;
   /**
+   * The text color of the toolbar as a hex color code.
+   *
+   * @example '#FFFFFF'
+   * @since 0.3.0
+   */
+  textColor?: string;
+  /**
    * The fixed title to display in the toolbar.
    *
    * If not set, the title of the current web page is displayed.
@@ -426,65 +434,6 @@ export interface WebViewToolbarOptions {
    * @since 0.1.0
    */
   title?: string;
-  /**
-   * Whether or not the toolbar should be visible.
-   *
-   * @default true
-   * @since 0.1.0
-   */
-  visible?: boolean;
-}
-
-/**
- * @since 0.1.0
- */
-export interface OpenInWebViewAndroidOptions {
-  /**
-   * Whether or not the user can zoom the web page.
-   *
-   * @default false
-   * @since 0.1.0
-   */
-  allowZoom?: boolean;
-  /**
-   * Whether or not the hardware back button navigates back in the web view's
-   * history before closing the web view.
-   *
-   * If `false`, the hardware back button closes the web view immediately.
-   *
-   * @default true
-   * @since 0.1.0
-   */
-  hardwareBackButton?: boolean;
-  /**
-   * Whether or not media playback is paused when the app is hidden.
-   *
-   * @default true
-   * @since 0.1.0
-   */
-  pauseMediaWhenHidden?: boolean;
-}
-
-/**
- * @since 0.1.0
- */
-export interface OpenInWebViewIosOptions {
-  /**
-   * Whether or not horizontal swipe gestures navigate back and forward in
-   * the web view's history.
-   *
-   * @default false
-   * @since 0.1.0
-   */
-  allowsBackForwardNavigationGestures?: boolean;
-  /**
-   * Whether or not the web view bounces when scrolled past the edge of the
-   * content.
-   *
-   * @default true
-   * @since 0.1.0
-   */
-  overscroll?: boolean;
 }
 
 /**
@@ -610,27 +559,52 @@ export interface BrowserUrlChangedEvent {
 }
 
 /**
- * The style of the dismiss button in the toolbar of the system browser.
+ * The data store mode of the web view.
  *
- * - `cancel`: A button with the text "Cancel".
- * - `close`: A button with the text "Close".
- * - `done`: A button with the text "Done".
- *
- * @since 0.1.0
+ * @since 0.3.0
  */
-export type DismissButtonStyle = 'cancel' | 'close' | 'done';
+export enum DataStoreMode {
+  /**
+   * The web view uses a non-persistent data store. Cookies and web storage
+   * are discarded when the web view is closed.
+   *
+   * @since 0.3.0
+   */
+  Isolated = 'ISOLATED',
+  /**
+   * The web view uses the app-global data store which is shared with other
+   * web views.
+   *
+   * @since 0.3.0
+   */
+  Shared = 'SHARED',
+}
 
 /**
- * The data store to use for the web view.
+ * The style of the dismiss button in the toolbar of the system browser.
  *
- * - `isolated`: The web view uses a non-persistent data store. Cookies and
- *   web storage are discarded when the web view is closed.
- * - `shared`: The web view uses the app-global data store which is shared
- *   with other web views.
- *
- * @since 0.1.0
+ * @since 0.3.0
  */
-export type WebViewDataStore = 'isolated' | 'shared';
+export enum DismissButtonStyle {
+  /**
+   * A button with the text "Cancel".
+   *
+   * @since 0.3.0
+   */
+  Cancel = 'CANCEL',
+  /**
+   * A button with the text "Close".
+   *
+   * @since 0.3.0
+   */
+  Close = 'CLOSE',
+  /**
+   * A button with the text "Done".
+   *
+   * @since 0.3.0
+   */
+  Done = 'DONE',
+}
 
 /**
  * @since 0.1.0

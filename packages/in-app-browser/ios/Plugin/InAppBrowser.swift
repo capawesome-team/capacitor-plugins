@@ -117,13 +117,13 @@ import WebKit
                     return
                 }
                 let configuration = SFSafariViewController.Configuration()
-                configuration.barCollapsingEnabled = options.barCollapsing
-                configuration.entersReaderIfAvailable = options.readerMode
+                configuration.barCollapsingEnabled = options.hideToolbarOnScroll
+                configuration.entersReaderIfAvailable = options.enterReaderMode
                 let safariViewController = SFSafariViewController(url: options.url, configuration: configuration)
                 safariViewController.delegate = self
-                safariViewController.dismissButtonStyle = options.dismissButtonStyle
-                if let toolbarColor = options.toolbarColor {
-                    safariViewController.preferredBarTintColor = toolbarColor
+                safariViewController.dismissButtonStyle = options.iosDismissButtonStyle
+                if let toolbarBackgroundColor = options.toolbarBackgroundColor {
+                    safariViewController.preferredBarTintColor = toolbarBackgroundColor
                 }
                 self.safariViewController = safariViewController
                 bridgeViewController.present(safariViewController, animated: true) {
@@ -165,16 +165,16 @@ import WebKit
                 }
                 let navigationController = UINavigationController(rootViewController: webViewController)
                 navigationController.modalPresentationStyle = .fullScreen
-                navigationController.setNavigationBarHidden(!options.toolbar.visible, animated: false)
+                navigationController.setNavigationBarHidden(!options.toolbar.show, animated: false)
                 self.webViewController = webViewController
                 self.webViewNavigationController = navigationController
-                if options.visible {
+                if options.preload {
+                    webViewController.loadViewIfNeeded()
+                    completion(nil)
+                } else {
                     bridgeViewController.present(navigationController, animated: true) {
                         completion(nil)
                     }
-                } else {
-                    webViewController.loadViewIfNeeded()
-                    completion(nil)
                 }
             }
         }

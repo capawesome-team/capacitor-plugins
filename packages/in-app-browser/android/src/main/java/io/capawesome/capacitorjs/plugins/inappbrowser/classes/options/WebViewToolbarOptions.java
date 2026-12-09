@@ -14,16 +14,15 @@ public class WebViewToolbarOptions {
     @NonNull
     private final String closeButtonText;
 
-    @Nullable
-    private final Integer color;
-
+    private final boolean show;
     private final boolean showNavigationButtons;
     private final boolean showUrl;
 
     @Nullable
-    private final String title;
+    private final Integer textColor;
 
-    private final boolean visible;
+    @Nullable
+    private final String title;
 
     public WebViewToolbarOptions(@Nullable JSObject object) throws Exception {
         this.backgroundColor = WebViewToolbarOptions.getColorFromObject(
@@ -32,11 +31,11 @@ public class WebViewToolbarOptions {
             CustomExceptions.BACKGROUND_COLOR_INVALID
         );
         this.closeButtonText = object == null ? "Close" : object.optString("closeButtonText", "Close");
-        this.color = WebViewToolbarOptions.getColorFromObject(object, "color", CustomExceptions.COLOR_INVALID);
+        this.show = object == null || object.optBoolean("show", true);
         this.showNavigationButtons = object != null && object.optBoolean("showNavigationButtons", false);
         this.showUrl = object != null && object.optBoolean("showUrl", false);
+        this.textColor = WebViewToolbarOptions.getColorFromObject(object, "textColor", CustomExceptions.TEXT_COLOR_INVALID);
         this.title = object == null ? null : object.getString("title");
-        this.visible = object == null || object.optBoolean("visible", true);
     }
 
     @Nullable
@@ -49,9 +48,8 @@ public class WebViewToolbarOptions {
         return closeButtonText;
     }
 
-    @Nullable
-    public Integer getColor() {
-        return color;
+    public boolean getShow() {
+        return show;
     }
 
     public boolean getShowNavigationButtons() {
@@ -63,12 +61,13 @@ public class WebViewToolbarOptions {
     }
 
     @Nullable
-    public String getTitle() {
-        return title;
+    public Integer getTextColor() {
+        return textColor;
     }
 
-    public boolean getVisible() {
-        return visible;
+    @Nullable
+    public String getTitle() {
+        return title;
     }
 
     @Nullable

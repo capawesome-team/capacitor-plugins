@@ -31,7 +31,7 @@ import WebKit
             return false
         }
         // A toolbar with a background color is opaque and would hide the content.
-        return options.toolbar.visible && options.toolbar.backgroundColor == nil
+        return options.toolbar.show && options.toolbar.backgroundColor == nil
     }
 
     init(options: OpenInWebViewOptions) {
@@ -162,17 +162,17 @@ import WebKit
             let appearance = UINavigationBarAppearance()
             appearance.configureWithOpaqueBackground()
             appearance.backgroundColor = backgroundColor
-            if let color = options.toolbar.color {
-                appearance.titleTextAttributes = [.foregroundColor: color]
+            if let textColor = options.toolbar.textColor {
+                appearance.titleTextAttributes = [.foregroundColor: textColor]
             }
             navigationController?.navigationBar.standardAppearance = appearance
             navigationController?.navigationBar.scrollEdgeAppearance = appearance
             navigationController?.navigationBar.compactAppearance = appearance
         }
-        if let color = options.toolbar.color {
-            closeButtonItem.tintColor = color
-            backButtonItem?.tintColor = color
-            forwardButtonItem?.tintColor = color
+        if let textColor = options.toolbar.textColor {
+            closeButtonItem.tintColor = textColor
+            backButtonItem?.tintColor = textColor
+            forwardButtonItem?.tintColor = textColor
         }
         updateTitle()
     }
@@ -180,7 +180,7 @@ import WebKit
     private func createWebView() -> WKWebView {
         let configuration = WKWebViewConfiguration()
         configuration.allowsInlineMediaPlayback = true
-        configuration.mediaTypesRequiringUserActionForPlayback = options.mediaPlaybackRequiresUserAction ? .all : []
+        configuration.mediaTypesRequiringUserActionForPlayback = options.requireUserActionForMediaPlayback ? .all : []
         configuration.websiteDataStore = options.isolatedDataStore ? .nonPersistent() : .default()
         let userContentController = WKUserContentController()
         userContentController.addUserScript(WKUserScript(source: Self.bridgeJavaScript, injectionTime: .atDocumentStart, forMainFrameOnly: true))
@@ -190,8 +190,8 @@ import WebKit
         webView.translatesAutoresizingMaskIntoConstraints = false
         webView.navigationDelegate = self
         webView.uiDelegate = self
-        webView.allowsBackForwardNavigationGestures = options.allowsBackForwardNavigationGestures
-        webView.scrollView.bounces = options.overscroll
+        webView.allowsBackForwardNavigationGestures = options.iosAllowBackForwardNavigationGestures
+        webView.scrollView.bounces = options.allowOverscroll
         if let userAgent = options.userAgent {
             webView.customUserAgent = userAgent
         }

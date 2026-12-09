@@ -2,27 +2,26 @@ import Foundation
 import Capacitor
 
 @objc public class OpenInWebViewOptions: NSObject {
-    let allowsBackForwardNavigationGestures: Bool
+    let allowOverscroll: Bool
     let headers: [String: String]
+    let iosAllowBackForwardNavigationGestures: Bool
     let isolatedDataStore: Bool
-    let mediaPlaybackRequiresUserAction: Bool
-    let overscroll: Bool
+    let preload: Bool
+    let requireUserActionForMediaPlayback: Bool
     let toolbar: WebViewToolbarOptions
     let url: URL
     let userAgent: String?
-    let visible: Bool
 
     init(_ call: CAPPluginCall) throws {
-        let iosOptions = call.getObject("ios")
-        self.allowsBackForwardNavigationGestures = iosOptions?["allowsBackForwardNavigationGestures"] as? Bool ?? false
+        self.allowOverscroll = call.getBool("allowOverscroll", true)
         self.headers = OpenInWebViewOptions.getHeadersFromCall(call)
-        self.isolatedDataStore = call.getString("dataStore") == "isolated"
-        self.mediaPlaybackRequiresUserAction = call.getBool("mediaPlaybackRequiresUserAction", false)
-        self.overscroll = iosOptions?["overscroll"] as? Bool ?? true
+        self.iosAllowBackForwardNavigationGestures = call.getBool("iosAllowBackForwardNavigationGestures", false)
+        self.isolatedDataStore = call.getString("dataStoreMode") == "ISOLATED"
+        self.preload = call.getBool("preload", false)
+        self.requireUserActionForMediaPlayback = call.getBool("requireUserActionForMediaPlayback", false)
         self.toolbar = try WebViewToolbarOptions(call.getObject("toolbar"))
         self.url = try OpenInWebViewOptions.getUrlFromCall(call)
         self.userAgent = call.getString("userAgent")
-        self.visible = call.getBool("visible", true)
     }
 
     private static func getHeadersFromCall(_ call: CAPPluginCall) -> [String: String] {

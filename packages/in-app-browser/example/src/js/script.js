@@ -1,4 +1,7 @@
-import { InAppBrowser } from '@capawesome/capacitor-in-app-browser';
+import {
+  DismissButtonStyle,
+  InAppBrowser,
+} from '@capawesome/capacitor-in-app-browser';
 
 const url = 'https://capawesome.io';
 
@@ -13,14 +16,9 @@ document.addEventListener('DOMContentLoaded', () => {
     .addEventListener('click', async () => {
       await InAppBrowser.openInSystemBrowser({
         url,
-        android: {
-          showTitle: true,
-          toolbarColor: '#008080',
-        },
-        ios: {
-          dismissButtonStyle: 'close',
-          toolbarColor: '#008080',
-        },
+        iosDismissButtonStyle: DismissButtonStyle.Close,
+        showTitle: true,
+        toolbarBackgroundColor: '#008080',
       });
     });
   document
@@ -30,8 +28,8 @@ document.addEventListener('DOMContentLoaded', () => {
         url,
         toolbar: {
           backgroundColor: '#008080',
-          color: '#FFFFFF',
           showNavigationButtons: true,
+          textColor: '#FFFFFF',
         },
       });
     });
@@ -40,12 +38,12 @@ document.addEventListener('DOMContentLoaded', () => {
     .addEventListener('click', async () => {
       await InAppBrowser.openInWebView({
         url,
+        preload: true,
         toolbar: {
           backgroundColor: '#008080',
-          color: '#FFFFFF',
           showNavigationButtons: true,
+          textColor: '#FFFFFF',
         },
-        visible: false,
       });
     });
   document.querySelector('#show').addEventListener('click', async () => {
@@ -86,10 +84,10 @@ document.addEventListener('DOMContentLoaded', () => {
   void InAppBrowser.addListener('browserPageLoaded', () => {
     console.log('browserPageLoaded');
   });
-  void InAppBrowser.addListener('browserPageNavigationCompleted', event => {
-    console.log('browserPageNavigationCompleted:', event.url);
+  void InAppBrowser.addListener('browserNavigationCompleted', event => {
+    console.log('browserNavigationCompleted:', event.url);
   });
-  void InAppBrowser.addListener('messageReceived', event => {
-    console.log('messageReceived:', event.data);
+  void InAppBrowser.addListener('browserMessageReceived', event => {
+    console.log('browserMessageReceived:', event.data);
   });
 });
