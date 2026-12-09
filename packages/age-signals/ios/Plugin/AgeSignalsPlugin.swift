@@ -33,6 +33,10 @@ public class AgeSignalsPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func getRegulatoryRequirements(_ call: CAPPluginCall) {
+        guard #available(iOS 26.2, *) else {
+            rejectCallAsUnavailable(call)
+            return
+        }
         implementation?.getRegulatoryRequirements { result, error in
             if let error = error {
                 self.rejectCall(call, error)
@@ -49,6 +53,10 @@ public class AgeSignalsPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func requestAgeRange(_ call: CAPPluginCall) {
+        guard #available(iOS 26.0, *) else {
+            rejectCallAsUnavailable(call)
+            return
+        }
         do {
             let options = try RequestAgeRangeOptions(call)
 
@@ -93,6 +101,10 @@ public class AgeSignalsPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func showSignificantUpdateAcknowledgment(_ call: CAPPluginCall) {
+        guard #available(iOS 26.4, *) else {
+            rejectCallAsUnavailable(call)
+            return
+        }
         do {
             let options = try ShowSignificantUpdateAcknowledgmentOptions(call)
 
@@ -115,6 +127,10 @@ public class AgeSignalsPlugin: CAPPlugin, CAPBridgedPlugin {
         } else {
             call.reject(error.localizedDescription)
         }
+    }
+
+    private func rejectCallAsUnavailable(_ call: CAPPluginCall) {
+        call.unavailable("This method is not available on this device.")
     }
 
     private func rejectCallAsUnimplemented(_ call: CAPPluginCall) {
