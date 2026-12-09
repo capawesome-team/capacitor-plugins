@@ -47,8 +47,7 @@ public class Haptics {
     }
 
     public void isAvailable(@NonNull NonEmptyResultCallback<IsAvailableResult> callback) {
-        boolean available = vibrator != null && vibrator.hasVibrator();
-        callback.success(new IsAvailableResult(available));
+        callback.success(new IsAvailableResult(supportsHaptics()));
     }
 
     public void notification(@NonNull NotificationOptions options, @NonNull EmptyCallback callback) throws Exception {
@@ -103,6 +102,10 @@ public class Haptics {
 
     public void selectionStart(@NonNull EmptyCallback callback) {
         callback.success();
+    }
+
+    public boolean supportsHaptics() {
+        return vibrator != null && vibrator.hasVibrator();
     }
 
     @RequiresApi(api = Build.VERSION_CODES.S)

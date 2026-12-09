@@ -18,7 +18,6 @@ import io.capawesome.capacitorjs.plugins.gyroscope.classes.results.IsAvailableRe
 @CapacitorPlugin(name = "Gyroscope")
 public class GyroscopePlugin extends Plugin {
 
-    public static final String ERROR_GYROSCOPE_UNAVAILABLE = "Not available on this device.";
     public static final String ERROR_UNKNOWN_ERROR = "An unknown error has occurred.";
     public static final String EVENT_MEASUREMENT = "measurement";
     public static final String TAG = "GyroscopePlugin";
@@ -27,6 +26,10 @@ public class GyroscopePlugin extends Plugin {
 
     @PluginMethod
     public void checkPermissions(PluginCall call) {
+        if (!implementation.isGyroscopeAvailable()) {
+            rejectCallAsUnavailable(call);
+            return;
+        }
         JSObject result = new JSObject();
         result.put("gyroscope", "granted");
         call.resolve(result);
@@ -34,6 +37,10 @@ public class GyroscopePlugin extends Plugin {
 
     @PluginMethod
     public void getMeasurement(PluginCall call) {
+        if (!implementation.isGyroscopeAvailable()) {
+            rejectCallAsUnavailable(call);
+            return;
+        }
         try {
             NonEmptyResultCallback<GetMeasurementResult> callback = new NonEmptyResultCallback<>() {
                 @Override
@@ -80,6 +87,10 @@ public class GyroscopePlugin extends Plugin {
 
     @PluginMethod
     public void requestPermissions(PluginCall call) {
+        if (!implementation.isGyroscopeAvailable()) {
+            rejectCallAsUnavailable(call);
+            return;
+        }
         JSObject result = new JSObject();
         result.put("gyroscope", "granted");
         call.resolve(result);
@@ -87,6 +98,10 @@ public class GyroscopePlugin extends Plugin {
 
     @PluginMethod
     public void startMeasurementUpdates(PluginCall call) {
+        if (!implementation.isGyroscopeAvailable()) {
+            rejectCallAsUnavailable(call);
+            return;
+        }
         try {
             EmptyCallback callback = new EmptyCallback() {
                 @Override
@@ -108,6 +123,10 @@ public class GyroscopePlugin extends Plugin {
 
     @PluginMethod
     public void stopMeasurementUpdates(PluginCall call) {
+        if (!implementation.isGyroscopeAvailable()) {
+            rejectCallAsUnavailable(call);
+            return;
+        }
         try {
             EmptyCallback callback = new EmptyCallback() {
                 @Override
@@ -140,6 +159,10 @@ public class GyroscopePlugin extends Plugin {
         }
         Logger.error(TAG, message, exception);
         call.reject(message);
+    }
+
+    private void rejectCallAsUnavailable(@NonNull PluginCall call) {
+        call.unavailable("This method is not available on this device.");
     }
 
     private void resolveCall(@NonNull PluginCall call, @Nullable Result result) {

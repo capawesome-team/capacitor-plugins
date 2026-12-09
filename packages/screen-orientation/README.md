@@ -168,6 +168,9 @@ lock(options?: LockOptions | undefined) => Promise<void>
 
 Locks the device orientation.
 
+On iOS, the system can refuse the new orientation. This method resolves
+anyway.
+
 | Param         | Type                                                |
 | ------------- | --------------------------------------------------- |
 | **`options`** | <code><a href="#lockoptions">LockOptions</a></code> |

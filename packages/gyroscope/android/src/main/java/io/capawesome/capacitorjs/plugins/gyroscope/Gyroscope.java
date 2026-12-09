@@ -27,13 +27,9 @@ public class Gyroscope {
         this.plugin = plugin;
     }
 
-    public void getMeasurement(@NonNull NonEmptyResultCallback<GetMeasurementResult> callback) throws Exception {
+    public void getMeasurement(@NonNull NonEmptyResultCallback<GetMeasurementResult> callback) {
         SensorManager sensorManager = (SensorManager) plugin.getContext().getSystemService(Context.SENSOR_SERVICE);
         Sensor gyroscopeSensor = sensorManager.getDefaultSensor(Sensor.TYPE_GYROSCOPE);
-
-        if (gyroscopeSensor == null) {
-            throw new Exception(GyroscopePlugin.ERROR_GYROSCOPE_UNAVAILABLE);
-        }
 
         final SensorEventListener listener = new SensorEventListener() {
             @Override
@@ -51,10 +47,12 @@ public class Gyroscope {
     }
 
     public void isAvailable(@NonNull NonEmptyResultCallback<IsAvailableResult> callback) {
+        callback.success(new IsAvailableResult(isGyroscopeAvailable()));
+    }
+
+    public boolean isGyroscopeAvailable() {
         SensorManager sensorManager = (SensorManager) plugin.getContext().getSystemService(Context.SENSOR_SERVICE);
-        Sensor gyroscopeSensor = sensorManager.getDefaultSensor(Sensor.TYPE_GYROSCOPE);
-        boolean available = gyroscopeSensor != null;
-        callback.success(new IsAvailableResult(available));
+        return sensorManager.getDefaultSensor(Sensor.TYPE_GYROSCOPE) != null;
     }
 
     public void startMeasurementUpdates(@NonNull EmptyCallback callback) {
@@ -65,10 +63,6 @@ public class Gyroscope {
 
         SensorManager sensorManager = (SensorManager) plugin.getContext().getSystemService(Context.SENSOR_SERVICE);
         Sensor gyroscopeSensor = sensorManager.getDefaultSensor(Sensor.TYPE_GYROSCOPE);
-        if (gyroscopeSensor == null) {
-            callback.error(new Exception(GyroscopePlugin.ERROR_GYROSCOPE_UNAVAILABLE));
-            return;
-        }
 
         sensorEventListener = new SensorEventListener() {
             @Override

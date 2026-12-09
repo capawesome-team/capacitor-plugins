@@ -125,6 +125,8 @@ Initialize the RealtimeKit plugin.
 
 This method must be called before using any other methods in the plugin.
 
+On Android, the plugin needs no setup, so this method resolves at once.
+
 Only available on Android and iOS.
 
 **Since:** 0.0.0

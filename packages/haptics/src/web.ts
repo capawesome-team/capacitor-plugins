@@ -16,11 +16,16 @@ import { ImpactStyle, NotificationType } from './definitions';
 export class HapticsWeb extends WebPlugin implements HapticsPlugin {
   private static readonly defaultVibrateDuration = 300;
   private static readonly errorEventsMissing = 'events must be provided.';
+  private static readonly errorUnavailable =
+    'This method is not available on this device.';
   private static readonly transientEventDuration = 30;
 
   async impact(options?: ImpactOptions): Promise<void> {
+    if (!this.isVibrationSupported()) {
+      throw this.unavailable(HapticsWeb.errorUnavailable);
+    }
     const style = options?.style ?? ImpactStyle.Medium;
-    this.vibrateOrThrow(this.getDurationForImpactStyle(style));
+    navigator.vibrate(this.getDurationForImpactStyle(style));
   }
 
   async isAvailable(): Promise<IsAvailableResult> {
@@ -28,8 +33,11 @@ export class HapticsWeb extends WebPlugin implements HapticsPlugin {
   }
 
   async notification(options?: NotificationOptions): Promise<void> {
+    if (!this.isVibrationSupported()) {
+      throw this.unavailable(HapticsWeb.errorUnavailable);
+    }
     const type = options?.type ?? NotificationType.Success;
-    this.vibrateOrThrow(this.getPatternForNotificationType(type));
+    navigator.vibrate(this.getPatternForNotificationType(type));
   }
 
   async performAndroidHapticFeedback(
@@ -45,27 +53,39 @@ export class HapticsWeb extends WebPlugin implements HapticsPlugin {
   }
 
   async playPattern(options: PlayPatternOptions): Promise<void> {
+    if (!this.isVibrationSupported()) {
+      throw this.unavailable(HapticsWeb.errorUnavailable);
+    }
     const events = options.events;
     if (!events || events.length === 0) {
       throw new Error(HapticsWeb.errorEventsMissing);
     }
-    this.vibrateOrThrow(this.createPatternFromEvents(events));
+    navigator.vibrate(this.createPatternFromEvents(events));
   }
 
   async selectionChanged(): Promise<void> {
-    // No-op on the web.
+    if (!this.isVibrationSupported()) {
+      throw this.unavailable(HapticsWeb.errorUnavailable);
+    }
   }
 
   async selectionEnd(): Promise<void> {
-    // No-op on the web.
+    if (!this.isVibrationSupported()) {
+      throw this.unavailable(HapticsWeb.errorUnavailable);
+    }
   }
 
   async selectionStart(): Promise<void> {
-    // No-op on the web.
+    if (!this.isVibrationSupported()) {
+      throw this.unavailable(HapticsWeb.errorUnavailable);
+    }
   }
 
   async vibrate(options?: VibrateOptions): Promise<void> {
-    this.vibrateOrThrow(options?.duration ?? HapticsWeb.defaultVibrateDuration);
+    if (!this.isVibrationSupported()) {
+      throw this.unavailable(HapticsWeb.errorUnavailable);
+    }
+    navigator.vibrate(options?.duration ?? HapticsWeb.defaultVibrateDuration);
   }
 
   private createPatternFromEvents(events: HapticEvent[]): number[] {
@@ -119,12 +139,5 @@ export class HapticsWeb extends WebPlugin implements HapticsPlugin {
 
   private isVibrationSupported(): boolean {
     return typeof navigator !== 'undefined' && 'vibrate' in navigator;
-  }
-
-  private vibrateOrThrow(pattern: number | number[]): void {
-    if (!this.isVibrationSupported()) {
-      throw this.unavailable('Vibration API not available in this browser.');
-    }
-    navigator.vibrate(pattern);
   }
 }

@@ -21,6 +21,10 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 
 On Web, the `isAvailable` method now resolves with `available: false` instead of rejecting with an error if the browser does not provide `navigator.mediaDevices`. In such a browser, the `enable`, `disable`, `toggle` and `isEnabled` methods now reject with `UNAVAILABLE` instead of a `TypeError`. If your app catches the error of `isAvailable`, read the result instead.
 
+### Devices without a torch
+
+On Android and iOS, the `isEnabled` method now rejects with `UNAVAILABLE` on a device without a torch instead of resolving with `enabled: false`. On iOS, the `enable`, `disable` and `toggle` methods now reject with `UNAVAILABLE` on such a device instead of resolving. Call `isAvailable` first or handle `UNAVAILABLE`.
+
 ## Version 8.x.x
 
 ### Capacitor 8

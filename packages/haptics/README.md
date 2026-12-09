@@ -76,16 +76,21 @@ The following examples show how to check if haptic feedback is available, trigge
 
 ### Check if haptic feedback is available
 
-Check whether the device supports haptic feedback before using the other methods:
+Check whether the device supports haptic feedback before using the other methods. On a device without haptic feedback, they reject with `UNAVAILABLE`:
 
 ```typescript
-import { Haptics } from '@capawesome/capacitor-haptics';
+import { Haptics, ImpactStyle } from '@capawesome/capacitor-haptics';
 
-const isAvailable = async () => {
+const impactIfAvailable = async () => {
   const { available } = await Haptics.isAvailable();
-  return available;
+  if (!available) {
+    return;
+  }
+  await Haptics.impact({ style: ImpactStyle.Medium });
 };
 ```
+
+The following examples leave out this check to keep them short.
 
 ### Trigger impact feedback
 
@@ -246,6 +251,9 @@ interface elements collide or a drag operation snaps into place.
 
 On Android, the impact style is mapped to a best-effort vibration effect.
 
+On a device without haptic feedback, this method rejects with
+`UNAVAILABLE`. Use `isAvailable()` to check for it.
+
 | Param         | Type                                                    |
 | ------------- | ------------------------------------------------------- |
 | **`options`** | <code><a href="#impactoptions">ImpactOptions</a></code> |
@@ -288,6 +296,9 @@ or produced a warning.
 On Android, the notification type is mapped to a best-effort vibration
 effect.
 
+On a device without haptic feedback, this method rejects with
+`UNAVAILABLE`. Use `isAvailable()` to check for it.
+
 | Param         | Type                                                                |
 | ------------- | ------------------------------------------------------------------- |
 | **`options`** | <code><a href="#notificationoptions">NotificationOptions</a></code> |
@@ -308,6 +319,9 @@ Perform a predefined Android haptic feedback effect.
 In contrast to the other methods, this method does not use the vibrator
 but the semantic haptic feedback constants of the Android view system.
 This respects the user's haptic feedback settings.
+
+On a device without haptic feedback, this method rejects with
+`UNAVAILABLE`. Use `isAvailable()` to check for it.
 
 Only available on Android.
 
@@ -336,6 +350,9 @@ Android 13+.
 
 A primitive the device does not support is played as `Click`.
 
+On a device without haptic feedback, this method rejects with
+`UNAVAILABLE`. Use `isAvailable()` to check for it.
+
 Only available on Android 12+. This requires a device with haptic
 primitive support. Otherwise, the call rejects as unavailable.
 
@@ -357,9 +374,7 @@ playPattern(options: PlayPatternOptions) => Promise<void>
 Play a custom haptic pattern composed of individual haptic events.
 
 On iOS, the pattern is played using Core Haptics with full support for
-intensity and sharpness. This requires a device with haptic event
-playback support (for example an iPhone with a Taptic Engine).
-Otherwise, the call rejects as unavailable.
+intensity and sharpness.
 
 On Android, the pattern is played using vibration effects. Intensity is
 only respected on devices with amplitude control. On Android 12+, a
@@ -368,6 +383,9 @@ primitives. On Android 13+, the pattern respects the system touch
 feedback setting.
 
 On the web, the pattern is approximated using the Vibration API.
+
+On a device without haptic feedback, this method rejects with
+`UNAVAILABLE`. Use `isAvailable()` to check for it.
 
 | Param         | Type                                                              |
 | ------------- | ----------------------------------------------------------------- |
@@ -390,6 +408,9 @@ Call this method after `selectionStart()` whenever the selection changes.
 
 On the web, this method does nothing.
 
+On a device without haptic feedback, this method rejects with
+`UNAVAILABLE`. Use `isAvailable()` to check for it.
+
 **Since:** 0.1.0
 
 --------------------
@@ -405,7 +426,10 @@ End a selection session.
 
 Call this method when the user finishes a selection interaction.
 
-On the web, this method does nothing.
+On Android and the web, this method does nothing.
+
+On a device without haptic feedback, this method rejects with
+`UNAVAILABLE`. Use `isAvailable()` to check for it.
 
 **Since:** 0.1.0
 
@@ -424,7 +448,10 @@ Call this method when the user starts a selection interaction, for
 example when a picker starts scrolling. It prepares the haptic hardware
 to reduce the latency of subsequent `selectionChanged()` calls.
 
-On the web, this method does nothing.
+On Android and the web, this method does nothing.
+
+On a device without haptic feedback, this method rejects with
+`UNAVAILABLE`. Use `isAvailable()` to check for it.
 
 **Since:** 0.1.0
 
@@ -438,6 +465,9 @@ vibrate(options?: VibrateOptions | undefined) => Promise<void>
 ```
 
 Vibrate the device.
+
+On a device without haptic feedback, this method rejects with
+`UNAVAILABLE`. Use `isAvailable()` to check for it.
 
 | Param         | Type                                                      |
 | ------------- | --------------------------------------------------------- |
@@ -613,8 +643,11 @@ This plugin is a drop-in replacement for the official `@capacitor/haptics` plugi
 | —                                                | `isAvailable()`                                               |
 | —                                                | `performAndroidHapticFeedback({ type })`                              |
 | —                                                | `playPattern({ events })`                                     |
+| Resolves on an Android or iOS device without haptic feedback | Rejects with `UNAVAILABLE` on a device without haptic feedback |
 
 **Attention**: The default impact style changed from `ImpactStyle.Heavy` to `ImpactStyle.Medium`. If you rely on the old default, pass `ImpactStyle.Heavy` explicitly.
+
+**Attention**: On a device without haptic feedback, the methods reject with `UNAVAILABLE` instead of resolving. Call `isAvailable()` first or catch the error.
 
 ## Platform behavior
 
@@ -624,7 +657,7 @@ The haptic capabilities of the platforms differ. This plugin maps every method t
 | ------------------------ | ------------------------------------------- | ------------------------------------------ | ------------------------- |
 | `impact(...)`            | Predefined or tuned vibration effects       | `UIImpactFeedbackGenerator` (all 5 styles) | Vibration API             |
 | `notification(...)`      | Tuned vibration waveforms                   | `UINotificationFeedbackGenerator`          | Vibration API             |
-| `selection*()`           | Tick vibration effect                       | `UISelectionFeedbackGenerator`             | No-op                     |
+| `selection*()`           | Tick vibration effect                       | `UISelectionFeedbackGenerator`             | No effect (rejects without the Vibration API) |
 | `vibrate(...)`           | Vibrator with custom duration               | System vibration (fixed duration)          | Vibration API             |
 | `performAndroidHapticFeedback(...)` | Haptic feedback constants (no vibrator)  | Not available                              | Not available             |
 | `playAndroidComposition(...)` | Composition of haptic primitives | Not available | Not available |
@@ -652,7 +685,7 @@ First, use the `isAvailable()` method to check whether haptic feedback is availa
 
 ### Are custom haptic patterns supported on all platforms?
 
-Custom patterns are strongest on iOS, where Core Haptics supports per-event intensity and sharpness; this requires a device with haptic event playback support (for example an iPhone with a Taptic Engine), otherwise the call rejects as unavailable. On Android, patterns are approximated using vibration effect primitives or amplitude-controlled waveforms. On the web, patterns are approximated using the Vibration API, which only supports on/off timings.
+Custom patterns are strongest on iOS, where Core Haptics supports per-event intensity and sharpness. Like every method, `playPattern(...)` rejects with `UNAVAILABLE` on a device without haptic feedback. On Android, patterns are approximated using vibration effect primitives or amplitude-controlled waveforms. On the web, patterns are approximated using the Vibration API, which only supports on/off timings.
 
 ### What is the difference between `vibrate` and `playPattern`?
 

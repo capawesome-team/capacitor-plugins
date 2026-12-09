@@ -11,3 +11,7 @@ This is a comprehensive list of the breaking changes introduced in the major ver
 ### Capacitor 9
 
 This plugin now requires **Capacitor 9**. The minimum Android SDK version is **26** and the iOS deployment target is **16.0**. See the [Capacitor 9 update guide](https://capacitorjs.com/docs/updating/9-0) to update your app.
+
+### `setVolume` on Android
+
+On Android, the `setVolume` method now rejects with `UNAVAILABLE` on a device with a fixed volume. Before, it resolved without changing the volume. Handle `UNAVAILABLE`.

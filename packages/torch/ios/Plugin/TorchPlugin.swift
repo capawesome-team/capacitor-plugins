@@ -16,7 +16,6 @@ public class TorchPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "isEnabled", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "toggle", returnType: CAPPluginReturnPromise)
     ]
-    public static let errorNotAvailable = "Not available on this device."
     public static let tag = "Torch"
 
     private var implementation: Torch?
@@ -26,8 +25,8 @@ public class TorchPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func enable(_ call: CAPPluginCall) {
-        guard let _ = implementation?.isAvailable() else {
-            call.reject(TorchPlugin.errorNotAvailable)
+        guard implementation?.isAvailable() == true else {
+            rejectCallAsUnavailable(call)
             return
         }
 
@@ -40,8 +39,8 @@ public class TorchPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func disable(_ call: CAPPluginCall) {
-        guard let _ = implementation?.isAvailable() else {
-            call.reject(TorchPlugin.errorNotAvailable)
+        guard implementation?.isAvailable() == true else {
+            rejectCallAsUnavailable(call)
             return
         }
 
@@ -61,6 +60,11 @@ public class TorchPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func isEnabled(_ call: CAPPluginCall) {
+        guard implementation?.isAvailable() == true else {
+            rejectCallAsUnavailable(call)
+            return
+        }
+
         let isEnabled = implementation?.isEnabled() ?? false
         var result = JSObject()
         result["enabled"] = isEnabled
@@ -68,8 +72,8 @@ public class TorchPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func toggle(_ call: CAPPluginCall) {
-        guard let _ = implementation?.isAvailable() else {
-            call.reject(TorchPlugin.errorNotAvailable)
+        guard implementation?.isAvailable() == true else {
+            rejectCallAsUnavailable(call)
             return
         }
 
@@ -84,5 +88,9 @@ public class TorchPlugin: CAPPlugin, CAPBridgedPlugin {
     private func rejectCall(_ call: CAPPluginCall, _ error: Error) {
         CAPLog.print("[", TorchPlugin.tag, "] ", error)
         call.reject(error.localizedDescription)
+    }
+
+    private func rejectCallAsUnavailable(_ call: CAPPluginCall) {
+        call.unavailable("This method is not available on this device.")
     }
 }

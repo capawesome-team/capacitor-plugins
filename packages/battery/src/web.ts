@@ -18,9 +18,6 @@ interface NavigatorWithBattery extends Navigator {
 }
 
 export class BatteryWeb extends WebPlugin implements BatteryPlugin {
-  private static readonly errorNotSupported =
-    'The Battery Status API is not supported in this browser.';
-
   private batteryManagerPromise: Promise<BatteryManager> | undefined;
 
   constructor() {
@@ -45,7 +42,7 @@ export class BatteryWeb extends WebPlugin implements BatteryPlugin {
   private async getBatteryManager(): Promise<BatteryManager> {
     const getBattery = (navigator as NavigatorWithBattery).getBattery;
     if (!getBattery) {
-      throw this.unavailable(BatteryWeb.errorNotSupported);
+      throw this.unavailable('This method is not available on this device.');
     }
     if (!this.batteryManagerPromise) {
       this.batteryManagerPromise = getBattery.call(navigator);

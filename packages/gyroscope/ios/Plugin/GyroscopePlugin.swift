@@ -25,10 +25,18 @@ public class GyroscopePlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc override public func checkPermissions(_ call: CAPPluginCall) {
+        guard implementation?.isGyroscopeAvailable() == true else {
+            rejectCallAsUnavailable(call)
+            return
+        }
         call.resolve(["gyroscope": "granted"])
     }
 
     @objc func getMeasurement(_ call: CAPPluginCall) {
+        guard implementation?.isGyroscopeAvailable() == true else {
+            rejectCallAsUnavailable(call)
+            return
+        }
         if !hasUsageDescription(forKey: "NSMotionUsageDescription") {
             rejectCall(call, CustomError.privacyDescriptionsMissing)
             return
@@ -60,10 +68,18 @@ public class GyroscopePlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc override public func requestPermissions(_ call: CAPPluginCall) {
+        guard implementation?.isGyroscopeAvailable() == true else {
+            rejectCallAsUnavailable(call)
+            return
+        }
         call.resolve(["gyroscope": "granted"])
     }
 
     @objc func startMeasurementUpdates(_ call: CAPPluginCall) {
+        guard implementation?.isGyroscopeAvailable() == true else {
+            rejectCallAsUnavailable(call)
+            return
+        }
         if !hasUsageDescription(forKey: "NSMotionUsageDescription") {
             rejectCall(call, CustomError.privacyDescriptionsMissing)
             return
@@ -79,6 +95,10 @@ public class GyroscopePlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func stopMeasurementUpdates(_ call: CAPPluginCall) {
+        guard implementation?.isGyroscopeAvailable() == true else {
+            rejectCallAsUnavailable(call)
+            return
+        }
         implementation?.stopMeasurementUpdates { error in
             if let error = error {
                 self.rejectCall(call, error)
@@ -100,6 +120,10 @@ public class GyroscopePlugin: CAPPlugin, CAPBridgedPlugin {
     private func rejectCall(_ call: CAPPluginCall, _ error: Error) {
         CAPLog.print("[", GyroscopePlugin.tag, "] ", error)
         call.reject(error.localizedDescription)
+    }
+
+    private func rejectCallAsUnavailable(_ call: CAPPluginCall) {
+        call.unavailable("This method is not available on this device.")
     }
 
     private func resolveCall(_ call: CAPPluginCall) {

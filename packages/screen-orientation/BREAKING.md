@@ -14,6 +14,10 @@ This is a comprehensive list of the breaking changes introduced in the major ver
 
 This plugin now requires **Capacitor 9**. The minimum Android SDK version is **26** and the iOS deployment target is **16.0**. See the [Capacitor 9 update guide](https://capacitorjs.com/docs/updating/9-0) to update your app.
 
+### `lock` and `unlock` on Web
+
+On Web, the `lock` and `unlock` methods now reject with `UNAVAILABLE` if the browser cannot lock the screen orientation. Before, they rejected with the raw error of the browser. Handle `UNAVAILABLE` if your app catches this error.
+
 ## Version 8.x.x
 
 ### Capacitor 8

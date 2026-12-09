@@ -4,7 +4,6 @@ public enum CustomError: Error {
     case addFailed
     case passesMissing
     case passInvalid
-    case unavailable
 
     public var code: String? {
         switch self {
@@ -27,8 +26,6 @@ extension CustomError: LocalizedError {
             return NSLocalizedString("passes must be provided.", comment: "passesMissing")
         case .passInvalid:
             return NSLocalizedString("A pass could not be read because its data is invalid or not properly signed.", comment: "passInvalid")
-        case .unavailable:
-            return NSLocalizedString("Passes cannot be added to Apple Wallet on this device.", comment: "unavailable")
         }
     }
 }

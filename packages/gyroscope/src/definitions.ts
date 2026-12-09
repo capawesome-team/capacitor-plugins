@@ -44,8 +44,6 @@ export interface GyroscopePlugin {
   /**
    * Called when a new measurement is available.
    *
-   * Only available on Android and iOS.
-   *
    * @since 0.1.0
    */
   addListener(

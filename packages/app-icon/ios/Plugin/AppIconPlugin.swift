@@ -30,6 +30,10 @@ public class AppIconPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func resetIcon(_ call: CAPPluginCall) {
+        guard implementation?.supportsAlternateIcons() == true else {
+            rejectCallAsUnavailable(call)
+            return
+        }
         implementation?.resetIcon { error in
             if let error = error {
                 self.rejectCall(call, error)
@@ -40,6 +44,10 @@ public class AppIconPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func setIcon(_ call: CAPPluginCall) {
+        guard implementation?.supportsAlternateIcons() == true else {
+            rejectCallAsUnavailable(call)
+            return
+        }
         do {
             let options = try SetIconOptions(call)
             implementation?.setIcon(options) { error in
@@ -61,6 +69,10 @@ public class AppIconPlugin: CAPPlugin, CAPBridgedPlugin {
         } else {
             call.reject(error.localizedDescription)
         }
+    }
+
+    private func rejectCallAsUnavailable(_ call: CAPPluginCall) {
+        call.unavailable("This method is not available on this device.")
     }
 
     private func resolveCall(_ call: CAPPluginCall) {

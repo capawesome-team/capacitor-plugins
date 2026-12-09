@@ -223,7 +223,7 @@ public class SuperwallPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     private func rejectCallAsUnimplemented(_ call: CAPPluginCall) {
-        call.unimplemented("Not implemented on this platform.")
+        call.unimplemented("This method is not implemented on this platform.")
     }
 
     private func rejectCallAsUnavailable(_ call: CAPPluginCall) {

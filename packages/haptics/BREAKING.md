@@ -13,6 +13,12 @@ This is a comprehensive list of the breaking changes introduced in the major ver
 
 This plugin now requires **Capacitor 9**. The minimum Android SDK version is **26** and the iOS deployment target is **16.0**. See the [Capacitor 9 update guide](https://capacitorjs.com/docs/updating/9-0) to update your app.
 
+### Devices without haptic feedback
+
+On Android and iOS, the `impact`, `notification`, `playPattern`, `selectionChanged`, `selectionEnd`, `selectionStart` and `vibrate` methods now reject with `UNAVAILABLE` on a device without haptic feedback. On Android, the same applies to `performAndroidHapticFeedback`. Before, these methods resolved without effect, except `playPattern` on iOS. On iOS, this affects every iPad, because iPads have no haptic hardware. On Android, it affects devices without a vibrator, which is common for tablets. `playAndroidComposition` already rejected with `UNAVAILABLE` on Android before. On Web, `selectionChanged`, `selectionEnd` and `selectionStart` now also reject with `UNAVAILABLE` in a browser without the Vibration API, as `impact`, `notification`, `playPattern` and `vibrate` already did.
+
+On such a device, a call without a `catch` now ends in an unhandled error. With `await`, the code after the call no longer runs. Call `isAvailable()` once and skip the haptics calls if it resolves with `available: false`, or catch `UNAVAILABLE`.
+
 ## Version 0.2.x
 
 ### Milliseconds

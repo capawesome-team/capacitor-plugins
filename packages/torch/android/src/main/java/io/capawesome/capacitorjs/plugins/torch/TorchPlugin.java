@@ -1,5 +1,6 @@
 package io.capawesome.capacitorjs.plugins.torch;
 
+import androidx.annotation.NonNull;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Logger;
 import com.getcapacitor.Plugin;
@@ -12,7 +13,6 @@ public class TorchPlugin extends Plugin {
 
     public static final String TAG = "Torch";
 
-    private static final String ERROR_NOT_AVAILABLE = "Not available on this device.";
     private static final String ERROR_UNKNOWN_ERROR = "An unknown error occurred.";
 
     private Torch implementation;
@@ -31,7 +31,7 @@ public class TorchPlugin extends Plugin {
         try {
             boolean isAvailable = implementation.isAvailable();
             if (!isAvailable) {
-                call.unavailable(ERROR_NOT_AVAILABLE);
+                rejectCallAsUnavailable(call);
                 return;
             }
 
@@ -47,7 +47,7 @@ public class TorchPlugin extends Plugin {
         try {
             boolean isAvailable = implementation.isAvailable();
             if (!isAvailable) {
-                call.unavailable(ERROR_NOT_AVAILABLE);
+                rejectCallAsUnavailable(call);
                 return;
             }
 
@@ -74,6 +74,12 @@ public class TorchPlugin extends Plugin {
     @PluginMethod
     public void isEnabled(PluginCall call) {
         try {
+            boolean isAvailable = implementation.isAvailable();
+            if (!isAvailable) {
+                rejectCallAsUnavailable(call);
+                return;
+            }
+
             boolean isEnabled = implementation.isEnabled();
 
             JSObject result = new JSObject();
@@ -89,7 +95,7 @@ public class TorchPlugin extends Plugin {
         try {
             boolean isAvailable = implementation.isAvailable();
             if (!isAvailable) {
-                call.unavailable(ERROR_NOT_AVAILABLE);
+                rejectCallAsUnavailable(call);
                 return;
             }
 
@@ -105,5 +111,9 @@ public class TorchPlugin extends Plugin {
         message = (message != null) ? message : ERROR_UNKNOWN_ERROR;
         Logger.error(TAG, message, exception);
         call.reject(message);
+    }
+
+    private void rejectCallAsUnavailable(@NonNull PluginCall call) {
+        call.unavailable("This method is not available on this device.");
     }
 }

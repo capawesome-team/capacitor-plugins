@@ -7,6 +7,9 @@ export interface HapticsPlugin {
    *
    * On Android, the impact style is mapped to a best-effort vibration effect.
    *
+   * On a device without haptic feedback, this method rejects with
+   * `UNAVAILABLE`. Use `isAvailable()` to check for it.
+   *
    * @since 0.1.0
    */
   impact(options?: ImpactOptions): Promise<void>;
@@ -29,6 +32,9 @@ export interface HapticsPlugin {
    * On Android, the notification type is mapped to a best-effort vibration
    * effect.
    *
+   * On a device without haptic feedback, this method rejects with
+   * `UNAVAILABLE`. Use `isAvailable()` to check for it.
+   *
    * @since 0.1.0
    */
   notification(options?: NotificationOptions): Promise<void>;
@@ -38,6 +44,9 @@ export interface HapticsPlugin {
    * In contrast to the other methods, this method does not use the vibrator
    * but the semantic haptic feedback constants of the Android view system.
    * This respects the user's haptic feedback settings.
+   *
+   * On a device without haptic feedback, this method rejects with
+   * `UNAVAILABLE`. Use `isAvailable()` to check for it.
    *
    * Only available on Android.
    *
@@ -57,6 +66,9 @@ export interface HapticsPlugin {
    *
    * A primitive the device does not support is played as `Click`.
    *
+   * On a device without haptic feedback, this method rejects with
+   * `UNAVAILABLE`. Use `isAvailable()` to check for it.
+   *
    * Only available on Android 12+. This requires a device with haptic
    * primitive support. Otherwise, the call rejects as unavailable.
    *
@@ -67,9 +79,7 @@ export interface HapticsPlugin {
    * Play a custom haptic pattern composed of individual haptic events.
    *
    * On iOS, the pattern is played using Core Haptics with full support for
-   * intensity and sharpness. This requires a device with haptic event
-   * playback support (for example an iPhone with a Taptic Engine).
-   * Otherwise, the call rejects as unavailable.
+   * intensity and sharpness.
    *
    * On Android, the pattern is played using vibration effects. Intensity is
    * only respected on devices with amplitude control. On Android 12+, a
@@ -78,6 +88,9 @@ export interface HapticsPlugin {
    * feedback setting.
    *
    * On the web, the pattern is approximated using the Vibration API.
+   *
+   * On a device without haptic feedback, this method rejects with
+   * `UNAVAILABLE`. Use `isAvailable()` to check for it.
    *
    * @since 0.1.0
    */
@@ -89,6 +102,9 @@ export interface HapticsPlugin {
    *
    * On the web, this method does nothing.
    *
+   * On a device without haptic feedback, this method rejects with
+   * `UNAVAILABLE`. Use `isAvailable()` to check for it.
+   *
    * @since 0.1.0
    */
   selectionChanged(): Promise<void>;
@@ -97,7 +113,10 @@ export interface HapticsPlugin {
    *
    * Call this method when the user finishes a selection interaction.
    *
-   * On the web, this method does nothing.
+   * On Android and the web, this method does nothing.
+   *
+   * On a device without haptic feedback, this method rejects with
+   * `UNAVAILABLE`. Use `isAvailable()` to check for it.
    *
    * @since 0.1.0
    */
@@ -109,13 +128,19 @@ export interface HapticsPlugin {
    * example when a picker starts scrolling. It prepares the haptic hardware
    * to reduce the latency of subsequent `selectionChanged()` calls.
    *
-   * On the web, this method does nothing.
+   * On Android and the web, this method does nothing.
+   *
+   * On a device without haptic feedback, this method rejects with
+   * `UNAVAILABLE`. Use `isAvailable()` to check for it.
    *
    * @since 0.1.0
    */
   selectionStart(): Promise<void>;
   /**
    * Vibrate the device.
+   *
+   * On a device without haptic feedback, this method rejects with
+   * `UNAVAILABLE`. Use `isAvailable()` to check for it.
    *
    * @since 0.1.0
    */

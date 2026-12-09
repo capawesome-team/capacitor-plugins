@@ -31,15 +31,22 @@ export class ScreenOrientationWeb
   }
 
   public async lock(options: LockOptions): Promise<void> {
-    if (!this.isSupported) {
+    if (!this.isSupported || !('lock' in screen.orientation)) {
       this.throwUnsupportedError();
     }
     const type = options?.type ?? screen.orientation.type;
-    await screen.orientation.lock(type);
+    try {
+      await screen.orientation.lock(type);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'NotSupportedError') {
+        this.throwUnsupportedError();
+      }
+      throw error;
+    }
   }
 
   public async unlock(): Promise<void> {
-    if (!this.isSupported) {
+    if (!this.isSupported || !('unlock' in screen.orientation)) {
       this.throwUnsupportedError();
     }
     screen.orientation.unlock();
@@ -70,8 +77,6 @@ export class ScreenOrientationWeb
   };
 
   private throwUnsupportedError(): never {
-    throw this.unavailable(
-      'Screen Orientation API not available in this browser.',
-    );
+    throw this.unavailable('This method is not available on this device.');
   }
 }

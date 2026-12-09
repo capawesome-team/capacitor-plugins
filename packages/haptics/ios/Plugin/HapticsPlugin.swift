@@ -26,6 +26,10 @@ public class HapticsPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func impact(_ call: CAPPluginCall) {
+        guard implementation?.supportsHaptics() == true else {
+            rejectCallAsUnavailable(call)
+            return
+        }
         do {
             let options = try ImpactOptions(call)
             implementation?.impact(options, completion: { error in
@@ -51,6 +55,10 @@ public class HapticsPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func notification(_ call: CAPPluginCall) {
+        guard implementation?.supportsHaptics() == true else {
+            rejectCallAsUnavailable(call)
+            return
+        }
         do {
             let options = try NotificationOptions(call)
             implementation?.notification(options, completion: { error in
@@ -93,6 +101,10 @@ public class HapticsPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func selectionChanged(_ call: CAPPluginCall) {
+        guard implementation?.supportsHaptics() == true else {
+            rejectCallAsUnavailable(call)
+            return
+        }
         implementation?.selectionChanged(completion: { error in
             if let error = error {
                 self.rejectCall(call, error)
@@ -103,6 +115,10 @@ public class HapticsPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func selectionEnd(_ call: CAPPluginCall) {
+        guard implementation?.supportsHaptics() == true else {
+            rejectCallAsUnavailable(call)
+            return
+        }
         implementation?.selectionEnd(completion: { error in
             if let error = error {
                 self.rejectCall(call, error)
@@ -113,6 +129,10 @@ public class HapticsPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func selectionStart(_ call: CAPPluginCall) {
+        guard implementation?.supportsHaptics() == true else {
+            rejectCallAsUnavailable(call)
+            return
+        }
         implementation?.selectionStart(completion: { error in
             if let error = error {
                 self.rejectCall(call, error)
@@ -123,6 +143,10 @@ public class HapticsPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func vibrate(_ call: CAPPluginCall) {
+        guard implementation?.supportsHaptics() == true else {
+            rejectCallAsUnavailable(call)
+            return
+        }
         implementation?.vibrate(completion: { error in
             if let error = error {
                 self.rejectCall(call, error)

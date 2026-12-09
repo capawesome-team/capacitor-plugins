@@ -272,8 +272,6 @@ addListener(eventName: 'measurement', listenerFunc: (event: MeasurementEvent) =>
 
 Called when a new measurement is available.
 
-Only available on Android and iOS.
-
 | Param              | Type                                                                    |
 | ------------------ | ----------------------------------------------------------------------- |
 | **`eventName`**    | <code>'measurement'</code>                                              |

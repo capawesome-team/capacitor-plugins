@@ -14,8 +14,7 @@ import UIKit
     }
 
     @objc public func isAvailable() -> IsAvailableResult {
-        let available = UIApplication.shared.supportsAlternateIcons
-        return IsAvailableResult(available: available)
+        return IsAvailableResult(available: supportsAlternateIcons())
     }
 
     @objc public func resetIcon(completion: @escaping (Error?) -> Void) {
@@ -24,6 +23,10 @@ import UIKit
 
     @objc public func setIcon(_ options: SetIconOptions, completion: @escaping (Error?) -> Void) {
         setAlternateIconName(options.icon, failure: CustomError.iconNotFound, completion: completion)
+    }
+
+    @objc public func supportsAlternateIcons() -> Bool {
+        return UIApplication.shared.supportsAlternateIcons
     }
 
     private func setAlternateIconName(_ name: String?, failure: CustomError, completion: @escaping (Error?) -> Void) {
