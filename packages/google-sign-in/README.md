@@ -451,6 +451,7 @@ Google Play services reports this as a cancellation, but the plugin rejects the 
 
 ## Related Plugins
 
+- [Android Restore Credentials](https://capawesome.io/docs/sdks/capacitor/android-restore-credentials/): Sign users in again on a new Android device without any interaction.
 - [Apple Sign-In](https://capawesome.io/docs/sdks/capacitor/apple-sign-in/): Sign in users with their Apple account.
 - [Facebook Sign-In](https://capawesome.io/docs/sdks/capacitor/facebook-sign-in/): Sign in users with their Facebook account.
 - [OAuth](https://capawesome.io/docs/sdks/capacitor/oauth/): Communicate with any OAuth 2.0 and OpenID Connect provider.
