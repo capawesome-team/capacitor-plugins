@@ -86,9 +86,12 @@ public class Passkeys {
         );
     }
 
+    public boolean isAndroidVersionSupported() {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.P;
+    }
+
     public void isAvailable(@NonNull NonEmptyResultCallback<IsAvailableResult> callback) {
-        boolean available = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P;
-        IsAvailableResult result = new IsAvailableResult(available);
+        IsAvailableResult result = new IsAvailableResult(isAndroidVersionSupported());
         callback.success(result);
     }
 
@@ -143,7 +146,7 @@ public class Passkeys {
         if (
             exception instanceof CreateCredentialProviderConfigurationException || exception instanceof CreateCredentialUnsupportedException
         ) {
-            return new CustomException("NOT_SUPPORTED", message);
+            return CustomExceptions.UNAVAILABLE;
         }
         return new CustomException("CREATE_FAILED", message);
     }
@@ -166,7 +169,7 @@ public class Passkeys {
             return new CustomException("DOMAIN_NOT_ASSOCIATED", message);
         }
         if (exception instanceof GetCredentialProviderConfigurationException || exception instanceof GetCredentialUnsupportedException) {
-            return new CustomException("NOT_SUPPORTED", message);
+            return CustomExceptions.UNAVAILABLE;
         }
         return new CustomException("GET_FAILED", message);
     }

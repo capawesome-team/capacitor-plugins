@@ -11,6 +11,7 @@ public class FilePickerPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "FilePickerPlugin"
     public let jsName = "FilePicker"
     public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "checkPermissions", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "convertHeicToJpeg", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "convertRawToJpeg", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "copyFile", returnType: CAPPluginReturnPromise),
@@ -18,7 +19,8 @@ public class FilePickerPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "pickImages", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "pickMedia", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "pickVideos", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "pickDirectory", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "pickDirectory", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "requestPermissions", returnType: CAPPluginReturnPromise)
     ]
     public let errorPathMissing = "path must be provided."
     public let errorFileNotExist = "File does not exist."
@@ -34,6 +36,10 @@ public class FilePickerPlugin: CAPPlugin, CAPBridgedPlugin {
 
     override public func load() {
         self.implementation = FilePicker(self)
+    }
+
+    @objc override public func checkPermissions(_ call: CAPPluginCall) {
+        rejectCallAsUnimplemented(call)
     }
 
     @objc func convertHeicToJpeg(_ call: CAPPluginCall) {
@@ -137,6 +143,10 @@ public class FilePickerPlugin: CAPPlugin, CAPBridgedPlugin {
         implementation?.openVideoPicker(limit: limit, skipTranscoding: skipTranscoding, ordered: ordered)
     }
 
+    @objc override public func requestPermissions(_ call: CAPPluginCall) {
+        rejectCallAsUnimplemented(call)
+    }
+
     @objc func notifyPickerDismissedListener() {
         notifyListeners(pickerDismissedEvent, data: nil)
     }
@@ -208,5 +218,9 @@ public class FilePickerPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         result["path"] = path
         savedCall.resolve(result)
+    }
+
+    private func rejectCallAsUnimplemented(_ call: CAPPluginCall) {
+        call.unimplemented("This method is not implemented on this platform.")
     }
 }

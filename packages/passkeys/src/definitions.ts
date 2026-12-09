@@ -583,7 +583,10 @@ export enum ErrorCode {
    */
   NoCredential = 'NO_CREDENTIAL',
   /**
-   * Passkeys are not supported on this device.
+   * The browser does not support the requested options, for example none of
+   * the requested algorithms.
+   *
+   * Only available on Web.
    *
    * @since 0.1.0
    */

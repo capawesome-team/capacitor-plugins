@@ -9,8 +9,5 @@ public class CustomExceptions {
     public static final CustomException HOUR_MISSING = new CustomException(null, "hour must be provided.");
     public static final CustomException MINUTE_INVALID = new CustomException(null, "minute must be between 0 and 59.");
     public static final CustomException MINUTE_MISSING = new CustomException(null, "minute must be provided.");
-    public static final CustomException NO_CLOCK_APP = new CustomException(
-        "NO_CLOCK_APP",
-        "No app that can handle alarms was found on the device."
-    );
+    public static final CustomException UNAVAILABLE = new CustomException("UNAVAILABLE", "This method is not available on this device.");
 }

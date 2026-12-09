@@ -2,12 +2,14 @@ package io.capawesome.capacitorjs.plugins.foregroundservice;
 
 import android.Manifest;
 import android.app.NotificationChannel;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import androidx.activity.result.ActivityResult;
+import androidx.annotation.NonNull;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -185,6 +187,8 @@ public class ForegroundServicePlugin extends Plugin {
             String packageName = getContext().getPackageName();
             Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + packageName));
             startActivityForResult(call, intent, REQUEST_MANAGE_OVERLAY_PERMISSION_CALLBACK_NAME);
+        } catch (ActivityNotFoundException exception) {
+            rejectCallAsUnavailable(call);
         } catch (Exception exception) {
             call.reject(exception.getMessage());
             Logger.error(ForegroundServicePlugin.TAG, exception.getMessage(), exception);
@@ -284,6 +288,10 @@ public class ForegroundServicePlugin extends Plugin {
         JSObject result = new JSObject();
         result.put("buttonId", buttonId);
         notifyListeners(BUTTON_CLICKED_EVENT, result);
+    }
+
+    private void rejectCallAsUnavailable(@NonNull PluginCall call) {
+        call.unavailable("This method is not available on this device.");
     }
 
     private static ForegroundServicePlugin getForegroundServicePluginInstance() {

@@ -11,9 +11,12 @@ import androidx.credentials.CustomCredential;
 import androidx.credentials.GetCredentialRequest;
 import androidx.credentials.GetCredentialResponse;
 import androidx.credentials.exceptions.ClearCredentialException;
+import androidx.credentials.exceptions.ClearCredentialProviderConfigurationException;
+import androidx.credentials.exceptions.ClearCredentialUnsupportedException;
 import androidx.credentials.exceptions.GetCredentialCancellationException;
 import androidx.credentials.exceptions.GetCredentialException;
 import androidx.credentials.exceptions.GetCredentialProviderConfigurationException;
+import androidx.credentials.exceptions.GetCredentialUnsupportedException;
 import androidx.credentials.exceptions.NoCredentialException;
 import com.google.android.gms.auth.api.identity.AuthorizationRequest;
 import com.google.android.gms.auth.api.identity.AuthorizationResult;
@@ -148,8 +151,11 @@ public class GoogleSignIn {
                             reservedCallback.error(CustomExceptions.SIGN_IN_CANCELED);
                         } else if (exception instanceof NoCredentialException) {
                             reservedCallback.error(CustomExceptions.NO_CREDENTIAL_AVAILABLE);
-                        } else if (exception instanceof GetCredentialProviderConfigurationException) {
-                            reservedCallback.error(CustomExceptions.PROVIDER_CONFIGURATION_ERROR);
+                        } else if (
+                            exception instanceof GetCredentialProviderConfigurationException ||
+                            exception instanceof GetCredentialUnsupportedException
+                        ) {
+                            reservedCallback.error(CustomExceptions.UNAVAILABLE);
                         } else {
                             reservedCallback.error(createCredentialException(exception.getType(), exception.getErrorMessage(), exception));
                         }
@@ -176,7 +182,14 @@ public class GoogleSignIn {
 
                 @Override
                 public void onError(@NonNull ClearCredentialException exception) {
-                    callback.error(createCredentialException(exception.getType(), exception.getErrorMessage(), exception));
+                    if (
+                        exception instanceof ClearCredentialProviderConfigurationException ||
+                        exception instanceof ClearCredentialUnsupportedException
+                    ) {
+                        callback.error(CustomExceptions.UNAVAILABLE);
+                    } else {
+                        callback.error(createCredentialException(exception.getType(), exception.getErrorMessage(), exception));
+                    }
                 }
             }
         );

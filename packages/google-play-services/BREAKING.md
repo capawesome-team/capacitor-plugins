@@ -37,3 +37,7 @@ dependencies {
 ### `isAvailable` on iOS and Web
 
 On iOS and Web, the `isAvailable` method now resolves with `available: false` instead of rejecting with `UNIMPLEMENTED`. If your app catches this error, read `available` instead. `Capacitor.isPluginAvailable('GooglePlayServices')` now returns `true` on iOS and Web. If your app uses it to find out whether the plugin works, check the platform with `Capacitor.getPlatform()` instead.
+
+### Error codes
+
+On Android, the `makeAvailable` method now rejects with `UNAVAILABLE` if Google Play Services is still missing, outdated or disabled when the user returns from the system dialog, or at once if the installation is invalid. Before, it rejected without a code. If your app handles this error, check for `UNAVAILABLE`.

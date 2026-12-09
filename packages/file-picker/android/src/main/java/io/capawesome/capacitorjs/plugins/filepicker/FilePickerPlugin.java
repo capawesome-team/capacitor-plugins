@@ -2,6 +2,7 @@ package io.capawesome.capacitorjs.plugins.filepicker;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -61,12 +62,12 @@ public class FilePickerPlugin extends Plugin {
 
     @PluginMethod
     public void convertHeicToJpeg(PluginCall call) {
-        call.unimplemented("Not implemented on Android.");
+        rejectCallAsUnimplemented(call);
     }
 
     @PluginMethod
     public void convertRawToJpeg(PluginCall call) {
-        call.unimplemented("Not implemented on Android.");
+        rejectCallAsUnimplemented(call);
     }
 
     @PluginMethod
@@ -112,6 +113,8 @@ public class FilePickerPlugin extends Plugin {
             }
 
             startActivityForResult(call, intent, "pickFilesResult");
+        } catch (ActivityNotFoundException exception) {
+            rejectCallAsUnavailable(call);
         } catch (Exception ex) {
             String message = ex.getMessage();
             Log.e(TAG, message);
@@ -129,6 +132,8 @@ public class FilePickerPlugin extends Plugin {
                     Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
             );
             startActivityForResult(call, intent, "pickDirectoryResult");
+        } catch (ActivityNotFoundException exception) {
+            rejectCallAsUnavailable(call);
         } catch (Exception ex) {
             String message = ex.getMessage();
             Log.e(TAG, message);
@@ -203,11 +208,21 @@ public class FilePickerPlugin extends Plugin {
             }
 
             startActivityForResult(call, intent, "pickFilesResult");
+        } catch (ActivityNotFoundException exception) {
+            rejectCallAsUnavailable(call);
         } catch (Exception ex) {
             String message = ex.getMessage();
             Log.e(TAG, message);
             call.reject(message);
         }
+    }
+
+    private void rejectCallAsUnavailable(@NonNull PluginCall call) {
+        call.unavailable("This method is not available on this device.");
+    }
+
+    private void rejectCallAsUnimplemented(@NonNull PluginCall call) {
+        call.unimplemented("This method is not implemented on this platform.");
     }
 
     @ActivityCallback

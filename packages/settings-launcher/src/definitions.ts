@@ -45,7 +45,7 @@ export interface OpenAndroidSettingsOptions {
  *
  * Some screens are not available on every device because manufacturers may
  * remove or replace them. In that case, the method rejects with the
- * `PAGE_NOT_SUPPORTED` error code.
+ * `UNAVAILABLE` error code.
  *
  * @since 0.1.0
  */
@@ -295,10 +295,4 @@ export enum ErrorCode {
    * @since 0.1.0
    */
   OpenFailed = 'OPEN_FAILED',
-  /**
-   * The requested settings screen is not supported on this device.
-   *
-   * @since 0.1.0
-   */
-  PageNotSupported = 'PAGE_NOT_SUPPORTED',
 }

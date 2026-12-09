@@ -33,3 +33,7 @@ dependencies {
     }
 }
 ```
+
+### Error codes
+
+On Android, the `getInstallReferrer` method now rejects with `UNAVAILABLE` instead of `FEATURE_NOT_SUPPORTED` if the Play Store app is missing or too old for the install referrer API. The `FEATURE_NOT_SUPPORTED` value has been removed from the `ErrorCode` enum. If your app checks for `FEATURE_NOT_SUPPORTED`, check for `UNAVAILABLE` instead.

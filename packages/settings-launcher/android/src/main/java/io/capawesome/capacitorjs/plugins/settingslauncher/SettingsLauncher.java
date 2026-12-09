@@ -29,7 +29,7 @@ public class SettingsLauncher {
         try {
             startIntent(intent);
         } catch (ActivityNotFoundException exception) {
-            throw CustomExceptions.PAGE_NOT_SUPPORTED;
+            throw CustomExceptions.UNAVAILABLE;
         } catch (Exception exception) {
             throw CustomExceptions.OPEN_FAILED;
         }
@@ -41,6 +41,8 @@ public class SettingsLauncher {
         intent.setData(Uri.fromParts("package", getContext().getPackageName(), null));
         try {
             startIntent(intent);
+        } catch (ActivityNotFoundException exception) {
+            throw CustomExceptions.UNAVAILABLE;
         } catch (Exception exception) {
             throw CustomExceptions.OPEN_FAILED;
         }
@@ -52,6 +54,8 @@ public class SettingsLauncher {
         intent.putExtra(Settings.EXTRA_APP_PACKAGE, getContext().getPackageName());
         try {
             startIntent(intent);
+        } catch (ActivityNotFoundException exception) {
+            throw CustomExceptions.UNAVAILABLE;
         } catch (Exception exception) {
             throw CustomExceptions.OPEN_FAILED;
         }
