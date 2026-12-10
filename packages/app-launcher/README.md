@@ -56,7 +56,7 @@ npx cap sync
 
 Starting with Android 11 (API level 30), apps must declare the packages and URL schemes they want to check or open in the [`<queries>`](https://developer.android.com/training/package-visibility) element of their `AndroidManifest.xml`.
 
-**If you do not add the corresponding `<queries>` entries, `canOpenUrl(...)` always resolves with `value: false` and `openUrl(...)` may reject with `UNAVAILABLE`.**
+**If you do not add the corresponding `<queries>` entries, `canOpenUrl(...)` always resolves with `value: false` and `openUrl(...)` may resolve with `completed: false`.**
 
 Add an entry for **every** package name and URL scheme you pass to the plugin. For example, to check and open the Gmail app (package name `com.google.android.gm`) and any `mailto:` URL, add the following to your `android/app/src/main/AndroidManifest.xml` before or after the `application` tag:
 
@@ -110,13 +110,14 @@ const canOpenUrl = async () => {
 
 ### Open an app
 
-Open another app with the given URL. On Android, the URL can also be a package name. On Android and iOS, the call rejects with `UNAVAILABLE` if no app can open the URL:
+Open another app with the given URL. On Android, the URL can also be a package name. The result tells you whether the app was opened successfully:
 
 ```typescript
 import { AppLauncher } from '@capawesome/capacitor-app-launcher';
 
 const openUrl = async () => {
-  await AppLauncher.openUrl({ url: 'mailto:' });
+  const { completed } = await AppLauncher.openUrl({ url: 'mailto:' });
+  return completed;
 };
 ```
 
@@ -171,9 +172,6 @@ openUrl(options: OpenUrlOptions) => Promise<OpenUrlResult>
 
 Open an app with the given URL.
 
-On **Android** and **iOS**, the call rejects with `UNAVAILABLE` if no app
-can open the URL.
-
 | Param         | Type                                                      |
 | ------------- | --------------------------------------------------------- |
 | **`options`** | <code><a href="#openurloptions">OpenUrlOptions</a></code> |
@@ -204,9 +202,9 @@ can open the URL.
 
 #### OpenUrlResult
 
-| Prop            | Type                 | Description                                                                                                                                                                                                         | Since |
-| --------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| **`completed`** | <code>boolean</code> | Whether or not the app was opened successfully. On **Android**, this is always `true`. On **iOS**, this is only `false` if the URL is not valid. On **Web**, this is `false` if the browser blocked the new window. | 0.1.0 |
+| Prop            | Type                 | Description                                     | Since |
+| --------------- | -------------------- | ----------------------------------------------- | ----- |
+| **`completed`** | <code>boolean</code> | Whether or not the app was opened successfully. | 0.1.0 |
 
 
 #### OpenUrlOptions
@@ -219,7 +217,7 @@ can open the URL.
 
 ## Migrating from `@capacitor/app-launcher`
 
-This plugin replaces the official `@capacitor/app-launcher` plugin. The methods and options are the same, so you only need to change the import and installation. One behavior is different, see below.
+This plugin is a drop-in replacement for the official `@capacitor/app-launcher` plugin. The API is identical, so you only need to change the import and installation.
 
 | `@capacitor/app-launcher`                    | App Launcher                                 |
 | -------------------------------------------- | -------------------------------------------- |
@@ -227,8 +225,6 @@ This plugin replaces the official `@capacitor/app-launcher` plugin. The methods 
 | `AppLauncher.openUrl({ url })`               | `AppLauncher.openUrl({ url })`               |
 
 On Android, the `url` may be a URL scheme or a package name for both `canOpenUrl(...)` and `openUrl(...)`.
-
-On Android and iOS, `openUrl(...)` rejects with `UNAVAILABLE` if no app can open the URL. The official plugin resolves with `completed: false` in this case.
 
 ## FAQ
 
@@ -250,7 +246,7 @@ Use `canOpenUrl(...)` with the app's URL scheme or, on Android, its package name
 
 ### How is this plugin different from the official `@capacitor/app-launcher` plugin?
 
-This plugin has the same methods and options, so you only need to change the import and installation. On Android and iOS, `openUrl(...)` rejects with `UNAVAILABLE` if no app can open the URL, where the official plugin resolves with `completed: false`. In addition, on Android the `url` may also be a package name for both `canOpenUrl(...)` and `openUrl(...)`. See the [migration section](#migrating-from-capacitorapp-launcher) for details.
+This plugin is a drop-in replacement with an identical API, so you only need to change the import and installation. In addition, on Android the `url` may also be a package name for both `canOpenUrl(...)` and `openUrl(...)`. See the [migration section](#migrating-from-capacitorapp-launcher) for details.
 
 ### Can I use this plugin with Ionic, React, Vue or Angular?
 

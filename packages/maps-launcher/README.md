@@ -61,7 +61,7 @@ The plugin declares the required [package visibility](https://developer.android.
 
 #### Application Queries Schemes
 
-To detect Google Maps and Waze, the following URL schemes must be added to the `LSApplicationQueriesSchemes` array in the `Info.plist` file of your app. Without them, `getAvailableApps(...)` does not list those apps, even if they are installed.
+To detect and launch Google Maps and Waze, the following URL schemes must be added to the `LSApplicationQueriesSchemes` array in the `Info.plist` file of your app. Without them, the plugin treats those apps as not installed: `getAvailableApps(...)` does not list them and `navigate(...)` rejects with the `UNAVAILABLE` error code, even if the app is installed.
 
 ```xml
 <key>LSApplicationQueriesSchemes</key>
@@ -214,8 +214,8 @@ Android, Apple Maps on iOS).
 
 If Google Maps or Waze is set in `app` but not installed, the call rejects
 with `UNAVAILABLE`, the `ExceptionCode.Unavailable` code of
-`@capacitor/core`. This also happens if no app on the device can handle
-the request.
+`@capacitor/core`. On Android, this also happens if no app on the device
+can handle the request.
 
 Only available on Android and iOS.
 
@@ -327,7 +327,7 @@ It launches turn-by-turn navigation in Google Maps, Apple Maps, and Waze from a 
 
 ### Why are Google Maps and Waze reported as unavailable on iOS?
 
-To detect Google Maps and Waze on iOS, the `comgooglemaps` and `waze` URL schemes must be added to the `LSApplicationQueriesSchemes` array in the `Info.plist` file of your app. Without them, `getAvailableApps` does not list those apps, even if they are installed. See the [Installation](#installation) section for details.
+To detect and launch Google Maps and Waze on iOS, the `comgooglemaps` and `waze` URL schemes must be added to the `LSApplicationQueriesSchemes` array in the `Info.plist` file of your app. Without them, the plugin treats those apps as not installed: `getAvailableApps` does not list them and `navigate` rejects with the `UNAVAILABLE` error code, even if the app is installed. See the [Installation](#installation) section for details.
 
 ### What happens if I do not specify a navigation app?
 

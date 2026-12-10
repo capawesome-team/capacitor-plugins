@@ -114,7 +114,7 @@ import UIKit
     private func open(_ url: URL, completion: @escaping (Error?) -> Void) {
         DispatchQueue.main.async {
             UIApplication.shared.open(url, options: [:]) { success in
-                completion(success ? nil : CustomError.unavailable)
+                completion(success ? nil : CustomError.launchFailed)
             }
         }
     }
@@ -145,6 +145,10 @@ import UIKit
     }
 
     private func openGoogleMaps(_ options: NavigateOptions, completion: @escaping (Error?) -> Void) {
+        guard canOpen(Self.schemeGoogleMaps) else {
+            completion(CustomError.unavailable)
+            return
+        }
         var queryItems = [URLQueryItem(name: "daddr", value: formatDestination(options.destination))]
         if let start = options.start {
             queryItems.append(URLQueryItem(name: "saddr", value: formatDestination(start)))
@@ -158,6 +162,10 @@ import UIKit
     }
 
     private func openWaze(_ options: NavigateOptions, completion: @escaping (Error?) -> Void) {
+        guard canOpen(Self.schemeWaze) else {
+            completion(CustomError.unavailable)
+            return
+        }
         var queryItems: [URLQueryItem] = []
         if let coordinate = options.destination.coordinate {
             queryItems.append(URLQueryItem(name: "ll", value: "\(coordinate.latitude),\(coordinate.longitude)"))

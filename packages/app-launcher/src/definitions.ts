@@ -19,9 +19,6 @@ export interface AppLauncherPlugin {
   /**
    * Open an app with the given URL.
    *
-   * On **Android** and **iOS**, the call rejects with `UNAVAILABLE` if no app
-   * can open the URL.
-   *
    * @since 0.1.0
    */
   openUrl(options: OpenUrlOptions): Promise<OpenUrlResult>;
@@ -85,10 +82,6 @@ export interface OpenUrlOptions {
 export interface OpenUrlResult {
   /**
    * Whether or not the app was opened successfully.
-   *
-   * On **Android**, this is always `true`. On **iOS**, this is only `false`
-   * if the URL is not valid. On **Web**, this is `false` if the browser
-   * blocked the new window.
    *
    * @since 0.1.0
    * @example true

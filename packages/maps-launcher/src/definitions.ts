@@ -32,8 +32,8 @@ export interface MapsLauncherPlugin {
    *
    * If Google Maps or Waze is set in `app` but not installed, the call rejects
    * with `UNAVAILABLE`, the `ExceptionCode.Unavailable` code of
-   * `@capacitor/core`. This also happens if no app on the device can handle
-   * the request.
+   * `@capacitor/core`. On Android, this also happens if no app on the device
+   * can handle the request.
    *
    * Only available on Android and iOS.
    *
@@ -202,8 +202,7 @@ export enum ErrorCode {
    */
   AppNotAvailable = 'APP_NOT_AVAILABLE',
   /**
-   * The navigation app could not be launched because no valid URL could be
-   * built from the options.
+   * The navigation app could not be launched.
    *
    * Only available on iOS.
    *
