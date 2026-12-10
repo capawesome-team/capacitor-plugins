@@ -236,29 +236,6 @@ import MobileCoreServices
         return mimeType.hasPrefix("video")
     }
 
-    private func saveTemporaryFile(_ itemProvider: NSItemProvider, completion: @escaping (_ url: URL?, _ errorMessage: String?) -> Void) {
-        let typeIdentifiers = [UTType.movie.identifier, UTType.image.identifier]
-        guard let typeIdentifier = typeIdentifiers.first(where: { itemProvider.hasItemConformingToTypeIdentifier($0) }) else {
-            completion(nil, plugin?.errorUnsupportedFileTypeIdentifier)
-            return
-        }
-        itemProvider.loadFileRepresentation(forTypeIdentifier: typeIdentifier, completionHandler: { url, error in
-            if let error = error {
-                completion(nil, error.localizedDescription)
-                return
-            }
-            guard let url = url else {
-                completion(nil, self.plugin?.errorUnknown)
-                return
-            }
-            do {
-                completion(try self.saveTemporaryFile(url), nil)
-            } catch {
-                completion(nil, self.plugin?.errorTemporaryCopyFailed)
-            }
-        })
-    }
-
     private func saveTemporaryFile(_ sourceUrl: URL) throws -> URL {
         let directory = try self.createUniqueTemporaryDirectory()
         let targetUrl = directory.appendingPathComponent(sourceUrl.lastPathComponent)
@@ -334,17 +311,54 @@ extension FilePicker: PHPickerViewControllerDelegate {
         var errorMessage: String?
         let dispatchGroup = DispatchGroup()
         for (index, result) in results.enumerated() {
-            dispatchGroup.enter()
-            saveTemporaryFile(result.itemProvider, completion: { url, message in
-                // The files are loaded on several threads at once, so only the main thread writes the result.
-                DispatchQueue.main.async {
-                    temporaryUrls[index] = url
-                    if let message = message {
-                        errorMessage = message
+            if errorMessage != nil {
+                break
+            }
+            if result.itemProvider.hasItemConformingToTypeIdentifier(UTType.movie.identifier) {
+                dispatchGroup.enter()
+                result.itemProvider.loadFileRepresentation(forTypeIdentifier: UTType.movie.identifier, completionHandler: { url, error in
+                    defer {
+                        dispatchGroup.leave()
                     }
-                    dispatchGroup.leave()
-                }
-            })
+                    if let error = error {
+                        errorMessage = error.localizedDescription
+                        return
+                    }
+                    guard let url = url else {
+                        errorMessage = self.plugin?.errorUnknown
+                        return
+                    }
+                    do {
+                        let temporaryUrl = try self.saveTemporaryFile(url)
+                        temporaryUrls[index] = temporaryUrl
+                    } catch {
+                        errorMessage = self.plugin?.errorTemporaryCopyFailed
+                    }
+                })
+            } else if result.itemProvider.hasItemConformingToTypeIdentifier(UTType.image.identifier) {
+                dispatchGroup.enter()
+                result.itemProvider.loadFileRepresentation(forTypeIdentifier: UTType.image.identifier, completionHandler: { url, error in
+                    defer {
+                        dispatchGroup.leave()
+                    }
+                    if let error = error {
+                        errorMessage = error.localizedDescription
+                        return
+                    }
+                    guard let url = url else {
+                        errorMessage = self.plugin?.errorUnknown
+                        return
+                    }
+                    do {
+                        let temporaryUrl = try self.saveTemporaryFile(url)
+                        temporaryUrls[index] = temporaryUrl
+                    } catch {
+                        errorMessage = self.plugin?.errorTemporaryCopyFailed
+                    }
+                })
+            } else {
+                errorMessage = self.plugin?.errorUnsupportedFileTypeIdentifier
+            }
         }
         dispatchGroup.notify(queue: .main) {
             if let errorMessage = errorMessage {
