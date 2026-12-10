@@ -290,7 +290,10 @@ export enum AndroidSettingsPage {
  */
 export enum ErrorCode {
   /**
-   * The settings screen could not be opened.
+   * An unexpected error occurred while opening the settings screen.
+   *
+   * A screen that the device does not have or that could not be opened
+   * gives `UNAVAILABLE` instead.
    *
    * @since 0.1.0
    */

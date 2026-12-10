@@ -116,8 +116,7 @@ Open another app with the given URL. On Android, the URL can also be a package n
 import { AppLauncher } from '@capawesome/capacitor-app-launcher';
 
 const openUrl = async () => {
-  const { completed } = await AppLauncher.openUrl({ url: 'mailto:' });
-  return completed;
+  await AppLauncher.openUrl({ url: 'mailto:' });
 };
 ```
 
