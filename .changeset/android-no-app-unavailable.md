@@ -1,6 +1,4 @@
 ---
-'@capawesome/capacitor-android-intent-launcher': minor
-'@capawesome/capacitor-sms-composer': minor
 '@capawesome/capacitor-system-webview': minor
 ---
 

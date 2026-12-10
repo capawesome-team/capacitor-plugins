@@ -1,5 +1,6 @@
 ---
 '@capawesome/capacitor-mail-composer': patch
+'@capawesome/capacitor-sms-composer': patch
 '@capawesome/capacitor-wallet': patch
 ---
 

@@ -155,6 +155,12 @@ export interface CanResolveActivityResult {
  */
 export enum ErrorCode {
   /**
+   * No activity was found that can handle the intent.
+   *
+   * @since 0.1.0
+   */
+  ActivityNotFound = 'ACTIVITY_NOT_FOUND',
+  /**
    * The activity could not be started.
    *
    * @since 0.1.0

@@ -66,7 +66,7 @@ public class AndroidIntentLauncherPlugin extends Plugin {
         try {
             startActivityForResult(call, intent, "handleStartActivityResult");
         } catch (ActivityNotFoundException exception) {
-            rejectCallAsUnavailable(call);
+            rejectCall(call, CustomExceptions.ACTIVITY_NOT_FOUND);
         } catch (Exception exception) {
             rejectCall(call, CustomExceptions.START_FAILED);
         }
@@ -91,10 +91,6 @@ public class AndroidIntentLauncherPlugin extends Plugin {
         }
         Logger.error(TAG, message, exception);
         call.reject(message, code);
-    }
-
-    private void rejectCallAsUnavailable(@NonNull PluginCall call) {
-        call.unavailable("This method is not available on this device.");
     }
 
     private void resolveCall(@NonNull PluginCall call, @Nullable Result result) {
