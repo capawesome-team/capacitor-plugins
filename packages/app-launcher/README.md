@@ -220,7 +220,7 @@ can open the URL.
 
 ## Migrating from `@capacitor/app-launcher`
 
-This plugin is a drop-in replacement for the official `@capacitor/app-launcher` plugin. The API is identical, so you only need to change the import and installation.
+This plugin replaces the official `@capacitor/app-launcher` plugin. The methods and options are the same, so you only need to change the import and installation. One behavior is different, see below.
 
 | `@capacitor/app-launcher`                    | App Launcher                                 |
 | -------------------------------------------- | -------------------------------------------- |
@@ -251,7 +251,7 @@ Use `canOpenUrl(...)` with the app's URL scheme or, on Android, its package name
 
 ### How is this plugin different from the official `@capacitor/app-launcher` plugin?
 
-This plugin is a drop-in replacement with an identical API, so you only need to change the import and installation. In addition, on Android the `url` may also be a package name for both `canOpenUrl(...)` and `openUrl(...)`. See the [migration section](#migrating-from-capacitorapp-launcher) for details.
+This plugin has the same methods and options, so you only need to change the import and installation. On Android and iOS, `openUrl(...)` rejects with `UNAVAILABLE` if no app can open the URL, where the official plugin resolves with `completed: false`. In addition, on Android the `url` may also be a package name for both `canOpenUrl(...)` and `openUrl(...)`. See the [migration section](#migrating-from-capacitorapp-launcher) for details.
 
 ### Can I use this plugin with Ionic, React, Vue or Angular?
 
