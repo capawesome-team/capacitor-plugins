@@ -93,8 +93,8 @@ export enum ErrorCode {
   FeatureNotSupported = 'FEATURE_NOT_SUPPORTED',
   /**
    * The Play Store install referrer service is currently unavailable, for
-   * example because the Play Store app is missing or outdated. The request can
-   * be retried later.
+   * example because the connection to the service was blocked or lost. The
+   * request can be retried later.
    *
    * @since 0.1.0
    */

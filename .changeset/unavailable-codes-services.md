@@ -1,7 +1,5 @@
 ---
-'@capawesome/capacitor-app-review': major
 '@capawesome/capacitor-app-update': major
-'@capawesome-team/capacitor-file-opener': major
 '@capawesome/capacitor-file-picker': major
 '@capawesome/capacitor-managed-configurations': major
 '@capawesome/capacitor-passkeys': major
