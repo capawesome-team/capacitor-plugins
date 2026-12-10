@@ -76,7 +76,7 @@ The following examples show how to set up the SDK, identify the user, set user a
 
 ### Set up the SDK
 
-Set up the Formbricks SDK with the URL of your Formbricks instance and the environment ID of your Formbricks project. This method must be called before any other method:
+Set up the Formbricks SDK with the URL of your Formbricks instance and the ID of your Formbricks workspace. This method must be called before any other method:
 
 ```typescript
 import { Formbricks } from '@capawesome/capacitor-formbricks';
@@ -84,7 +84,7 @@ import { Formbricks } from '@capawesome/capacitor-formbricks';
 const setup = async () => {
   await Formbricks.setup({
     appUrl: 'https://app.formbricks.com',
-    environmentId: 'YOUR_ENVIRONMENT_ID',
+    workspaceId: 'YOUR_WORKSPACE_ID',
   });
 };
 ```
@@ -336,10 +336,10 @@ Track an action that may trigger a survey.
 
 #### SetupOptions
 
-| Prop                | Type                | Description                                    | Since |
-| ------------------- | ------------------- | ---------------------------------------------- | ----- |
-| **`appUrl`**        | <code>string</code> | The URL of your Formbricks instance.           | 0.1.0 |
-| **`environmentId`** | <code>string</code> | The environment ID of your Formbricks project. | 0.1.0 |
+| Prop              | Type                | Description                          | Since |
+| ----------------- | ------------------- | ------------------------------------ | ----- |
+| **`appUrl`**      | <code>string</code> | The URL of your Formbricks instance. | 0.1.0 |
+| **`workspaceId`** | <code>string</code> | The ID of your Formbricks workspace. | 0.2.0 |
 
 
 #### TrackOptions

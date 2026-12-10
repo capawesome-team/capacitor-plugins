@@ -36,7 +36,7 @@ class Formbricks(private val plugin: FormbricksPlugin) {
 
     fun setup(options: SetupOptions) {
         val fragmentManager: FragmentManager = plugin.activity.supportFragmentManager
-        val config = FormbricksConfig.Builder(options.appUrl, options.environmentId)
+        val config = FormbricksConfig.Builder(options.appUrl, options.workspaceId)
             .setFragmentManager(fragmentManager)
             .build()
         FormbricksSdk.setup(plugin.context, config)

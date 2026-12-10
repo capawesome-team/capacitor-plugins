@@ -3,7 +3,7 @@ import { Formbricks } from '@capawesome/capacitor-formbricks';
 window.testSetup = async () => {
   await Formbricks.setup({
     appUrl: 'https://app.formbricks.com',
-    environmentId: document.getElementById('environmentIdInput').value,
+    workspaceId: document.getElementById('workspaceIdInput').value,
   });
 };
 

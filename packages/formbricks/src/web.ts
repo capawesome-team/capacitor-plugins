@@ -35,7 +35,7 @@ export class FormbricksWeb extends WebPlugin implements FormbricksPlugin {
   async setup(options: SetupOptions): Promise<void> {
     await formbricks.setup({
       appUrl: options.appUrl,
-      environmentId: options.environmentId,
+      workspaceId: options.workspaceId,
     });
   }
 
