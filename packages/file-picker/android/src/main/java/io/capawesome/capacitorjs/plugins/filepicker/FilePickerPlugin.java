@@ -25,6 +25,8 @@ import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import org.json.JSONException;
 
 @CapacitorPlugin(
@@ -47,6 +49,9 @@ public class FilePickerPlugin extends Plugin {
     public static final String PERMISSION_ACCESS_MEDIA_LOCATION = "accessMediaLocation";
     public static final String PERMISSION_READ_EXTERNAL_STORAGE = "readExternalStorage";
     public static final String TAG = "FilePickerPlugin";
+
+    @NonNull
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     private FilePicker implementation;
 
@@ -225,18 +230,28 @@ public class FilePickerPlugin extends Plugin {
         call.unimplemented("This method is not implemented on this platform.");
     }
 
+    private void resolvePickFilesCall(@NonNull PluginCall call, @Nullable Intent data) {
+        try {
+            boolean readData = call.getBoolean("readData", false);
+            call.resolve(createPickFilesResult(data, readData));
+        } catch (Exception ex) {
+            String message = ex.getMessage();
+            Log.e(TAG, message);
+            call.reject(message);
+        }
+    }
+
     @ActivityCallback
     private void pickFilesResult(PluginCall call, ActivityResult result) {
         try {
             if (call == null) {
                 return;
             }
-            boolean readData = call.getBoolean("readData", false);
             int resultCode = result.getResultCode();
             switch (resultCode) {
                 case Activity.RESULT_OK:
-                    JSObject callResult = createPickFilesResult(result.getData(), readData);
-                    call.resolve(callResult);
+                    // Opening a picked file can block for a long time, for example while a cloud item is downloaded.
+                    executor.execute(() -> resolvePickFilesCall(call, result.getData()));
                     break;
                 case Activity.RESULT_CANCELED:
                     call.reject(ERROR_PICK_FILE_CANCELED);
