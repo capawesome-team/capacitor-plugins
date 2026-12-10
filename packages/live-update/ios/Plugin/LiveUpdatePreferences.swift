@@ -6,6 +6,7 @@ public class LiveUpdatePreferences: NSObject {
     private let blockedBundleIdsKey = "blockedBundleIds" // DO NOT CHANGE
     private let channelKey = "channel" // DO NOT CHANGE
     private let customIdKey = "customId" // DO NOT CHANGE
+    private let deviceIdKey = "deviceId" // DO NOT CHANGE
     private let lastVersionCodeKey = "lastVersionCode" // DO NOT CHANGE
     private let lastVersionNameKey = "lastVersionName" // DO NOT CHANGE
     private let pendingFailureKey = "pendingFailure" // DO NOT CHANGE
@@ -25,6 +26,10 @@ public class LiveUpdatePreferences: NSObject {
 
     public func getCustomId() -> String? {
         return UserDefaults.standard.string(forKey: applyPrefix(to: customIdKey))
+    }
+
+    public func getDeviceId() -> String? {
+        return UserDefaults.standard.string(forKey: applyPrefix(to: deviceIdKey))
     }
 
     public func getLastVersionCode() -> String? {
@@ -68,6 +73,11 @@ public class LiveUpdatePreferences: NSObject {
 
     public func setCustomId(_ value: String) {
         UserDefaults.standard.set(value, forKey: applyPrefix(to: customIdKey))
+        UserDefaults.standard.synchronize()
+    }
+
+    public func setDeviceId(_ value: String) {
+        UserDefaults.standard.set(value, forKey: applyPrefix(to: deviceIdKey))
         UserDefaults.standard.synchronize()
     }
 
