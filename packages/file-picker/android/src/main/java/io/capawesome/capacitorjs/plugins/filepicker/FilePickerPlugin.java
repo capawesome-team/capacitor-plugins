@@ -234,7 +234,8 @@ public class FilePickerPlugin extends Plugin {
         try {
             boolean readData = call.getBoolean("readData", false);
             call.resolve(createPickFilesResult(data, readData));
-        } catch (Exception ex) {
+        } catch (Exception | OutOfMemoryError ex) {
+            // `readData` loads the whole file into memory, which fails for a large file.
             String message = ex.getMessage();
             Log.e(TAG, message);
             call.reject(message);
