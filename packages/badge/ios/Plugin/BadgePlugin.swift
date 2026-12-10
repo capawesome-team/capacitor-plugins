@@ -19,6 +19,7 @@ public class BadgePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "increase", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "decrease", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "clear", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "isAvailable", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "isSupported", returnType: CAPPluginReturnPromise)
     ]
     private var implementation: Badge?
@@ -94,6 +95,13 @@ public class BadgePlugin: CAPPlugin, CAPBridgedPlugin {
             }
             self.resolveCall(call)
         })
+    }
+
+    @objc func isAvailable(_ call: CAPPluginCall) {
+        let isAvailable = implementation?.isSupported()
+        call.resolve([
+            "isAvailable": isAvailable ?? false
+        ])
     }
 
     @objc func isSupported(_ call: CAPPluginCall) {

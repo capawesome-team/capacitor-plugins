@@ -32,7 +32,15 @@ export interface IsAvailableResult {
   /**
    * Whether or not PDF annotation is available on this device.
    *
+   * @since 0.2.0
+   * @example true
+   */
+  isAvailable: boolean;
+  /**
+   * Deprecated alias for `isAvailable`.
+   *
    * @since 0.1.0
+   * @deprecated Use `isAvailable` instead.
    * @example true
    */
   available: boolean;

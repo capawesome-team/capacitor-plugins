@@ -36,7 +36,7 @@ dependencies {
 
 ### `isAvailable` on Web
 
-On Web, the `isAvailable` method now resolves with `available: false` instead of rejecting with `UNIMPLEMENTED`. If your app catches this error, read `available` instead.
+On Web, the `isAvailable` method now resolves with `isAvailable: false` instead of rejecting with `UNIMPLEMENTED`. If your app catches this error, read `isAvailable` instead.
 
 ### Error codes
 

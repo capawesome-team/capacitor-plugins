@@ -29,7 +29,8 @@ export class HapticsWeb extends WebPlugin implements HapticsPlugin {
   }
 
   async isAvailable(): Promise<IsAvailableResult> {
-    return { available: this.isVibrationSupported() };
+    const isAvailable = this.isVibrationSupported();
+    return { isAvailable, available: isAvailable };
   }
 
   async notification(options?: NotificationOptions): Promise<void> {

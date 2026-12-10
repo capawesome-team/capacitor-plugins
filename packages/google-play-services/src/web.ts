@@ -10,6 +10,6 @@ export class GooglePlayServicesWeb
   implements Pick<GooglePlayServicesPlugin, 'isAvailable'>
 {
   async isAvailable(): Promise<IsAvailableResult> {
-    return { available: false };
+    return { isAvailable: false, available: false };
   }
 }

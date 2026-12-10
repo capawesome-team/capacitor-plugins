@@ -70,7 +70,14 @@ export interface IsAvailableResult {
   /**
    * Whether the gyroscope sensor is available on the device.
    *
+   * @since 0.2.0
+   */
+  isAvailable: boolean;
+  /**
+   * Deprecated alias for `isAvailable`.
+   *
    * @since 0.1.0
+   * @deprecated Use `isAvailable` instead.
    */
   available: boolean;
 }

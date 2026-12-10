@@ -10,8 +10,8 @@ document.addEventListener('DOMContentLoaded', () => {
     console.log('heading:', heading);
   });
   document.querySelector('#isAvailable').addEventListener('click', async () => {
-    const { available } = await Compass.isAvailable();
-    console.log('available:', available);
+    const { isAvailable } = await Compass.isAvailable();
+    console.log('isAvailable:', isAvailable);
   });
   document
     .querySelector('#startHeadingUpdates')

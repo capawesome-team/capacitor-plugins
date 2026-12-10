@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
     console.log('keptAwake:', keptAwake);
   });
   document.querySelector('#isAvailable').addEventListener('click', async () => {
-    const { available } = await KeepAwake.isAvailable();
-    console.log('available:', available);
+    const { isAvailable } = await KeepAwake.isAvailable();
+    console.log('isAvailable:', isAvailable);
   });
 });

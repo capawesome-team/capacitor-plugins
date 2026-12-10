@@ -8,7 +8,7 @@ import type {
 
 export class PdfAnnotatorWeb extends WebPlugin implements PdfAnnotatorPlugin {
   async isAvailable(): Promise<IsAvailableResult> {
-    return { available: false };
+    return { isAvailable: false, available: false };
   }
 
   async open(): Promise<OpenResult> {

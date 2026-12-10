@@ -9,6 +9,7 @@ import Capacitor
 
     public func toJSObject() -> AnyObject {
         var result = JSObject()
+        result["isAvailable"] = available
         result["available"] = available
         return result as AnyObject
     }

@@ -23,7 +23,7 @@ export class AppIntegrityWeb extends WebPlugin implements AppIntegrityPlugin {
   }
 
   async isAvailable(): Promise<IsAvailableResult> {
-    return { available: false };
+    return { isAvailable: false, available: false };
   }
 
   async prepareIntegrityToken(): Promise<void> {

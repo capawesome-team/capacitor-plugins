@@ -84,8 +84,8 @@ Before creating an alarm, check if alarms are available on the device. On Androi
 import { Alarm } from '@capawesome/capacitor-alarm';
 
 const isAvailable = async () => {
-  const { available } = await Alarm.isAvailable();
-  return available;
+  const { isAvailable } = await Alarm.isAvailable();
+  return isAvailable;
 };
 ```
 
@@ -426,9 +426,10 @@ Only available on Android and iOS.
 
 #### IsAvailableResult
 
-| Prop            | Type                 | Description                                         | Since |
-| --------------- | -------------------- | --------------------------------------------------- | ----- |
-| **`available`** | <code>boolean</code> | Whether or not alarms are available on this device. | 0.1.0 |
+| Prop              | Type                 | Description                                         | Since |
+| ----------------- | -------------------- | --------------------------------------------------- | ----- |
+| **`isAvailable`** | <code>boolean</code> | Whether or not alarms are available on this device. | 0.2.0 |
+| **`available`**   | <code>boolean</code> | Deprecated alias for `isAvailable`.                 | 0.1.0 |
 
 
 ### Type Aliases

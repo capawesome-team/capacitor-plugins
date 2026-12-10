@@ -47,9 +47,9 @@ export class GyroscopeWeb extends WebPlugin implements GyroscopePlugin {
   }
 
   async isAvailable(): Promise<IsAvailableResult> {
-    let available = false;
+    let isAvailable = false;
     if (!this._isAvailable) {
-      return { available };
+      return { isAvailable, available: isAvailable };
     }
     // According to an article on Chrome Developers (https://developer.chrome.com/docs/capabilities/web-apis/generic-sensor#feature-detection)
     // we also need to connect to the sensor for an actual meaningful feature detection
@@ -58,12 +58,12 @@ export class GyroscopeWeb extends WebPlugin implements GyroscopePlugin {
       await new Promise<void>(resolve => {
         gyroscope.onerror = (event: any) => {
           console.error(event);
-          available = false;
+          isAvailable = false;
           gyroscope.stop();
           resolve();
         };
         gyroscope.onreading = () => {
-          available = true;
+          isAvailable = true;
           gyroscope.stop();
           resolve();
         };
@@ -71,9 +71,9 @@ export class GyroscopeWeb extends WebPlugin implements GyroscopePlugin {
       });
     } catch (error: any) {
       console.error(error);
-      available = false;
+      isAvailable = false;
     }
-    return { available };
+    return { isAvailable, available: isAvailable };
   }
 
   async requestPermissions(): Promise<PermissionStatus> {

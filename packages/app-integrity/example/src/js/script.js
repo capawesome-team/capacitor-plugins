@@ -23,8 +23,8 @@ const createChallenge = () => {
 
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelector('#isAvailable').addEventListener('click', async () => {
-    const { available } = await AppIntegrity.isAvailable();
-    console.log('available:', available);
+    const { isAvailable } = await AppIntegrity.isAvailable();
+    console.log('isAvailable:', isAvailable);
   });
   document
     .querySelector('#prepareIntegrityToken')

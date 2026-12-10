@@ -336,7 +336,15 @@ export interface IsAvailableResult {
   /**
    * Whether or not passkeys are available on this device.
    *
+   * @since 9.0.0
+   * @example true
+   */
+  isAvailable: boolean;
+  /**
+   * Deprecated alias for `isAvailable`.
+   *
    * @since 0.1.0
+   * @deprecated Use `isAvailable` instead.
    * @example true
    */
   available: boolean;

@@ -41,8 +41,8 @@ document.addEventListener('DOMContentLoaded', () => {
   document
     .querySelector('#is-available')
     .addEventListener('click', async () => {
-      const { available } = await PdfAnnotator.isAvailable();
-      setResult(`Available: ${available}`);
+      const { isAvailable } = await PdfAnnotator.isAvailable();
+      setResult(`Available: ${isAvailable}`);
     });
   document.querySelector('#open').addEventListener('click', async () => {
     await annotate(await getSampleFilePath());

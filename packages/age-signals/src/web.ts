@@ -27,7 +27,7 @@ export class AgeSignalsWeb extends WebPlugin implements AgeSignalsPlugin {
   }
 
   async isAvailable(): Promise<IsAvailableResult> {
-    return { available: false };
+    return { isAvailable: false, available: false };
   }
 
   async requestAgeRange(

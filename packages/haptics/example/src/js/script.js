@@ -2,8 +2,8 @@ import { Haptics } from '@capawesome/capacitor-haptics';
 
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelector('#isAvailable').addEventListener('click', async () => {
-    const { available } = await Haptics.isAvailable();
-    window.alert(`Haptics available: ${available}`);
+    const { isAvailable } = await Haptics.isAvailable();
+    window.alert(`Haptics available: ${isAvailable}`);
   });
   document.querySelector('#impact').addEventListener('click', async () => {
     const style = document.querySelector('#impactStyle').value;

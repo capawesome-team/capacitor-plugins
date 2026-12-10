@@ -82,8 +82,8 @@ Check whether the device supports haptic feedback before using the other methods
 import { Haptics, ImpactStyle } from '@capawesome/capacitor-haptics';
 
 const impactIfAvailable = async () => {
-  const { available } = await Haptics.isAvailable();
-  if (!available) {
+  const { isAvailable } = await Haptics.isAvailable();
+  if (!isAvailable) {
     return;
   }
   await Haptics.impact({ style: ImpactStyle.Medium });
@@ -490,9 +490,10 @@ On a device without haptic feedback, this method rejects with
 
 #### IsAvailableResult
 
-| Prop            | Type                 | Description                                                | Since |
-| --------------- | -------------------- | ---------------------------------------------------------- | ----- |
-| **`available`** | <code>boolean</code> | Whether or not haptic feedback is available on the device. | 0.1.0 |
+| Prop              | Type                 | Description                                                | Since |
+| ----------------- | -------------------- | ---------------------------------------------------------- | ----- |
+| **`isAvailable`** | <code>boolean</code> | Whether or not haptic feedback is available on the device. | 0.3.0 |
+| **`available`**   | <code>boolean</code> | Deprecated alias for `isAvailable`.                        | 0.1.0 |
 
 
 #### NotificationOptions

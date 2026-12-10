@@ -82,8 +82,8 @@ Use `isAvailable()` before requesting tokens or attestations. On Android, this c
 import { AppIntegrity } from '@capawesome/capacitor-app-integrity';
 
 const isAvailable = async () => {
-  const { available } = await AppIntegrity.isAvailable();
-  return available;
+  const { isAvailable } = await AppIntegrity.isAvailable();
+  return isAvailable;
 };
 ```
 
@@ -357,9 +357,10 @@ Only available on Android.
 
 #### IsAvailableResult
 
-| Prop            | Type                 | Description                                                    | Since |
-| --------------- | -------------------- | -------------------------------------------------------------- | ----- |
-| **`available`** | <code>boolean</code> | Whether app integrity attestation is available on this device. | 0.1.0 |
+| Prop              | Type                 | Description                                                    | Since |
+| ----------------- | -------------------- | -------------------------------------------------------------- | ----- |
+| **`isAvailable`** | <code>boolean</code> | Whether app integrity attestation is available on this device. | 0.2.0 |
+| **`available`**   | <code>boolean</code> | Deprecated alias for `isAvailable`.                            | 0.1.0 |
 
 
 #### PrepareIntegrityTokenOptions

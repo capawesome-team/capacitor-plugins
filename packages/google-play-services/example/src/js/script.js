@@ -15,8 +15,8 @@ const run = async action => {
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelector('#is-available').addEventListener('click', () =>
     run(async () => {
-      const { available } = await GooglePlayServices.isAvailable();
-      return `Available: ${available}`;
+      const { isAvailable } = await GooglePlayServices.isAvailable();
+      return `Available: ${isAvailable}`;
     }),
   );
   document.querySelector('#get-status').addEventListener('click', () =>
