@@ -2,9 +2,9 @@ export interface MapsLauncherPlugin {
   /**
    * Get the navigation apps that are installed and can be launched.
    *
-   * On iOS, Apple Maps, Google Maps and Waze are only included if the
-   * corresponding `LSApplicationQueriesSchemes` entries are added to the
-   * `Info.plist` file of your app.
+   * On iOS, Apple Maps is always included. Google Maps and Waze are only
+   * included if the corresponding `LSApplicationQueriesSchemes` entries are
+   * added to the `Info.plist` file of your app.
    *
    * Only available on Android and iOS.
    *

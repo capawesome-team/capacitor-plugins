@@ -61,18 +61,17 @@ The plugin declares the required [package visibility](https://developer.android.
 
 #### Application Queries Schemes
 
-To detect and launch Google Maps and Waze, the following URL schemes must be added to the `LSApplicationQueriesSchemes` array in the `Info.plist` file of your app. Without them, the plugin treats those apps as not installed: `getAvailableApps(...)` does not list them and `navigate(...)` rejects with the `UNAVAILABLE` error code, even if the app is installed.
+To detect Google Maps and Waze, the following URL schemes must be added to the `LSApplicationQueriesSchemes` array in the `Info.plist` file of your app. Without them, `getAvailableApps(...)` does not list those apps, even if they are installed.
 
 ```xml
 <key>LSApplicationQueriesSchemes</key>
 <array>
   <string>comgooglemaps</string>
-  <string>maps</string>
   <string>waze</string>
 </array>
 ```
 
-The `maps` entry is needed to detect Apple Maps. Without it, `getAvailableApps(...)` does not list Apple Maps, even if it is installed. `navigate(...)` can open Apple Maps without this entry.
+Apple Maps is always available and does not require any configuration.
 
 ## Configuration
 
@@ -84,7 +83,7 @@ The following examples show how to get the available and default navigation apps
 
 ### Get the available navigation apps
 
-Check which navigation apps are installed and can be launched. On iOS, Apple Maps, Google Maps and Waze are only included if the corresponding URL schemes are declared in your `Info.plist` file (see [Installation](#installation)). Only available on Android and iOS:
+Check which navigation apps are installed and can be launched. On iOS, Apple Maps is always included, while Google Maps and Waze are only included if the corresponding URL schemes are declared in your `Info.plist` file (see [Installation](#installation)). Only available on Android and iOS:
 
 ```typescript
 import { MapsLauncher } from '@capawesome/capacitor-maps-launcher';
@@ -167,9 +166,9 @@ getAvailableApps() => Promise<GetAvailableAppsResult>
 
 Get the navigation apps that are installed and can be launched.
 
-On iOS, Apple Maps, Google Maps and Waze are only included if the
-corresponding `LSApplicationQueriesSchemes` entries are added to the
-`Info.plist` file of your app.
+On iOS, Apple Maps is always included. Google Maps and Waze are only
+included if the corresponding `LSApplicationQueriesSchemes` entries are
+added to the `Info.plist` file of your app.
 
 Only available on Android and iOS.
 
@@ -328,7 +327,7 @@ It launches turn-by-turn navigation in Google Maps, Apple Maps, and Waze from a 
 
 ### Why are Google Maps and Waze reported as unavailable on iOS?
 
-To detect and launch Google Maps and Waze on iOS, the `comgooglemaps` and `waze` URL schemes must be added to the `LSApplicationQueriesSchemes` array in the `Info.plist` file of your app. Without them, the plugin treats those apps as not installed: `getAvailableApps` does not list them and `navigate` rejects with the `UNAVAILABLE` error code, even if the app is installed. In the same way, `getAvailableApps` lists Apple Maps only if the `maps` URL scheme is added. See the [Installation](#installation) section for details.
+To detect Google Maps and Waze on iOS, the `comgooglemaps` and `waze` URL schemes must be added to the `LSApplicationQueriesSchemes` array in the `Info.plist` file of your app. Without them, `getAvailableApps` does not list those apps, even if they are installed. See the [Installation](#installation) section for details.
 
 ### What happens if I do not specify a navigation app?
 

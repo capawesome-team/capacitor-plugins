@@ -24,13 +24,9 @@ public class PhoneDialerPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func dial(_ call: CAPPluginCall) {
-        guard let implementation = implementation, implementation.canDial() else {
-            rejectCallAsUnavailable(call)
-            return
-        }
         do {
             let options = try DialOptions(call)
-            implementation.dial(options) { error in
+            implementation?.dial(options) { error in
                 if let error = error {
                     self.rejectCall(call, error)
                     return
@@ -46,10 +42,6 @@ public class PhoneDialerPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPLog.print("[", PhoneDialerPlugin.tag, "] ", error)
         let code = (error as? CustomError)?.code
         call.reject(error.localizedDescription, code)
-    }
-
-    private func rejectCallAsUnavailable(_ call: CAPPluginCall) {
-        call.unavailable("This method is not available on this device.")
     }
 
     private func resolveCall(_ call: CAPPluginCall) {

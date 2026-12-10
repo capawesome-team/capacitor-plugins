@@ -8,7 +8,6 @@ import UIKit
     static let appAppleMaps = "APPLE_MAPS"
     static let appGoogleMaps = "GOOGLE_MAPS"
     static let appWaze = "WAZE"
-    static let schemeAppleMaps = "maps"
     static let schemeGoogleMaps = "comgooglemaps"
     static let schemeWaze = "waze"
 
@@ -19,10 +18,7 @@ import UIKit
     }
 
     @objc public func getAvailableApps(completion: @escaping (GetAvailableAppsResult?, Error?) -> Void) {
-        var apps: [String] = []
-        if canOpen(Self.schemeAppleMaps) {
-            apps.append(Self.appAppleMaps)
-        }
+        var apps = [Self.appAppleMaps]
         if canOpen(Self.schemeGoogleMaps) {
             apps.append(Self.appGoogleMaps)
         }
@@ -136,8 +132,8 @@ import UIKit
             items.append(destinationItem)
             let launchOptions = [MKLaunchOptionsDirectionsModeKey: appleMapsDirectionsMode(options.travelMode)]
             DispatchQueue.main.async {
-                let success = MKMapItem.openMaps(with: items, launchOptions: launchOptions)
-                completion(success ? nil : CustomError.unavailable)
+                MKMapItem.openMaps(with: items, launchOptions: launchOptions)
+                completion(nil)
             }
         } else {
             guard let url = buildAppleMapsUrl(options) else {
@@ -149,10 +145,6 @@ import UIKit
     }
 
     private func openGoogleMaps(_ options: NavigateOptions, completion: @escaping (Error?) -> Void) {
-        guard canOpen(Self.schemeGoogleMaps) else {
-            completion(CustomError.unavailable)
-            return
-        }
         var queryItems = [URLQueryItem(name: "daddr", value: formatDestination(options.destination))]
         if let start = options.start {
             queryItems.append(URLQueryItem(name: "saddr", value: formatDestination(start)))
@@ -166,10 +158,6 @@ import UIKit
     }
 
     private func openWaze(_ options: NavigateOptions, completion: @escaping (Error?) -> Void) {
-        guard canOpen(Self.schemeWaze) else {
-            completion(CustomError.unavailable)
-            return
-        }
         var queryItems: [URLQueryItem] = []
         if let coordinate = options.destination.coordinate {
             queryItems.append(URLQueryItem(name: "ll", value: "\(coordinate.latitude),\(coordinate.longitude)"))

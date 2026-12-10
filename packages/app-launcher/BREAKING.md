@@ -14,4 +14,4 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 
 ### Error codes
 
-On Android and iOS, the `openUrl` method now rejects with `UNAVAILABLE` if no app can open the URL. Before, it resolved with `completed: false`. `UNAVAILABLE` is the `ExceptionCode.Unavailable` code of `@capacitor/core`. If your app checks for `completed: false`, check for `UNAVAILABLE` instead.
+On Android and iOS, the `openUrl` method now rejects with `UNAVAILABLE` if no app can open the URL. Before, it resolved with `completed: false`. `UNAVAILABLE` is the `ExceptionCode.Unavailable` code of `@capacitor/core`. If your app checks for `completed: false` to detect this case, check for `UNAVAILABLE` instead.
