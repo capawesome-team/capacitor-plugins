@@ -65,7 +65,7 @@ public class MapsLauncher {
         try {
             plugin.getActivity().startActivity(intent);
         } catch (ActivityNotFoundException exception) {
-            throw CustomExceptions.UNAVAILABLE;
+            throw app == null ? CustomExceptions.UNAVAILABLE : CustomExceptions.LAUNCH_FAILED;
         }
         callback.success();
     }

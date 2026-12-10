@@ -111,10 +111,10 @@ import UIKit
         }
     }
 
-    private func open(_ url: URL, completion: @escaping (Error?) -> Void) {
+    private func open(_ url: URL, errorOnFailure: CustomError, completion: @escaping (Error?) -> Void) {
         DispatchQueue.main.async {
             UIApplication.shared.open(url, options: [:]) { success in
-                completion(success ? nil : CustomError.unavailable)
+                completion(success ? nil : errorOnFailure)
             }
         }
     }
@@ -140,7 +140,8 @@ import UIKit
                 completion(CustomError.launchFailed)
                 return
             }
-            open(url, completion: completion)
+            let errorOnFailure = options.app == nil ? CustomError.unavailable : CustomError.launchFailed
+            open(url, errorOnFailure: errorOnFailure, completion: completion)
         }
     }
 
@@ -158,7 +159,7 @@ import UIKit
             completion(CustomError.launchFailed)
             return
         }
-        open(url, completion: completion)
+        open(url, errorOnFailure: CustomError.launchFailed, completion: completion)
     }
 
     private func openWaze(_ options: NavigateOptions, completion: @escaping (Error?) -> Void) {
@@ -177,6 +178,6 @@ import UIKit
             completion(CustomError.launchFailed)
             return
         }
-        open(url, completion: completion)
+        open(url, errorOnFailure: CustomError.launchFailed, completion: completion)
     }
 }

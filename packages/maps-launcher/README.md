@@ -210,7 +210,9 @@ navigate(options: NavigateOptions) => Promise<void>
 Launch a navigation app with turn-by-turn directions to a destination.
 
 If no `app` is provided, the system default behavior is used (a chooser on
-Android, Apple Maps on iOS).
+Android, Apple Maps on iOS). In that case, the call rejects with
+`UNAVAILABLE` if no maps app on the device can handle the request. This is
+the `ExceptionCode.Unavailable` code of `@capacitor/core`.
 
 Only available on Android and iOS.
 
@@ -326,7 +328,7 @@ To detect and launch Google Maps and Waze on iOS, the `comgooglemaps` and `waze`
 
 ### What happens if I do not specify a navigation app?
 
-If no `app` is provided, the system default behavior is used: Android shows a chooser and iOS opens Apple Maps. On Android, you can use `getDefaultApp` to find out which supported navigation app is configured as the default handler.
+If no `app` is provided, the system default behavior is used: Android shows a chooser and iOS opens Apple Maps. If no maps app on the device can handle the request, the call rejects with the `UNAVAILABLE` error code. On Android, you can use `getDefaultApp` to find out which supported navigation app is configured as the default handler.
 
 ### Which travel modes are supported?
 

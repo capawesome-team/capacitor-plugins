@@ -11,5 +11,6 @@ public class CustomExceptions {
         "destination must contain either coordinates or an address, but not both."
     );
     public static final CustomException DESTINATION_MISSING = new CustomException(null, "destination must be provided.");
+    public static final CustomException LAUNCH_FAILED = new CustomException("LAUNCH_FAILED", "The navigation app could not be launched.");
     public static final CustomException UNAVAILABLE = new CustomException("UNAVAILABLE", "This method is not available on this device.");
 }
