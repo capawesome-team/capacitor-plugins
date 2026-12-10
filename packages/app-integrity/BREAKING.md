@@ -37,15 +37,3 @@ dependencies {
 ### `isAvailable` on Web
 
 On Web, the `isAvailable` method now resolves with `isAvailable: false` instead of rejecting with `UNIMPLEMENTED`. If your app catches this error, read `isAvailable` instead.
-
-### Error codes
-
-On Android, the `prepareIntegrityToken` and `requestIntegrityToken` methods now reject with `UNAVAILABLE` if the Play Store or Google Play Services is missing or too old. This also covers every case that rejected with `API_NOT_AVAILABLE` before. Google uses that code too if the Play Integrity API is not turned on for the app in the Google Play Console. If you get `UNAVAILABLE` on a device with an up to date Play Store, check this setting. The following values have been removed from the `ErrorCode` enum:
-
-- `API_NOT_AVAILABLE`
-- `PLAY_SERVICES_NOT_FOUND`
-- `PLAY_SERVICES_VERSION_OUTDATED`
-- `PLAY_STORE_NOT_FOUND`
-- `PLAY_STORE_VERSION_OUTDATED`
-
-If your app checks for one of these values, check for `UNAVAILABLE` instead.

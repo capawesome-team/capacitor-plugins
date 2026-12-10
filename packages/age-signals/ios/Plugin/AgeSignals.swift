@@ -28,7 +28,7 @@ import DeclaredAgeRange
             }
         }
         #else
-        completion(nil, CustomError.xcodeVersionOutdated)
+        completion(nil, CustomError.notSupported)
         #endif
     }
 
@@ -74,7 +74,7 @@ import DeclaredAgeRange
             }
         }
         #else
-        completion(nil, CustomError.xcodeVersionOutdated)
+        completion(nil, CustomError.notSupported)
         #endif
     }
 
@@ -102,7 +102,7 @@ import DeclaredAgeRange
             }
         }
         #else
-        completion(CustomError.xcodeVersionOutdated)
+        completion(CustomError.notSupported)
         #endif
     }
 

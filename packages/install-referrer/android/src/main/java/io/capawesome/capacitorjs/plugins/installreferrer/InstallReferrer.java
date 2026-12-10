@@ -50,7 +50,7 @@ public class InstallReferrer {
                     callback.success(result);
                     break;
                 case InstallReferrerClient.InstallReferrerResponse.FEATURE_NOT_SUPPORTED:
-                    callback.error(CustomExceptions.UNAVAILABLE);
+                    callback.error(CustomExceptions.FEATURE_NOT_SUPPORTED);
                     break;
                 case InstallReferrerClient.InstallReferrerResponse.DEVELOPER_ERROR:
                     callback.error(CustomExceptions.DEVELOPER_ERROR);

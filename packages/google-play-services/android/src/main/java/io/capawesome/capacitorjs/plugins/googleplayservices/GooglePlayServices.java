@@ -45,7 +45,7 @@ public class GooglePlayServices {
             googleApiAvailability
                 .makeGooglePlayServicesAvailable(activity)
                 .addOnSuccessListener(unused -> callback.success())
-                .addOnFailureListener(exception -> callback.error(mapMakeAvailableException(exception)))
+                .addOnFailureListener(exception -> callback.error(isCanceledByUser(exception) ? CustomExceptions.CANCELED : exception))
         );
     }
 
@@ -75,28 +75,5 @@ public class GooglePlayServices {
 
     private boolean isCanceledByUser(@NonNull Exception exception) {
         return exception instanceof ApiException && ((ApiException) exception).getStatusCode() == ConnectionResult.CANCELED;
-    }
-
-    /**
-     * If Google Play services is missing, outdated or disabled, the task fails with that status after the user returns
-     * from the system dialog without fixing it. An invalid installation has no dialog, so the task fails at once.
-     */
-    @NonNull
-    private Exception mapMakeAvailableException(@NonNull Exception exception) {
-        if (isCanceledByUser(exception)) {
-            return CustomExceptions.CANCELED;
-        }
-        if (!(exception instanceof ApiException)) {
-            return exception;
-        }
-        switch (((ApiException) exception).getStatusCode()) {
-            case ConnectionResult.SERVICE_MISSING:
-            case ConnectionResult.SERVICE_VERSION_UPDATE_REQUIRED:
-            case ConnectionResult.SERVICE_DISABLED:
-            case ConnectionResult.SERVICE_INVALID:
-                return CustomExceptions.UNAVAILABLE;
-            default:
-                return exception;
-        }
     }
 }

@@ -50,10 +50,8 @@ export enum ErrorCode {
    */
   FileNotFound = 'FILE_NOT_FOUND',
   /**
-   * The file cannot be opened, for example because the browser blocked the
-   * new window.
-   *
-   * Only available on iOS and Web.
+   * The file cannot be opened, for example because no app can handle it or
+   * the browser blocked the new window.
    *
    * @since 8.1.0
    */

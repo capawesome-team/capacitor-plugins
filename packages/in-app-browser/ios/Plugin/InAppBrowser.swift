@@ -104,7 +104,7 @@ import WebKit
     @objc public func openInExternalBrowser(_ options: OpenInExternalBrowserOptions, completion: @escaping (_ error: Error?) -> Void) {
         DispatchQueue.main.async {
             UIApplication.shared.open(options.url, options: [:]) { success in
-                completion(success ? nil : CustomError.unavailable)
+                completion(success ? nil : CustomError.browserNotFound)
             }
         }
     }

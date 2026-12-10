@@ -61,8 +61,6 @@ export enum ErrorCode {
   /**
    * The phone dialer failed to open.
    *
-   * Only available on iOS.
-   *
    * @since 0.1.0
    */
   DialFailed = 'DIAL_FAILED',

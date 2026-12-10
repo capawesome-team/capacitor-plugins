@@ -2,4 +2,4 @@
 '@capawesome/capacitor-age-signals': minor
 ---
 
-fix!: use the `UNAVAILABLE` error code on devices that cannot run the API (see `BREAKING.md`)
+fix(ios)!: use the `UNAVAILABLE` error code if the iOS version is too old for the method (see `BREAKING.md`)

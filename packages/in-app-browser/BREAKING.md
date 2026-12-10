@@ -13,10 +13,6 @@ This is a comprehensive list of the breaking changes introduced in the different
 
 This plugin now requires **Capacitor 9**. The minimum Android SDK version is **26** and the iOS deployment target is **16.0**. See the [Capacitor 9 update guide](https://capacitorjs.com/docs/updating/9-0) to update your app.
 
-### Error codes
-
-The `BROWSER_NOT_FOUND` error code is now `UNAVAILABLE`. The `openInExternalBrowser` and `openInSystemBrowser` methods reject with `UNAVAILABLE` where they rejected with `BROWSER_NOT_FOUND` before. This happens when no app on the device can open the URL. The `BROWSER_NOT_FOUND` value has been removed from the `ErrorCode` enum. If your app checks for `BROWSER_NOT_FOUND`, check for `UNAVAILABLE` instead.
-
 ### Option names
 
 The options of the `openInSystemBrowser(...)` and `openInWebView(...)` methods have new names. The `android` and `ios` objects have been removed. All options are now set directly on the options object:

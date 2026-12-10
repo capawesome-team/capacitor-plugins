@@ -81,11 +81,7 @@ public class AppIntegrity {
     private static Exception mapIntegrityServiceException(@NonNull IntegrityServiceException exception) {
         switch (exception.getErrorCode()) {
             case IntegrityErrorCode.API_NOT_AVAILABLE:
-            case IntegrityErrorCode.PLAY_SERVICES_NOT_FOUND:
-            case IntegrityErrorCode.PLAY_SERVICES_VERSION_OUTDATED:
-            case IntegrityErrorCode.PLAY_STORE_NOT_FOUND:
-            case IntegrityErrorCode.PLAY_STORE_VERSION_OUTDATED:
-                return CustomExceptions.UNAVAILABLE;
+                return new CustomException("API_NOT_AVAILABLE", "The Play Integrity API is not available on this device.");
             case IntegrityErrorCode.APP_NOT_INSTALLED:
                 return new CustomException("APP_NOT_INSTALLED", "The calling app is not installed.");
             case IntegrityErrorCode.APP_UID_MISMATCH:
@@ -114,6 +110,14 @@ public class AppIntegrity {
                 return new CustomException(null, "nonce must not be longer than 500 bytes.");
             case IntegrityErrorCode.NONCE_TOO_SHORT:
                 return new CustomException(null, "nonce must be at least 16 bytes long.");
+            case IntegrityErrorCode.PLAY_SERVICES_NOT_FOUND:
+                return new CustomException("PLAY_SERVICES_NOT_FOUND", "Google Play Services is not available on this device.");
+            case IntegrityErrorCode.PLAY_SERVICES_VERSION_OUTDATED:
+                return new CustomException("PLAY_SERVICES_VERSION_OUTDATED", "Google Play Services needs to be updated.");
+            case IntegrityErrorCode.PLAY_STORE_NOT_FOUND:
+                return new CustomException("PLAY_STORE_NOT_FOUND", "No official Play Store app was found on the device.");
+            case IntegrityErrorCode.PLAY_STORE_VERSION_OUTDATED:
+                return new CustomException("PLAY_STORE_VERSION_OUTDATED", "The Play Store app needs to be updated.");
             case IntegrityErrorCode.TOO_MANY_REQUESTS:
                 return new CustomException("TOO_MANY_REQUESTS", "The calling app is making too many requests and has been throttled.");
             default:
@@ -125,11 +129,7 @@ public class AppIntegrity {
     private static Exception mapStandardIntegrityException(@NonNull StandardIntegrityException exception) {
         switch (exception.getErrorCode()) {
             case StandardIntegrityErrorCode.API_NOT_AVAILABLE:
-            case StandardIntegrityErrorCode.PLAY_SERVICES_NOT_FOUND:
-            case StandardIntegrityErrorCode.PLAY_SERVICES_VERSION_OUTDATED:
-            case StandardIntegrityErrorCode.PLAY_STORE_NOT_FOUND:
-            case StandardIntegrityErrorCode.PLAY_STORE_VERSION_OUTDATED:
-                return CustomExceptions.UNAVAILABLE;
+                return new CustomException("API_NOT_AVAILABLE", "The Play Integrity API is not available on this device.");
             case StandardIntegrityErrorCode.APP_NOT_INSTALLED:
                 return new CustomException("APP_NOT_INSTALLED", "The calling app is not installed.");
             case StandardIntegrityErrorCode.APP_UID_MISMATCH:
@@ -157,6 +157,14 @@ public class AppIntegrity {
                 return new CustomException("INTERNAL_ERROR", "An internal error occurred. Retry with an exponential backoff.");
             case StandardIntegrityErrorCode.NETWORK_ERROR:
                 return new CustomException("NETWORK_ERROR", "No network connection is available. Retry when the device is online.");
+            case StandardIntegrityErrorCode.PLAY_SERVICES_NOT_FOUND:
+                return new CustomException("PLAY_SERVICES_NOT_FOUND", "Google Play Services is not available on this device.");
+            case StandardIntegrityErrorCode.PLAY_SERVICES_VERSION_OUTDATED:
+                return new CustomException("PLAY_SERVICES_VERSION_OUTDATED", "Google Play Services needs to be updated.");
+            case StandardIntegrityErrorCode.PLAY_STORE_NOT_FOUND:
+                return new CustomException("PLAY_STORE_NOT_FOUND", "No official Play Store app was found on the device.");
+            case StandardIntegrityErrorCode.PLAY_STORE_VERSION_OUTDATED:
+                return new CustomException("PLAY_STORE_VERSION_OUTDATED", "The Play Store app needs to be updated.");
             case StandardIntegrityErrorCode.REQUEST_HASH_TOO_LONG:
                 return new CustomException(null, "requestHash must not be longer than 500 bytes.");
             case StandardIntegrityErrorCode.TOO_MANY_REQUESTS:

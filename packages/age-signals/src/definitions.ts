@@ -26,8 +26,7 @@ export interface AgeSignalsPlugin {
    *
    * On **Android**, this method uses `getApplicableAgeFeatures()` of the Play
    * Age Signals API. It needs a newer version of the Play Store app than the
-   * other methods, so it may reject with `UNAVAILABLE` (the
-   * `ExceptionCode.Unavailable` of `@capacitor/core`) while
+   * other methods, so it may reject with `PLAY_STORE_VERSION_OUTDATED` while
    * `requestAgeRange(...)` still works.
    *
    * Only available on Android and iOS (26.2+).
@@ -150,9 +149,6 @@ export interface AgeSignalsPlugin {
    *
    * Only call this method if `getRegulatoryRequirements()` returned
    * `SIGNIFICANT_APP_CHANGE_REQUIRES_ADULT_NOTIFICATION`.
-   *
-   * The app must be built with Xcode 26.4 or later. Otherwise this method
-   * rejects without an error code.
    *
    * Only available on iOS (26.4+).
    *
@@ -332,8 +328,7 @@ export interface SetNextAgeSignalsExceptionOptions {
   /**
    * The error code to be thrown by the fake manager.
    *
-   * Only the error codes of the Play Age Signals API that the plugin reports
-   * on Android are supported.
+   * Only the error codes that are available on Android are supported.
    *
    * @since 0.3.1
    */
@@ -394,8 +389,7 @@ export interface SetNextApplicableAgeFeaturesExceptionOptions {
   /**
    * The error code to be thrown by the fake manager.
    *
-   * Only the error codes of the Play Age Signals API that the plugin reports
-   * on Android are supported.
+   * Only the error codes that are available on Android are supported.
    *
    * @since 0.5.2
    */
@@ -425,8 +419,7 @@ export interface SetNextRequestAgeSignalsAccessExceptionOptions {
   /**
    * The error code to be thrown by the fake manager.
    *
-   * Only the error codes of the Play Age Signals API that the plugin reports
-   * on Android are supported.
+   * Only the error codes that are available on Android are supported.
    *
    * @since 0.5.0
    */
@@ -795,9 +788,10 @@ export enum SignificantChangeStatus {
  */
 export enum ErrorCode {
   /**
-   * The system was unable to share the age range.
+   * The age signals API is not available.
    *
-   * Only available on iOS.
+   * On **Android**, the Play Store app version installed on the device might be
+   * old. On **iOS**, the system was unable to share the age range.
    *
    * @since 0.0.1
    */
@@ -869,6 +863,48 @@ export enum ErrorCode {
    * @since 0.0.1
    */
   NetworkError = 'NETWORK_ERROR',
+  /**
+   * Age signals are not supported on this device.
+   *
+   * On **Android**, the Play Age Signals API does not support the device type.
+   * On **iOS**, the Xcode version used to build the app is too old for the
+   * called method.
+   *
+   * @since 0.5.0
+   */
+  NotSupported = 'NOT_SUPPORTED',
+  /**
+   * Play Services is not available or its version is too old.
+   *
+   * Only available on Android.
+   *
+   * @since 0.0.1
+   */
+  PlayServicesNotFound = 'PLAY_SERVICES_NOT_FOUND',
+  /**
+   * Play Services needs to be updated.
+   *
+   * Only available on Android.
+   *
+   * @since 0.0.1
+   */
+  PlayServicesVersionOutdated = 'PLAY_SERVICES_VERSION_OUTDATED',
+  /**
+   * No Play Store app is found on the device.
+   *
+   * Only available on Android.
+   *
+   * @since 0.0.1
+   */
+  PlayStoreNotFound = 'PLAY_STORE_NOT_FOUND',
+  /**
+   * The Play Store app needs to be updated.
+   *
+   * Only available on Android.
+   *
+   * @since 0.0.1
+   */
+  PlayStoreVersionOutdated = 'PLAY_STORE_VERSION_OUTDATED',
   /**
    * No view controller was found to present the system interface.
    *

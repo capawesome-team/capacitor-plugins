@@ -8,5 +8,4 @@ public class CustomExceptions {
         "No integrity token provider available. Call prepareIntegrityToken() first."
     );
     public static final CustomException NONCE_OR_REQUEST_HASH_MISSING = new CustomException(null, "nonce or requestHash must be provided.");
-    public static final CustomException UNAVAILABLE = new CustomException("UNAVAILABLE", "This method is not available on this device.");
 }

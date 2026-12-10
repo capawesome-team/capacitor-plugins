@@ -139,7 +139,6 @@ const initialize = async () => {
 Start the Google Sign-In flow and retrieve the ID token (JWT) and the user's profile. Note that on Web, this redirects to the Google OAuth authorization page and the promise never resolves:
 
 ```typescript
-import { ExceptionCode } from '@capacitor/core';
 import { ErrorCode, GoogleSignIn } from '@capawesome/capacitor-google-sign-in';
 
 const signIn = async () => {
@@ -156,7 +155,7 @@ const signIn = async () => {
       console.log('The user canceled the sign-in flow.');
     } else if (error.code === ErrorCode.NoCredentialAvailable) {
       console.log('No Google account is available on this device.');
-    } else if (error.code === ExceptionCode.Unavailable) {
+    } else if (error.code === ErrorCode.ProviderConfigurationError) {
       console.log('Google Play services is not available or not up to date.');
     } else {
       console.log('Another error occurred:', error);

@@ -16,7 +16,7 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 
 ### `lock` and `unlock` on Web
 
-On Web, the `lock` and `unlock` methods now reject with `UNAVAILABLE` if the browser cannot lock the screen orientation. Before, they rejected with the raw error of the browser. Handle `UNAVAILABLE` if your app catches this error.
+On Web, the `lock` and `unlock` methods now reject with `UNAVAILABLE` if the browser does not provide them for the screen orientation. Before, they rejected with the raw error of the browser. Handle `UNAVAILABLE` if your app catches this error.
 
 ## Version 8.x.x
 

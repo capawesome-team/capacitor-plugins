@@ -35,7 +35,7 @@ export class GyroscopeWeb extends WebPlugin implements GyroscopePlugin {
     return new Promise<Measurement>((resolve, reject) => {
       gyroscope.onerror = (event: any) => {
         console.error(event);
-        reject(this.createExceptionForSensorError(event.error));
+        reject(event);
       };
       gyroscope.onreading = () => {
         const measurement = this.readMeasurementFromGyroscope();
@@ -128,13 +128,6 @@ export class GyroscopeWeb extends WebPlugin implements GyroscopePlugin {
       });
     }
     return this._gyroscope;
-  }
-
-  private createExceptionForSensorError(error: DOMException): Error {
-    if (error.name === 'NotReadableError') {
-      return this.unavailable(GyroscopeWeb.errorUnavailable);
-    }
-    return new Error(error.message);
   }
 
   private handleMeasurementEvent(): void {

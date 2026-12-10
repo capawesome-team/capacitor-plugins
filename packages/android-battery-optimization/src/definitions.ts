@@ -38,3 +38,12 @@ export interface IsBatteryOptimizationEnabledResult {
    */
   enabled: boolean;
 }
+
+export enum ErrorCode {
+  /**
+   * The power manager is not available on this device.
+   *
+   * @since 0.0.1
+   */
+  unavailable = 'unavailable',
+}

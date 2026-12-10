@@ -2,21 +2,21 @@ import Foundation
 
 enum CustomError: Error {
     case backgroundColorInvalid
+    case browserNotFound
     case dataMissing
     case noBrowserOpen
     case scriptMissing
     case textColorInvalid
     case toolbarBackgroundColorInvalid
-    case unavailable
     case urlInvalid
     case urlMissing
 
     var code: String? {
         switch self {
+        case .browserNotFound:
+            return "BROWSER_NOT_FOUND"
         case .noBrowserOpen:
             return "NO_BROWSER_OPEN"
-        case .unavailable:
-            return "UNAVAILABLE"
         default:
             return nil
         }
@@ -28,6 +28,8 @@ extension CustomError: LocalizedError {
         switch self {
         case .backgroundColorInvalid:
             return NSLocalizedString("backgroundColor must be a valid hex color code.", comment: "backgroundColorInvalid")
+        case .browserNotFound:
+            return NSLocalizedString("No app was found on the device that can open the URL.", comment: "browserNotFound")
         case .dataMissing:
             return NSLocalizedString("data must be provided.", comment: "dataMissing")
         case .noBrowserOpen:
@@ -38,8 +40,6 @@ extension CustomError: LocalizedError {
             return NSLocalizedString("textColor must be a valid hex color code.", comment: "textColorInvalid")
         case .toolbarBackgroundColorInvalid:
             return NSLocalizedString("toolbarBackgroundColor must be a valid hex color code.", comment: "toolbarBackgroundColorInvalid")
-        case .unavailable:
-            return NSLocalizedString("This method is not available on this device.", comment: "unavailable")
         case .urlInvalid:
             return NSLocalizedString("url is invalid.", comment: "urlInvalid")
         case .urlMissing:

@@ -585,6 +585,12 @@ export enum DataStoreMode {
  */
 export enum ErrorCode {
   /**
+   * No app was found on the device that can open the URL.
+   *
+   * @since 0.1.0
+   */
+  BrowserNotFound = 'BROWSER_NOT_FOUND',
+  /**
    * No browser is currently open.
    *
    * @since 0.1.0

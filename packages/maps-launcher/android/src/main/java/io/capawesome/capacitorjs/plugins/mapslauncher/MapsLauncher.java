@@ -55,14 +55,17 @@ public class MapsLauncher {
 
     public void navigate(@NonNull NavigateOptions options, @NonNull EmptyCallback callback) throws Exception {
         String app = options.getApp();
-        if (app != null && getPackageForApp(app) == null) {
-            throw CustomExceptions.APP_NOT_AVAILABLE;
+        if (app != null) {
+            String packageName = getPackageForApp(app);
+            if (packageName == null || !isPackageInstalled(packageName)) {
+                throw CustomExceptions.APP_NOT_AVAILABLE;
+            }
         }
         Intent intent = createIntent(options);
         try {
             plugin.getActivity().startActivity(intent);
         } catch (ActivityNotFoundException exception) {
-            throw CustomExceptions.UNAVAILABLE;
+            throw CustomExceptions.LAUNCH_FAILED;
         }
         callback.success();
     }

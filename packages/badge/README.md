@@ -257,9 +257,8 @@ get() => Promise<GetBadgeResult>
 Get the badge count.
 The badge count won't be lost after a reboot or app restart.
 
-On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
-not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
-browser has no Badging API. Use `isAvailable()` to check this.
+On **Web**, this method rejects with `UNAVAILABLE` if the browser has no
+Badging API. Use `isAvailable()` to check this.
 
 **Returns:** <code>Promise&lt;<a href="#getbadgeresult">GetBadgeResult</a>&gt;</code>
 
@@ -274,10 +273,8 @@ set(options: SetBadgeOptions) => Promise<void>
 
 Set the badge count.
 
-On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
-not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
-browser has no Badging API. In the usual case, `isAvailable()` tells this
-in advance.
+On **Web**, this method rejects with `UNAVAILABLE` if the browser has no
+Badging API. Use `isAvailable()` to check this.
 
 | Param         | Type                                                        |
 | ------------- | ----------------------------------------------------------- |
@@ -294,10 +291,8 @@ increase() => Promise<void>
 
 Increase the badge count.
 
-On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
-not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
-browser has no Badging API. In the usual case, `isAvailable()` tells this
-in advance.
+On **Web**, this method rejects with `UNAVAILABLE` if the browser has no
+Badging API. Use `isAvailable()` to check this.
 
 --------------------
 
@@ -310,10 +305,8 @@ decrease() => Promise<void>
 
 Decrease the badge count.
 
-On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
-not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
-browser has no Badging API. In the usual case, `isAvailable()` tells this
-in advance.
+On **Web**, this method rejects with `UNAVAILABLE` if the browser has no
+Badging API. Use `isAvailable()` to check this.
 
 --------------------
 
@@ -328,10 +321,8 @@ Clear the badge count.
 
 On **iOS**, this will remove the badge and also clear all notifications.
 
-On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
-not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
-browser has no Badging API. In the usual case, `isAvailable()` tells this
-in advance.
+On **Web**, this method rejects with `UNAVAILABLE` if the browser has no
+Badging API. Use `isAvailable()` to check this.
 
 --------------------
 
@@ -376,9 +367,8 @@ checkPermissions() => Promise<PermissionStatus>
 
 Check permission to display badge.
 
-On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
-not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
-browser has no Badging API. Use `isAvailable()` to check this.
+On **Web**, this method rejects with `UNAVAILABLE` if the browser has no
+Badging API. Use `isAvailable()` to check this.
 
 **Returns:** <code>Promise&lt;<a href="#permissionstatus">PermissionStatus</a>&gt;</code>
 
@@ -393,9 +383,8 @@ requestPermissions() => Promise<PermissionStatus>
 
 Request permission to display badge.
 
-On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
-not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
-browser has no Badging API. Use `isAvailable()` to check this.
+On **Web**, this method rejects with `UNAVAILABLE` if the browser has no
+Badging API. Use `isAvailable()` to check this.
 
 **Returns:** <code>Promise&lt;<a href="#permissionstatus">PermissionStatus</a>&gt;</code>
 
@@ -475,7 +464,7 @@ Set the `autoClear` configuration option to `true` to reset the counter after re
 
 ### Why does `checkPermissions()` return `granted` on Android and Web?
 
-Only iOS requires a permission to display a badge. On Android and Web no permission is needed, so the permission state is `granted`. If the launcher does not accept the badge or the browser has no Badging API, the method rejects with `UNAVAILABLE` instead.
+Only iOS requires a permission to display a badge. On Android and Web no permission is needed, so the permission state is `granted`. If the browser has no Badging API, the method rejects with `UNAVAILABLE` instead.
 
 ### Why does clearing the badge also remove my notifications on iOS?
 

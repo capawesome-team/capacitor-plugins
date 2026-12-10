@@ -7,8 +7,6 @@ import androidx.credentials.CredentialManager;
 import androidx.credentials.CredentialManagerCallback;
 import androidx.credentials.exceptions.CreateCredentialCancellationException;
 import androidx.credentials.exceptions.CreateCredentialException;
-import androidx.credentials.exceptions.CreateCredentialProviderConfigurationException;
-import androidx.credentials.exceptions.CreateCredentialUnsupportedException;
 import io.capawesome.capacitorjs.plugins.passwordautofill.classes.CustomExceptions;
 import io.capawesome.capacitorjs.plugins.passwordautofill.classes.options.SavePasswordOptions;
 import io.capawesome.capacitorjs.plugins.passwordautofill.interfaces.EmptyCallback;
@@ -40,11 +38,6 @@ public class PasswordAutofill {
                 public void onError(@NonNull CreateCredentialException exception) {
                     if (exception instanceof CreateCredentialCancellationException) {
                         callback.error(CustomExceptions.CANCELED);
-                    } else if (
-                        exception instanceof CreateCredentialProviderConfigurationException ||
-                        exception instanceof CreateCredentialUnsupportedException
-                    ) {
-                        callback.error(CustomExceptions.UNAVAILABLE);
                     } else {
                         String message = exception.getMessage();
                         callback.error(CustomExceptions.saveFailed(message == null ? "The credential could not be saved." : message));
