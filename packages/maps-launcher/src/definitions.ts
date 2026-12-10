@@ -28,7 +28,7 @@ export interface MapsLauncherPlugin {
    * Launch a navigation app with turn-by-turn directions to a destination.
    *
    * If no `app` is provided, the system default behavior is used (a chooser on
-   * Android, Apple Maps on iOS). In that case, the call rejects with
+   * Android, Apple Maps on iOS). On Android, the call then rejects with
    * `UNAVAILABLE` if no maps app on the device can handle the request. This is
    * the `ExceptionCode.Unavailable` code of `@capacitor/core`.
    *

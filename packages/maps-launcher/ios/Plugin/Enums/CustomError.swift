@@ -5,7 +5,6 @@ enum CustomError: Error {
     case destinationInvalid
     case destinationMissing
     case launchFailed
-    case unavailable
 
     var code: String? {
         switch self {
@@ -17,8 +16,6 @@ enum CustomError: Error {
             return nil
         case .launchFailed:
             return "LAUNCH_FAILED"
-        case .unavailable:
-            return "UNAVAILABLE"
         }
     }
 }
@@ -34,8 +31,6 @@ extension CustomError: LocalizedError {
             return NSLocalizedString("destination must be provided.", comment: "destinationMissing")
         case .launchFailed:
             return NSLocalizedString("The navigation app could not be launched.", comment: "launchFailed")
-        case .unavailable:
-            return NSLocalizedString("This method is not available on this device.", comment: "unavailable")
         }
     }
 }

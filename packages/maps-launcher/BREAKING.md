@@ -14,4 +14,4 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 
 ### Error codes
 
-If no `app` is set, the `navigate` method now rejects with `UNAVAILABLE` instead of `LAUNCH_FAILED` if nothing on the device can handle the request. If `app` is set, nothing changes. `UNAVAILABLE` is the `ExceptionCode.Unavailable` code of `@capacitor/core`. If your app calls `navigate` without `app` and checks for `LAUNCH_FAILED`, check for `UNAVAILABLE` instead.
+On Android, the `navigate` method now rejects with `UNAVAILABLE` instead of `LAUNCH_FAILED` if no `app` is set and nothing on the device can handle the request. If `app` is set, nothing changes. `UNAVAILABLE` is the `ExceptionCode.Unavailable` code of `@capacitor/core`. If your app calls `navigate` without `app` and checks for `LAUNCH_FAILED` on Android, check for `UNAVAILABLE` instead.
