@@ -41,11 +41,6 @@ public class SmsComposerPlugin extends Plugin {
     @PluginMethod
     public void composeSms(PluginCall call) {
         try {
-            if (!implementation.canComposeSms()) {
-                rejectCallAsUnavailable(call);
-                return;
-            }
-
             ComposeSmsOptions options = new ComposeSmsOptions(call);
             NonEmptyResultCallback<ComposeSmsResult> callback = new NonEmptyResultCallback<>() {
                 @Override
@@ -76,10 +71,6 @@ public class SmsComposerPlugin extends Plugin {
         }
         Logger.error(TAG, message, exception);
         call.reject(message, code);
-    }
-
-    private void rejectCallAsUnavailable(@NonNull PluginCall call) {
-        call.unavailable("This method is not available on this device.");
     }
 
     private void resolveCall(@NonNull PluginCall call) {

@@ -37,7 +37,7 @@ public class SmsComposer {
             plugin.getActivity().startActivity(intent);
             callback.success(new ComposeSmsResult(STATUS_UNKNOWN));
         } catch (ActivityNotFoundException exception) {
-            callback.error(CustomExceptions.COMPOSE_FAILED);
+            callback.error(CustomExceptions.UNAVAILABLE);
         }
     }
 

@@ -54,7 +54,7 @@ public class SystemWebview {
             try {
                 startAppStoreIntent("https://play.google.com/store/apps/details?id=" + packageName);
             } catch (ActivityNotFoundException fallbackException) {
-                throw CustomExceptions.OPEN_FAILED;
+                throw CustomExceptions.UNAVAILABLE;
             }
         }
         callback.success();

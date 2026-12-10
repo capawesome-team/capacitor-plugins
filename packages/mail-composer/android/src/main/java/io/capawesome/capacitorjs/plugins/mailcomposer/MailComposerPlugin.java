@@ -1,5 +1,6 @@
 package io.capawesome.capacitorjs.plugins.mailcomposer;
 
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import androidx.activity.result.ActivityResult;
 import androidx.annotation.NonNull;
@@ -61,6 +62,8 @@ public class MailComposerPlugin extends Plugin {
             } else {
                 rejectCallAsUnavailable(call);
             }
+        } catch (ActivityNotFoundException exception) {
+            rejectCallAsUnavailable(call);
         } catch (Exception exception) {
             rejectCall(call, exception);
         }

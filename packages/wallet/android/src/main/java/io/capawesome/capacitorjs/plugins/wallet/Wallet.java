@@ -1,8 +1,10 @@
 package io.capawesome.capacitorjs.plugins.wallet;
 
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import androidx.annotation.NonNull;
+import io.capawesome.capacitorjs.plugins.wallet.classes.CustomExceptions;
 import io.capawesome.capacitorjs.plugins.wallet.classes.options.SaveToGoogleWalletOptions;
 import io.capawesome.capacitorjs.plugins.wallet.interfaces.EmptyCallback;
 
@@ -18,13 +20,13 @@ public class Wallet {
     }
 
     public void saveToGoogleWallet(@NonNull SaveToGoogleWalletOptions options, @NonNull EmptyCallback callback) {
+        Uri uri = Uri.parse(GOOGLE_WALLET_SAVE_URL + options.getJwt());
+        Intent intent = new Intent(Intent.ACTION_VIEW, uri);
         try {
-            Uri uri = Uri.parse(GOOGLE_WALLET_SAVE_URL + options.getJwt());
-            Intent intent = new Intent(Intent.ACTION_VIEW, uri);
             plugin.getActivity().startActivity(intent);
             callback.success();
-        } catch (Exception exception) {
-            callback.error(exception);
+        } catch (ActivityNotFoundException exception) {
+            callback.error(CustomExceptions.UNAVAILABLE);
         }
     }
 }

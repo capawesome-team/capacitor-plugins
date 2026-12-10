@@ -96,12 +96,6 @@ export interface IsUpdateRequiredResult {
  */
 export enum ErrorCode {
   /**
-   * The Play Store could not be opened.
-   *
-   * @since 0.1.0
-   */
-  OpenFailed = 'OPEN_FAILED',
-  /**
    * The WebView version name is not a Chromium-style version and could not be
    * parsed into a major version.
    *

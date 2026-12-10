@@ -15,3 +15,7 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 ### Variables
 
 - On Android, the `androidxWebkitVersion` variable has been updated to `1.17.1`.
+
+### Error codes
+
+The `openAppStore` method now rejects with `UNAVAILABLE` instead of `OPEN_FAILED` if neither a store app nor a browser can open the store page. The `OPEN_FAILED` value has been removed from the `ErrorCode` enum. If your app checks for `OPEN_FAILED`, check for `UNAVAILABLE` instead.

@@ -91,6 +91,8 @@ export enum ErrorCode {
   /**
    * The SMS composer failed to compose or present the message.
    *
+   * Only available on iOS.
+   *
    * @since 0.1.0
    */
   ComposeFailed = 'COMPOSE_FAILED',
