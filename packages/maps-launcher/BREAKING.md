@@ -14,8 +14,4 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 
 ### Error codes
 
-On Android and iOS, the `navigate` method now rejects with `UNAVAILABLE` instead of `APP_NOT_AVAILABLE` if the app set in `app` is not installed. On iOS, this also happens if the URL scheme of the app is missing from `LSApplicationQueriesSchemes`, so make sure to add the schemes as described in the README. `APP_NOT_AVAILABLE` now only means that the platform does not support the requested app, for example Apple Maps on Android.
-
-On Android, the `navigate` method now also rejects with `UNAVAILABLE` instead of `LAUNCH_FAILED` if no app on the device can handle the request. On iOS, the method still rejects with `LAUNCH_FAILED` if the navigation app could not be launched.
-
-`UNAVAILABLE` is the `ExceptionCode.Unavailable` code of `@capacitor/core`. If your app checks for `APP_NOT_AVAILABLE` to detect a missing app, or for `LAUNCH_FAILED` on Android, check for `UNAVAILABLE` instead.
+On Android, the `navigate` method now rejects with `UNAVAILABLE` instead of `LAUNCH_FAILED` if no app on the device can handle the request. On iOS, it now rejects with `UNAVAILABLE` instead of `LAUNCH_FAILED` if the navigation app could not be opened. `LAUNCH_FAILED` stays on iOS for every other failure. `UNAVAILABLE` is the `ExceptionCode.Unavailable` code of `@capacitor/core`. If your app checks for `LAUNCH_FAILED` to detect one of these cases, check for `UNAVAILABLE` instead.

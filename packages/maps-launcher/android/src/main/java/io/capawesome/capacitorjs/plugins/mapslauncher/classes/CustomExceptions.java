@@ -4,7 +4,7 @@ public class CustomExceptions {
 
     public static final CustomException APP_NOT_AVAILABLE = new CustomException(
         "APP_NOT_AVAILABLE",
-        "The requested navigation app is not supported on this platform."
+        "The requested navigation app is not installed or cannot be launched."
     );
     public static final CustomException DESTINATION_INVALID = new CustomException(
         null,

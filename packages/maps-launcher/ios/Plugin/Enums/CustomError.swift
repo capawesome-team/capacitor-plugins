@@ -27,7 +27,7 @@ extension CustomError: LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .appNotAvailable:
-            return NSLocalizedString("The requested navigation app is not supported on this platform.", comment: "appNotAvailable")
+            return NSLocalizedString("The requested navigation app is not installed or cannot be launched.", comment: "appNotAvailable")
         case .destinationInvalid:
             return NSLocalizedString("destination must contain either coordinates or an address, but not both.", comment: "destinationInvalid")
         case .destinationMissing:

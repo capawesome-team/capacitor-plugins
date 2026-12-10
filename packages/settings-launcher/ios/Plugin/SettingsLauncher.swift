@@ -28,7 +28,7 @@ import UIKit
     private func open(_ url: URL, completion: @escaping (Error?) -> Void) {
         DispatchQueue.main.async {
             UIApplication.shared.open(url, options: [:]) { success in
-                completion(success ? nil : CustomError.openFailed)
+                completion(success ? nil : CustomError.unavailable)
             }
         }
     }

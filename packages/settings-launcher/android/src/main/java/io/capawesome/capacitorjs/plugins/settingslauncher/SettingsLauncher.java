@@ -29,7 +29,7 @@ public class SettingsLauncher {
         try {
             startIntent(intent);
         } catch (ActivityNotFoundException exception) {
-            throw CustomExceptions.UNAVAILABLE;
+            throw CustomExceptions.PAGE_NOT_SUPPORTED;
         } catch (Exception exception) {
             throw CustomExceptions.OPEN_FAILED;
         }

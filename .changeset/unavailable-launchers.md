@@ -1,5 +1,4 @@
 ---
-'@capawesome-team/capacitor-file-opener': major
 '@capawesome/capacitor-maps-launcher': minor
 '@capawesome/capacitor-phone-dialer': minor
 ---
