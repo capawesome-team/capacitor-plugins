@@ -22,6 +22,7 @@ let package = Package(
                 .product(name: "IntuneMAMSwift", package: "ms-intune-app-sdk-ios"),
                 .product(name: "MSAL", package: "microsoft-authentication-library-for-objc")
             ],
-            path: "ios/Plugin")
+            path: "ios/Plugin",
+            resources: [.copy("PrivacyInfo.xcprivacy")])
     ]
 )

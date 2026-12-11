@@ -12,6 +12,9 @@ Pod::Spec.new do |s|
   # The npm tarball has the same layout as a local node_modules install, so one podspec serves both.
   s.source = { :http => "https://registry.npmjs.org/@capawesome/capacitor-live-update/-/capacitor-live-update-#{s.version}.tgz" }
   s.source_files = 'ios/Plugin/**/*.{swift,h,m,c,cc,mm,cpp}'
+  s.resource_bundles = {
+    'CapawesomeCapacitorLiveUpdatePrivacy' => ['ios/Plugin/PrivacyInfo.xcprivacy']
+  }
   s.ios.deployment_target = '16.0'
   s.dependency 'Capacitor'
   s.dependency 'Alamofire', '>= 5.10.2', '< 6.0.0'
