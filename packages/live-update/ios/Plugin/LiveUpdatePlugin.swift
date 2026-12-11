@@ -19,6 +19,7 @@ public class LiveUpdatePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "clearBlockedBundles", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "deleteBundle", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "downloadBundle", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "downloadLatestBundle", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "fetchChannels", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "fetchLatestBundle", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "getBlockedBundles", returnType: CAPPluginReturnPromise),
@@ -115,6 +116,20 @@ public class LiveUpdatePlugin: CAPPlugin, CAPBridgedPlugin {
 
                 try await implementation?.downloadBundle(options)
                 self.resolveCall(call)
+            } catch {
+                rejectCall(call, error)
+            }
+        }
+    }
+
+    @objc func downloadLatestBundle(_ call: CAPPluginCall) {
+        Task {
+            do {
+                let options = DownloadLatestBundleOptions(call)
+                let result = try await implementation?.downloadLatestBundle(options)
+                if let result = result?.toJSObject() as? JSObject {
+                    self.resolveCall(call, result)
+                }
             } catch {
                 rejectCall(call, error)
             }

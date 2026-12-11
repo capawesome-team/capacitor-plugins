@@ -34,13 +34,14 @@ public class FetchLatestBundleResult implements Result {
 
     public FetchLatestBundleResult(@NonNull CreateCheckResponse response) {
         CreateCheckResponseBundle bundle = response.getBundle();
-        this.artifactType = bundle == null ? null : bundle.getArtifactType();
+        CreateCheckResponseBundle selfHostedBundle = bundle == null || bundle.getUrl() == null ? null : bundle;
+        this.artifactType = selfHostedBundle == null ? null : selfHostedBundle.getArtifactType();
         this.bundleId = bundle == null ? null : bundle.getId();
         this.channel = response.getChannelName();
-        this.checksum = bundle == null ? null : bundle.getChecksum();
+        this.checksum = selfHostedBundle == null ? null : selfHostedBundle.getChecksum();
         this.customProperties = bundle == null ? null : bundle.getCustomProperties();
-        this.downloadUrl = bundle == null ? null : bundle.getUrl();
-        this.signature = bundle == null ? null : bundle.getSignature();
+        this.downloadUrl = selfHostedBundle == null ? null : selfHostedBundle.getUrl();
+        this.signature = selfHostedBundle == null ? null : selfHostedBundle.getSignature();
     }
 
     @NonNull

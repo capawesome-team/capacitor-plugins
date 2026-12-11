@@ -63,13 +63,14 @@ maestro --device <id> test -e BUTTON="Sync" flows/double-tap.yaml               
 maestro --device <id> test -e TYPE=Manifest -e BUNDLE_ID=x -e URL=... flows/download-no-launch.yaml   # TYPE is Zip or Manifest, CHECKSUM and SIGNATURE are optional
 ```
 
-After `Fetch Latest Bundle` the form holds the result, so `Download Bundle`, `Set Next Bundle` and `reload` finish the manual flow. `download` and `download-no-launch` need an empty form, so stop the app and start it again before each download.
+`Download Latest Bundle` uses the channel of the form and writes the returned bundle id into the form, so `Set Next Bundle` and `reload` finish the manual flow. For a self-hosted bundle, `Fetch Latest Bundle` fills the form with the registered address, so `Download Bundle`, `Set Next Bundle` and `reload` finish it. `download` and `download-no-launch` need an empty form, so stop the app and start it again before each download.
 
 On Android, call the plugin through the WebView DevTools socket to get the exact result or error of a call:
 
 ```
 node scripts/webview-eval.mjs 'Capacitor.Plugins.LiveUpdate.sync({ channel: "<channel>" })'
 node scripts/webview-eval.mjs 'Capacitor.Plugins.LiveUpdate.fetchLatestBundle({ channel: "<channel>" })'
+node scripts/webview-eval.mjs 'Capacitor.Plugins.LiveUpdate.downloadLatestBundle({ channel: "<channel>" })'
 ```
 
 It prints `{"ok":true,"value":...}` or `{"ok":false,"code":...,"message":...}`. Set `ANDROID_SERIAL` for another device and `APP` for another app. Prefer it over the flows on Android, where the page title is not always part of what Maestro sees, so a flow that waits for it can fail.
@@ -97,8 +98,11 @@ Rows marked "config" need a change to `plugins.LiveUpdate` in the example config
 | Manifest, fresh | | `sync` on a manifest channel, poll, `reload` | `files` shows the manifest file next to `index.html`, clean |
 | Manifest, incremental | | second manifest bundle on the same channel, `sync-keep-state`, poll, `reload` | `files` shows every asset of the new bundle, clean |
 | Manifest, moved file | | a manifest bundle that holds one file of the current bundle under a new path, `sync-keep-state`, poll, `reload` | `files` shows the file under both paths with the same content, clean |
-| Manual flow, ZIP | | `Fetch Latest Bundle` on a ZIP channel, then `Download Bundle`, `Set Next Bundle`, `reload` | `downloadUrl` is set and the download from it works, new title, clean |
+| Manual flow, ZIP | | `Fetch Latest Bundle` on a ZIP channel, then `Download Latest Bundle`, `inspect`, `Set Next Bundle`, `reload` | the fetch result holds the bundle id and no `artifactType`, `checksum`, `downloadUrl` or `signature`. `Download Latest Bundle` returns the same bundle id, and `inspect` shows the bundle on the device with the next bundle unchanged. New title after `reload`, clean |
 | Manual flow, manifest | | the same on a manifest channel | `files` shows every asset, clean |
+| Manual flow, self-hosted | | `Fetch Latest Bundle` on a channel with a bundle address that was registered with `--path`, so the bundle has a checksum, then `Download Bundle`, `Set Next Bundle`, `reload` | the fetch result holds `artifactType` and `downloadUrl`, the download from that address works, new title, clean |
+| Latest bundle already on the device | | right after `Download Latest Bundle` of a manual flow row and before `Set Next Bundle`: `Download Latest Bundle` again | the same bundle id, and the downloads folder stays empty or absent |
+| Latest bundle in use | | after `reload` of a manual flow row: `Download Latest Bundle` | `bundleId` is `null`, nothing is downloaded |
 | Up to date | | bundle with custom properties: `sync`, `reload`, then `Fetch Latest Bundle` and `sync` on the same channel | the result holds the bundle with its custom properties, `sync` returns no next bundle and downloads nothing, the log says "The app is up to date." |
 | Without a URL template | | `sync` on a channel whose check answer has no `urlTemplate`, poll, `reload` | bundle installed, clean |
 | Self-hosted bundle | | `sync` on a channel with a registered bundle address, poll, `reload` | bundle installed from that address, clean |
@@ -106,6 +110,7 @@ Rows marked "config" need a change to `plugins.LiveUpdate` in the example config
 | Bundle already exists | | `download` of the same bundle twice | second call rejects with the code `BUNDLE_ALREADY_EXISTS` |
 | Bundle not found | | `Set Next Bundle` with an id that is not on the device | rejects with the code `BUNDLE_NOT_FOUND` |
 | Sync in progress | | two `sync` calls at the same time on a channel whose bundle is not on the device yet: on iOS `double-tap` on `Sync`, on Android `Promise.allSettled` of both calls through `webview-eval.mjs`. Two single taps are too far apart | one rejects with the code `SYNC_IN_PROGRESS`, one bundle installed |
+| Download in progress | | on a channel whose bundle is not on the device yet: on Android `Promise.allSettled` of one `sync` call and one `downloadLatestBundle` call through `webview-eval.mjs`, on iOS `double-tap` on `Download Latest Bundle` | one call rejects with the code `SYNC_IN_PROGRESS`, the bundle is on the device once |
 | Rate limit | | `tap-repeat` on `Fetch Latest Bundle` until the log shows an answer with status 429, then `sync` | no error, the log then says "No check was made because the server asked to wait." |
 | Signature ok | `publicKey` = key A | `sync` on a channel signed with key A, `reload` | new title, clean |
 | Wrong public key | `publicKey` = key B | `sync` on the channel signed with key A | "Signature verification failed.", no bundle, clean |
@@ -113,7 +118,7 @@ Rows marked "config" need a change to `plugins.LiveUpdate` in the example config
 | Rollback without `ready()` | `readyTimeout: 10000`, `autoBlockRolledBackBundles: true` | `sync`, poll, `reload`, do not tap Ready, `expect-title` with the default title and `TIMEOUT=30000` | back on the default bundle |
 | No rollback with `ready()` | `readyTimeout: 10000` | `sync`, poll, `reload`, `ready`, wait in the shell for longer than the timeout, `expect-title` with the new title | `ready` returns `rollback: false`, still on the new bundle, `inspect` agrees |
 | No rollback on the built-in bundle | `readyTimeout: 10000` | fresh install, wait longer than the timeout on the built-in bundle, then `ready` | the log says "App is not ready. Default bundle is already in use.", `ready` returns `rollback: false` |
-| Rolled-back bundle blocked | same deploy as the rollback row | right after the rollback row, without `ready` and without a restart of the app, because the plugin keeps the `rollback` flag in memory: `enter-channel`, then `tap` with `BUTTON="Sync"` (on Android `sync` through `webview-eval.mjs`), wait 30 s. Then `ready` on the default bundle | the log says "Bundle is blocked and will not be downloaded.", no next bundle, "Get Blocked Bundles" lists it, `ready` returns `rollback: true` with the rolled back bundle as `previousBundleId` |
+| Rolled-back bundle blocked | same deploy as the rollback row | right after the rollback row, without `ready` and without a restart of the app, because the plugin keeps the `rollback` flag in memory: `enter-channel`, then `tap` with `BUTTON="Sync"` (on Android `sync` through `webview-eval.mjs`), wait 30 s. Then `ready` on the default bundle | the log says "Bundle is blocked and will not be downloaded.", no next bundle, "Get Blocked Bundles" lists it, `ready` returns `rollback: true` with the rolled back bundle as `previousBundleId`. A `Download Latest Bundle` on the same channel returns `bundleId: null` with the same log line |
 | Failure reported | same deploy as the rollback row | read the log of the `sync` of the row above. iOS does not log the body of the check and the status of the answer, so add a temporary print of both for this row and remove it again | the check body holds `failure` with the bundle id and the reason `readiness_timed_out`, and the answer has status 200 |
 | Server error | `serverDomain: "example.com"` | `sync` | "The check failed with status 405.", no bundle |
 | Timeout error | `serverDomain: "10.255.255.1"`, `httpTimeout: 1000` | `sync` | "Request timed out." |
@@ -163,6 +168,7 @@ The Electron platform runs on the engine `@capawesome/electron-live-update`. It 
 | ZIP sync | | `sync` on a ZIP channel, `reload` | new title, `bundles` holds the bundle, `staging` is empty |
 | Restart applies the update | | `sync`, close the app, start it again | new title after the start |
 | Custom properties | | `fetchLatestBundle` and `sync` on a channel whose bundle has custom properties | both results hold them |
+| Manual flow | | on a channel whose bundle has custom properties: `fetchLatestBundle`, `downloadLatestBundle`, `getNextBundle`, `setNextBundle` with the returned id, `reload` | the fetch result holds no `artifactType`, `checksum`, `downloadUrl` or `signature`, `downloadLatestBundle` returns the bundle id and its custom properties, the next bundle is unchanged until `setNextBundle`, new title after `reload` |
 | Rollback without `ready()` | `readyTimeout: 10000`, `autoBlockRolledBackBundles: true` | `sync`, `reload`, do not call `ready` | back on the default bundle after the timeout, `state.json` holds `pendingFailure` with the reason `readiness_timed_out`, the next `ready` returns `rollback: true` |
 | Rollback at the next start | `readyTimeout: 10000` | `sync`, `reload`, close the app before the timeout, start it again | the default bundle is shown, `state.json` holds `pendingFailure` with the reason `app_crashed` |
 | No rollback with `ready()` | `readyTimeout: 10000` | `sync`, `reload`, `ready`, wait longer than the timeout | still on the new bundle |

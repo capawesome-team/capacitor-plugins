@@ -8,7 +8,7 @@ The following test cases should be covered when testing the plugin:
 - [ ] Verify that no rollback is performed when the `ready()` method is called within the `readyTimeout` period.
 - [ ] Verify that the live update is still applied after restarting the app.
 - [ ] Verify that `sync()` and `fetchLatestBundle()` reject with `REQUEST_FAILED` when the server answers the update check with an error, for example with status 404 or 500.
-- [ ] Verify that `sync()` and `fetchLatestBundle()` resolve with no update when the server answers the update check with status 429 or 503, and that no further check is made while the wait lasts.
+- [ ] Verify that `sync()`, `downloadLatestBundle()` and `fetchLatestBundle()` resolve with no update when the server answers the update check with status 429 or 503, and that no further check is made while the wait lasts.
 - [ ] Verify that a rollback and a failed download are reported with the next update check.
 - [ ] Verify that `ready()` reports no rollback when the `readyTimeout` period ran out while the built-in bundle was in use.
 - [ ] Verify that the correct timeout error is thrown when the server does not respond within the `timeout` period.
@@ -20,12 +20,14 @@ The following test cases should be covered when testing the plugin:
 - [ ] Verify that the temporary download files are deleted after the bundle has been added (ZIP and manifest).
 - [ ] Verify that the temporary download files are deleted when a download fails (network error, malformed URL, checksum mismatch, signature verification failure).
 - [ ] Verify that leftovers of interrupted downloads are deleted on plugin load.
-- [ ] Verify that the manual flow with `fetchLatestBundle()` and `downloadBundle()` installs a ZIP bundle and a manifest bundle.
+- [ ] Verify that the manual flow with `fetchLatestBundle()`, `downloadLatestBundle()` and `setNextBundle()` installs a ZIP bundle and a manifest bundle, and that `downloadLatestBundle()` does not set the next bundle.
+- [ ] Verify that `downloadLatestBundle()` returns the latest bundle without a download when the bundle is already on the device, and returns no bundle when the bundle is blocked or already in use.
+- [ ] Verify that `fetchLatestBundle()` returns `artifactType`, `checksum`, `downloadUrl` and `signature` only for a self-hosted bundle, and that the manual flow with `downloadBundle()` installs such a bundle.
 - [ ] Verify that `fetchLatestBundle()` returns the latest bundle with its custom properties when the app already uses it, and that `sync()` then downloads nothing.
 - [ ] Verify that a bundle whose check answer has no URL template is installed from its plain address.
 - [ ] Verify that a self-hosted bundle is installed from its registered address.
 - [ ] Verify that a manifest with a file path outside of the bundle is rejected.
-- [ ] Verify that `downloadBundle()`, `setNextBundle()` and `sync()` reject with the error codes `BUNDLE_ALREADY_EXISTS`, `BUNDLE_NOT_FOUND` and `SYNC_IN_PROGRESS`.
+- [ ] Verify that `downloadBundle()`, `setNextBundle()` and `sync()` reject with the error codes `BUNDLE_ALREADY_EXISTS`, `BUNDLE_NOT_FOUND` and `SYNC_IN_PROGRESS`, and that `downloadLatestBundle()` rejects with `SYNC_IN_PROGRESS` while a sync is in progress.
 - [ ] Verify that an app that is updated from the last release keeps its device ID, its current bundle, its channel and its custom ID.
 
 ## Electron
@@ -41,6 +43,7 @@ The Electron platform has its own engine, its own storage and its own rollback a
 - [ ] Verify that `sync()` and `fetchLatestBundle()` resolve with no update when the server answers the update check with status 429 or 503, and that no further check is made while the wait lasts.
 - [ ] Verify that a manifest bundle is rejected.
 - [ ] Verify that `sync()` returns the custom properties of the next bundle.
+- [ ] Verify that `downloadLatestBundle()` downloads a ZIP bundle without setting it as the next bundle.
 - [ ] Verify the error codes `BUNDLE_ALREADY_EXISTS`, `BUNDLE_NOT_FOUND`, `SYNC_IN_PROGRESS` and `REQUEST_FAILED`.
 - [ ] Verify that an app that is updated from the last release keeps its device ID, its current bundle, its channel and its custom ID.
 

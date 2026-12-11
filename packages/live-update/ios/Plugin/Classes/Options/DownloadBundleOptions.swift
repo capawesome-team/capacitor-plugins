@@ -26,6 +26,8 @@ import Capacitor
         self.urlTemplate = nil
     }
 
+    /// The plain address of the download is `url`, or else `legacyUrl`.
+    ///
     /// - Parameter appId: The app whose failure is recorded.
     init(bundle: CreateCheckResponse.Bundle, appId: String) {
         self.appId = appId
@@ -33,7 +35,8 @@ import Capacitor
         self.bundleId = bundle.id
         self.checksum = bundle.checksum
         self.signature = bundle.signature
-        self.url = bundle.url
+        // The parser keeps only a bundle with `url` or `legacyUrl`.
+        self.url = bundle.url ?? bundle.legacyUrl ?? ""
         self.urlTemplate = bundle.urlTemplate
     }
 
