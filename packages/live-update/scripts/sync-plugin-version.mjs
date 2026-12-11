@@ -30,7 +30,7 @@ execute(async () => {
       replacement: 'public static final String VERSION = "' + version + '"',
     },
     {
-      path: joinPath('ios', 'Plugin', 'LiveUpdatePlugin.swift'),
+      path: joinPath('ios', 'Sources', 'LiveUpdatePlugin', 'LiveUpdatePlugin.swift'),
       pattern: /public static let version = "(\d+\.\d+\.\d+)"/,
       replacement: 'public static let version = "' + version + '"',
     },

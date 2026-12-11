@@ -20,6 +20,6 @@ let package = Package(
                 .product(name: "Capacitor", package: "capacitor"),
                 .product(name: "Crisp", package: "crisp-sdk-ios")
             ],
-            path: "ios/Plugin")
+            path: "ios/Sources/CrispPlugin")
     ]
 )

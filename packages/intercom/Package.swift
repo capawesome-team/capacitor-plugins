@@ -20,6 +20,6 @@ let package = Package(
                 .product(name: "Capacitor", package: "capacitor"),
                 .product(name: "Intercom", package: "intercom-ios-sp")
             ],
-            path: "ios/Plugin")
+            path: "ios/Sources/IntercomPlugin")
     ]
 )

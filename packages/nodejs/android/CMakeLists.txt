@@ -12,10 +12,10 @@ endif()
 add_library(capacitor-nodejs
             SHARED
             src/main/cpp/native-lib.cpp
-            ../ios/PluginNative/bridge.cpp)
+            ../ios/Sources/NodejsPluginNative/bridge.cpp)
 
 include_directories(${LIBNODE_DIR}/include/node)
-include_directories(../ios/PluginNative)
+include_directories(../ios/Sources/NodejsPluginNative)
 
 add_library(libnode
             SHARED

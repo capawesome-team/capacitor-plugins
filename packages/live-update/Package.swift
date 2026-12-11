@@ -34,11 +34,16 @@ let package = Package(
                     condition: .when(traits: ["IonicProvider"])
                 )
             ],
-            path: "ios/Plugin",
+            path: "ios/Sources/LiveUpdatePlugin",
             resources: [.copy("PrivacyInfo.xcprivacy")],
             swiftSettings: [
                 .define("CAPAWESOME_INCLUDE_IONIC_PROVIDER", .when(traits: ["IonicProvider"]))
-            ])
+            ]),
+        .testTarget(
+            name: "LiveUpdatePluginTests",
+            dependencies: ["LiveUpdatePlugin"],
+            path: "ios/Tests/LiveUpdatePluginTests",
+            resources: [.copy("protocol-test-cases")])
     ],
     swiftLanguageModes: [.v5]
 )

@@ -18,6 +18,10 @@ let package = Package(
             dependencies: [
                 .product(name: "Capacitor", package: "capacitor")
             ],
-            path: "ios/Plugin")
+            path: "ios/Sources/NetworkPlugin"),
+        .testTarget(
+            name: "NetworkPluginTests",
+            dependencies: ["NetworkPlugin"],
+            path: "ios/Tests/NetworkPluginTests")
     ]
 )

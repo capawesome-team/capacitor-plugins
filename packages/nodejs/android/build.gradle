@@ -90,7 +90,7 @@ android {
     }
     sourceSets {
         main {
-            assets.srcDirs += '../ios/Plugin/Assets'
+            assets.srcDirs += '../ios/Sources/NodejsPlugin/Assets'
         }
     }
     buildTypes {

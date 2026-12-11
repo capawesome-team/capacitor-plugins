@@ -19,7 +19,7 @@ let package = Package(
                 .product(name: "Capacitor", package: "capacitor"),
                 .target(name: "VDARSDK")
             ],
-            path: "ios/Plugin",
+            path: "ios/Sources/PixlivePlugin",
             linkerSettings: [
                 .linkedFramework("ARKit"),
                 .linkedFramework("AVFoundation"),

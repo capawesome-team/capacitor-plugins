@@ -20,6 +20,10 @@ let package = Package(
                 .product(name: "Capacitor", package: "capacitor"),
                 .product(name: "Singular", package: "Singular-iOS-SDK")
             ],
-            path: "ios/Plugin")
+            path: "ios/Sources/SingularPlugin"),
+        .testTarget(
+            name: "SingularPluginTests",
+            dependencies: ["SingularPlugin"],
+            path: "ios/Tests/SingularPluginTests")
     ]
 )

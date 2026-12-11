@@ -20,6 +20,6 @@ let package = Package(
                 .product(name: "Capacitor", package: "capacitor"),
                 .product(name: "GoogleSignIn", package: "GoogleSignIn-iOS")
             ],
-            path: "ios/Plugin")
+            path: "ios/Sources/GoogleSignInPlugin")
     ]
 )

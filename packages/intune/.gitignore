@@ -67,6 +67,3 @@ captures
 
 # External native build folder generated in Android Studio 2.2 and later
 .externalNativeBuild
-
-# Microsoft Intune App SDK (downloaded at install time, do not commit)
-ios/IntuneAppSDK

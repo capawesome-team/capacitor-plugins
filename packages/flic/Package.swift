@@ -19,7 +19,7 @@ let package = Package(
                 .product(name: "Capacitor", package: "capacitor"),
                 .target(name: "flic2lib")
             ],
-            path: "ios/Plugin"),
+            path: "ios/Sources/FlicPlugin"),
         .binaryTarget(
             name: "flic2lib",
             path: "ios/flic2lib.xcframework")
