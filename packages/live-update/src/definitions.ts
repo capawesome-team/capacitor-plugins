@@ -565,8 +565,8 @@ export interface DownloadLatestBundleResult {
    *
    * The bundle is on the device and can be passed to `setNextBundle(...)`.
    *
-   * If `null`, there is no bundle to download. This is the case if no bundle is available,
-   * the bundle is blocked or the bundle is already in use.
+   * If `null`, there is no new bundle to use. This is the case if no bundle is available,
+   * the latest bundle is blocked or the app already runs it.
    *
    * @since 9.0.0
    */

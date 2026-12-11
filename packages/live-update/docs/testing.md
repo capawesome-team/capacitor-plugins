@@ -21,7 +21,7 @@ The following test cases should be covered when testing the plugin:
 - [ ] Verify that the temporary download files are deleted when a download fails (network error, malformed URL, checksum mismatch, signature verification failure).
 - [ ] Verify that leftovers of interrupted downloads are deleted on plugin load.
 - [ ] Verify that the manual flow with `fetchLatestBundle()`, `downloadLatestBundle()` and `setNextBundle()` installs a ZIP bundle and a manifest bundle, and that `downloadLatestBundle()` does not set the next bundle.
-- [ ] Verify that `downloadLatestBundle()` returns the latest bundle without a download when the bundle is already on the device, and returns no bundle when the bundle is blocked or already in use.
+- [ ] Verify that `downloadLatestBundle()` returns the latest bundle without a download when the bundle is already on the device, and returns no bundle when the bundle is blocked or is the current bundle.
 - [ ] Verify that `fetchLatestBundle()` returns `artifactType`, `checksum`, `downloadUrl` and `signature` only for a self-hosted bundle, and that the manual flow with `downloadBundle()` installs such a bundle.
 - [ ] Verify that `fetchLatestBundle()` returns the latest bundle with its custom properties when the app already uses it, and that `sync()` then downloads nothing.
 - [ ] Verify that a bundle whose check answer has no URL template is installed from its plain address.

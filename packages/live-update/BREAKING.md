@@ -73,7 +73,7 @@ If your app checks `downloadUrl` before it downloads a bundle from Capawesome Cl
 The `downloadLatestBundle()` method follows the rules of `sync()`, not the rules of `downloadBundle()`:
 
 - It rejects with `SYNC_IN_PROGRESS` while a sync is in progress.
-- It returns no bundle if the latest bundle is blocked or already in use.
+- It returns no bundle if the latest bundle is blocked or the app already runs it.
 - It returns the bundle without a new download if the bundle is already on the device. It does not reject with `BUNDLE_ALREADY_EXISTS`.
 
 You can still call `fetchLatestBundle()` first to check whether a new bundle is available. The `sync()` method is not affected. If you host your bundles yourself, nothing changes for you.

@@ -102,7 +102,7 @@ Rows marked "config" need a change to `plugins.LiveUpdate` in the example config
 | Manual flow, manifest | | the same on a manifest channel | `files` shows every asset, clean |
 | Manual flow, self-hosted | | `Fetch Latest Bundle` on a channel with a bundle address that was registered with `--path`, so the bundle has a checksum, then `Download Bundle`, `Set Next Bundle`, `reload` | the fetch result holds `artifactType` and `downloadUrl`, the download from that address works, new title, clean |
 | Latest bundle already on the device | | right after `Download Latest Bundle` of a manual flow row and before `Set Next Bundle`: `Download Latest Bundle` again | the same bundle id, and the downloads folder stays empty or absent |
-| Latest bundle in use | | after `reload` of a manual flow row: `Download Latest Bundle` | `bundleId` is `null`, nothing is downloaded |
+| Latest bundle is the current bundle | | after `reload` of a manual flow row: `Download Latest Bundle` | `bundleId` is `null`, nothing is downloaded |
 | Up to date | | bundle with custom properties: `sync`, `reload`, then `Fetch Latest Bundle` and `sync` on the same channel | the result holds the bundle with its custom properties, `sync` returns no next bundle and downloads nothing, the log says "The app is up to date." |
 | Without a URL template | | `sync` on a channel whose check answer has no `urlTemplate`, poll, `reload` | bundle installed, clean |
 | Self-hosted bundle | | `sync` on a channel with a registered bundle address, poll, `reload` | bundle installed from that address, clean |
