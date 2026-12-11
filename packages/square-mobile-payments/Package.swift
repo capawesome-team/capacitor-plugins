@@ -21,6 +21,6 @@ let package = Package(
                 .product(name: "SquareMobilePaymentsSDK", package: "mobile-payments-sdk-ios"),
                 .product(name: "MockReaderUI", package: "mobile-payments-sdk-ios")
             ],
-            path: "ios/Plugin")
+            path: "ios/Sources/SquareMobilePaymentsPlugin")
     ]
 )

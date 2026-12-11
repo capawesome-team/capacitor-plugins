@@ -20,6 +20,10 @@ let package = Package(
                 .product(name: "Capacitor", package: "capacitor"),
                 .product(name: "MapLibre", package: "maplibre-gl-native-distribution")
             ],
-            path: "ios/Plugin")
+            path: "ios/Sources/MapLibrePlugin"),
+        .testTarget(
+            name: "MapLibrePluginTests",
+            dependencies: ["MapLibrePlugin"],
+            path: "ios/Tests/MapLibrePluginTests")
     ]
 )

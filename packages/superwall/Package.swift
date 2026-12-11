@@ -20,6 +20,6 @@ let package = Package(
                 .product(name: "Capacitor", package: "capacitor"),
                 .product(name: "SuperwallKit", package: "Superwall-iOS")
             ],
-            path: "ios/Plugin")
+            path: "ios/Sources/SuperwallPlugin")
     ]
 )

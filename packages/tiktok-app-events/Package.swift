@@ -20,6 +20,6 @@ let package = Package(
                 .product(name: "Capacitor", package: "capacitor"),
                 .product(name: "TikTokBusinessSDK", package: "tiktok-business-ios-sdk")
             ],
-            path: "ios/Plugin")
+            path: "ios/Sources/TiktokAppEventsPlugin")
     ]
 )

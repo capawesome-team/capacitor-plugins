@@ -21,6 +21,6 @@ let package = Package(
                 .product(name: "Capacitor", package: "capacitor"),
                 .product(name: "RealtimeKitUI", package: "realtimekit-ios-ui")
             ],
-            path: "ios/Plugin")
+            path: "ios/Sources/RealtimeKitPlugin")
     ]
 )

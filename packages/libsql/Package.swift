@@ -20,6 +20,6 @@ let package = Package(
                 .product(name: "Capacitor", package: "capacitor"),
                 .product(name: "Libsql", package: "libsql-swift")
             ],
-            path: "ios/Plugin")
+            path: "ios/Sources/LibsqlPlugin")
     ]
 )

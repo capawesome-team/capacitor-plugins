@@ -11,7 +11,7 @@ Pod::Spec.new do |s|
   s.homepage = package['repository']['url']
   s.author = package['author']
   s.source = { :git => package['repository']['url'], :tag => s.version.to_s }
-  s.source_files = 'ios/Plugin/**/*.{swift,h,m,c,cc,mm,cpp}'
+  s.source_files = 'ios/Sources/**/*.{swift,h,m,c,cc,mm,cpp}'
   # The Microsoft Intune App SDK for iOS is not available via CocoaPods.
   # It is downloaded from the official Microsoft repository at install time
   # (see https://github.com/msintuneappsdk/ms-intune-app-sdk-ios).

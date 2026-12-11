@@ -12,8 +12,7 @@
     "android/proguard-rules.pro",
     "android/CMakeLists.txt",
     "dist/",
-    "ios/Plugin/",
-    "ios/PluginNative/",
+    "ios/Sources/",
     "scripts/",
     "Package.swift"
   ],
@@ -51,7 +50,7 @@
   ],
   "scripts": {
     "verify": "npm run verify:ios && npm run verify:android && npm run verify:web",
-    "verify:ios": "node scripts/postinstall.js && xcodebuild -scheme CapawesomeCapacitorNodejs -destination generic/platform=iOS",
+    "verify:ios": "node scripts/postinstall.js && xcodebuild build -scheme CapawesomeCapacitorNodejs -destination generic/platform=iOS",
     "verify:android": "cd android && ./gradlew clean build test && cd ..",
     "verify:web": "npm run build",
     "lint": "npm run eslint && npm run prettier -- --check && npm run swiftlint -- lint",
@@ -63,7 +62,6 @@
     "build": "npm run clean && npm run docgen && tsc && rollup -c rollup.config.mjs",
     "clean": "rimraf ./dist",
     "watch": "tsc --watch",
-    "ios:spm:install": "cd ios && swift package resolve && cd ..",
     "postinstall": "node scripts/postinstall.js",
     "prepublishOnly": "npm run build"
   },

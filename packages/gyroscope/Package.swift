@@ -18,6 +18,10 @@ let package = Package(
             dependencies: [
                 .product(name: "Capacitor", package: "capacitor")
             ],
-            path: "ios/Plugin")
+            path: "ios/Sources/GyroscopePlugin"),
+        .testTarget(
+            name: "GyroscopePluginTests",
+            dependencies: ["GyroscopePlugin"],
+            path: "ios/Tests/GyroscopePluginTests")
     ]
 )

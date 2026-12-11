@@ -16,6 +16,7 @@ Observed while backporting `live-update` changes. Extend this list with every ba
 
 ## All release branches
 
+- The iOS sources are in `ios/Plugin` (`main`: `ios/Sources/<class-name>Plugin`). A cherry-pick follows the move, but new files and paths in scripts must use the old folder.
 - `release.yml` triggers only on `main`; publishing is manual with the `v<N>-lts` dist-tag.
 - Stale changeset files from long-shipped fixes can be present; check every `changeset version` line against the branch history.
 - The example app needs its own `npm install` in the worktree, and every `npx cap run` bakes the config.

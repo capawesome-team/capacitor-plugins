@@ -19,10 +19,10 @@ let package = Package(
         .target(
             name: "NodejsPluginNative",
             dependencies: ["NodeMobile"],
-            path: "ios/PluginNative",
+            path: "ios/Sources/NodejsPluginNative",
             publicHeadersPath: "include",
             cxxSettings: [
-                .headerSearchPath("../libnode/include/node")
+                .headerSearchPath("../../libnode/include/node")
             ]),
         .target(
             name: "NodejsPlugin",
@@ -30,7 +30,7 @@ let package = Package(
                 .product(name: "Capacitor", package: "capacitor"),
                 "NodejsPluginNative"
             ],
-            path: "ios/Plugin",
+            path: "ios/Sources/NodejsPlugin",
             resources: [.copy("Assets/builtin_modules")])
     ],
     cxxLanguageStandard: .gnucxx20

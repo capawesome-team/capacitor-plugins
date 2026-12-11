@@ -20,6 +20,6 @@ let package = Package(
                 .product(name: "Capacitor", package: "capacitor"),
                 .product(name: "Cloudinary", package: "cloudinary_ios")
             ],
-            path: "ios/Plugin")
+            path: "ios/Sources/CloudinaryPlugin")
     ]
 )

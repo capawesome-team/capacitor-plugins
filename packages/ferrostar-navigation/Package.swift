@@ -21,6 +21,6 @@ let package = Package(
                 .product(name: "Capacitor", package: "capacitor"),
                 .product(name: "FerrostarCore", package: "ferrostar")
             ],
-            path: "ios/Plugin")
+            path: "ios/Sources/FerrostarNavigationPlugin")
     ]
 )
