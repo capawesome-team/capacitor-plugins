@@ -9,6 +9,8 @@ import { join } from 'node:path';
 import type {
   DeleteBundleOptions,
   DownloadBundleOptions,
+  DownloadLatestBundleOptions,
+  DownloadLatestBundleResult,
   FetchChannelsOptions,
   FetchChannelsResult,
   FetchLatestBundleOptions,
@@ -54,6 +56,7 @@ export class LiveUpdateElectron
       'clearBlockedBundles',
       'deleteBundle',
       'downloadBundle',
+      'downloadLatestBundle',
       'fetchChannels',
       'fetchLatestBundle',
       'getBlockedBundles',
@@ -123,6 +126,12 @@ export class LiveUpdateElectron
       throw new Error('The manifest artifact type is not supported.');
     }
     return this.engine.downloadBundle({ ...options, artifactType });
+  }
+
+  public async downloadLatestBundle(
+    options?: DownloadLatestBundleOptions,
+  ): Promise<DownloadLatestBundleResult> {
+    return this.engine.downloadLatestBundle(options);
   }
 
   public async fetchChannels(

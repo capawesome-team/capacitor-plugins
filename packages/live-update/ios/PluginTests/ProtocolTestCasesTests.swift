@@ -33,6 +33,23 @@ class ProtocolTestCasesTests: XCTestCase {
         }
     }
 
+    func testCheckResponseDownloadUrl() throws {
+        for testCase in try loadCases("check-response.json") as [[String: Any]] {
+            guard let expected = testCase["expected"] as? [String: Any], let expectedBundle = expected["bundle"] as? [String: Any] else {
+                continue
+            }
+            let statusCode = try XCTUnwrap(testCase["statusCode"] as? Int)
+            let response = try CreateCheckResponse.parse(statusCode: statusCode, retryAfter: testCase["retryAfter"] as? String,
+                                                         body: try readBody(testCase))
+            let bundle = try XCTUnwrap(response.bundle, name(of: testCase))
+
+            let options = DownloadBundleOptions(bundle: bundle, appId: "test-app")
+
+            let expectedUrl = expectedBundle["url"] as? String ?? expectedBundle["legacyUrl"] as? String
+            XCTAssertEqual(options.getUrl(), expectedUrl, name(of: testCase))
+        }
+    }
+
     func testUrlTemplate() throws {
         for testCase in try loadCases("url-template.json") as [[String: Any]] {
             let template = UrlTemplate(value: try XCTUnwrap(testCase["urlTemplate"] as? String))
@@ -129,7 +146,8 @@ class ProtocolTestCasesTests: XCTestCase {
         return [
             "id": bundle.id,
             "artifactType": bundle.artifactType.rawValue,
-            "url": bundle.url,
+            "url": bundle.url ?? NSNull(),
+            "legacyUrl": bundle.legacyUrl ?? NSNull(),
             "urlTemplate": bundle.urlTemplate?.value ?? NSNull(),
             "checksum": bundle.checksum ?? NSNull(),
             "signature": bundle.signature ?? NSNull(),

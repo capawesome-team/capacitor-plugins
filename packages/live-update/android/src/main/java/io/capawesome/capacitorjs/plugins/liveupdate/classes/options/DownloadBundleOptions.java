@@ -56,6 +56,8 @@ public class DownloadBundleOptions {
     }
 
     /**
+     * The plain address of the download is `url`, or else `legacyUrl`.
+     *
      * @param appId The app ID under which a failure of the download is recorded.
      */
     public DownloadBundleOptions(@NonNull CreateCheckResponseBundle bundle, @NonNull String appId) {
@@ -64,7 +66,7 @@ public class DownloadBundleOptions {
         this.bundleId = bundle.getId();
         this.checksum = bundle.getChecksum();
         this.signature = bundle.getSignature();
-        this.url = bundle.getUrl();
+        this.url = bundle.getUrl() == null ? bundle.getLegacyUrl() : bundle.getUrl();
         this.urlTemplate = bundle.getUrlTemplate();
     }
 
