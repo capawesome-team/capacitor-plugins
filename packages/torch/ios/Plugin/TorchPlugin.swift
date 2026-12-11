@@ -55,6 +55,7 @@ public class TorchPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func isAvailable(_ call: CAPPluginCall) {
         let isAvailable = implementation?.isAvailable() ?? false
         var result = JSObject()
+        result["isAvailable"] = isAvailable
         result["available"] = isAvailable
         call.resolve(result)
     }

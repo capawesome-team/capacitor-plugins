@@ -4,11 +4,11 @@ public enum CustomError: Error {
     case actionMissing
     case appUrlMissing
     case attributesMissing
-    case environmentIdMissing
     case keyMissing
     case languageMissing
     case userIdMissing
     case valueMissing
+    case workspaceIdMissing
 }
 
 extension CustomError: LocalizedError {
@@ -20,8 +20,6 @@ extension CustomError: LocalizedError {
             return NSLocalizedString("appUrl must be provided.", comment: "appUrlMissing")
         case .attributesMissing:
             return NSLocalizedString("attributes must be provided.", comment: "attributesMissing")
-        case .environmentIdMissing:
-            return NSLocalizedString("environmentId must be provided.", comment: "environmentIdMissing")
         case .keyMissing:
             return NSLocalizedString("key must be provided.", comment: "keyMissing")
         case .languageMissing:
@@ -30,6 +28,8 @@ extension CustomError: LocalizedError {
             return NSLocalizedString("userId must be provided.", comment: "userIdMissing")
         case .valueMissing:
             return NSLocalizedString("value must be provided.", comment: "valueMissing")
+        case .workspaceIdMissing:
+            return NSLocalizedString("workspaceId must be provided.", comment: "workspaceIdMissing")
         }
     }
 }

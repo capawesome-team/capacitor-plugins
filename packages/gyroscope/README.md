@@ -86,7 +86,7 @@ import { Gyroscope } from '@capawesome/capacitor-gyroscope';
 
 const isAvailable = async () => {
   const result = await Gyroscope.isAvailable();
-  return result.available;
+  return result.isAvailable;
 };
 ```
 
@@ -318,9 +318,10 @@ Remove all listeners for this plugin.
 
 #### IsAvailableResult
 
-| Prop            | Type                 | Description                                              | Since |
-| --------------- | -------------------- | -------------------------------------------------------- | ----- |
-| **`available`** | <code>boolean</code> | Whether the gyroscope sensor is available on the device. | 0.1.0 |
+| Prop              | Type                 | Description                                              | Since |
+| ----------------- | -------------------- | -------------------------------------------------------- | ----- |
+| **`isAvailable`** | <code>boolean</code> | Whether the gyroscope sensor is available on the device. | 0.2.0 |
+| **`available`**   | <code>boolean</code> | Deprecated alias for `isAvailable`.                      | 0.1.0 |
 
 
 #### PluginListenerHandle

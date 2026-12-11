@@ -231,7 +231,15 @@ export interface IsAvailableResult {
   /**
    * Whether age signals are available on this device.
    *
+   * @since 0.6.0
+   * @example true
+   */
+  isAvailable: boolean;
+  /**
+   * Deprecated alias for `isAvailable`.
+   *
    * @since 0.5.0
+   * @deprecated Use `isAvailable` instead.
    * @example true
    */
   available: boolean;

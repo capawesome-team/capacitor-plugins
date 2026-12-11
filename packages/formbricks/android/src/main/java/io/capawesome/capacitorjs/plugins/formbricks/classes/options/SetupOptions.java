@@ -10,19 +10,19 @@ public class SetupOptions {
     private final String appUrl;
 
     @NonNull
-    private final String environmentId;
+    private final String workspaceId;
 
     public SetupOptions(@NonNull PluginCall call) throws Exception {
         String appUrl = call.getString("appUrl");
         if (appUrl == null) {
             throw new Exception(FormbricksPlugin.ERROR_APP_URL_MISSING);
         }
-        String environmentId = call.getString("environmentId");
-        if (environmentId == null) {
-            throw new Exception(FormbricksPlugin.ERROR_ENVIRONMENT_ID_MISSING);
+        String workspaceId = call.getString("workspaceId");
+        if (workspaceId == null) {
+            throw new Exception(FormbricksPlugin.ERROR_WORKSPACE_ID_MISSING);
         }
         this.appUrl = appUrl;
-        this.environmentId = environmentId;
+        this.workspaceId = workspaceId;
     }
 
     @NonNull
@@ -31,7 +31,7 @@ public class SetupOptions {
     }
 
     @NonNull
-    public String getEnvironmentId() {
-        return environmentId;
+    public String getWorkspaceId() {
+        return workspaceId;
     }
 }

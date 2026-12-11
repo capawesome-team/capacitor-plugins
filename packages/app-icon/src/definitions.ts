@@ -62,7 +62,14 @@ export interface IsAvailableResult {
   /**
    * Whether or not changing the app icon is supported on the current device.
    *
+   * @since 9.0.0
+   */
+  isAvailable: boolean;
+  /**
+   * Deprecated alias for `isAvailable`.
+   *
    * @since 0.1.0
+   * @deprecated Use `isAvailable` instead.
    */
   available: boolean;
 }

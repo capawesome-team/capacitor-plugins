@@ -93,7 +93,7 @@ import { Torch } from '@capawesome/capacitor-torch';
 
 const isAvailable = async () => {
     const result = await Torch.isAvailable();
-    return result.available;
+    return result.isAvailable;
 };
 ```
 
@@ -268,9 +268,10 @@ Only available on Android, iOS and Web.
 
 #### IsAvailableResult
 
-| Prop            | Type                 | Description                            | Since |
-| --------------- | -------------------- | -------------------------------------- | ----- |
-| **`available`** | <code>boolean</code> | Whether the torch is available or not. | 6.0.0 |
+| Prop              | Type                 | Description                            | Since |
+| ----------------- | -------------------- | -------------------------------------- | ----- |
+| **`isAvailable`** | <code>boolean</code> | Whether the torch is available or not. | 9.0.0 |
+| **`available`**   | <code>boolean</code> | Deprecated alias for `isAvailable`.    | 6.0.0 |
 
 
 #### IsEnabledResult

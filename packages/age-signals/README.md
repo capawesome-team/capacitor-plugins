@@ -484,9 +484,10 @@ Only available on iOS (26.4+).
 
 #### IsAvailableResult
 
-| Prop            | Type                 | Description                                       | Since |
-| --------------- | -------------------- | ------------------------------------------------- | ----- |
-| **`available`** | <code>boolean</code> | Whether age signals are available on this device. | 0.5.0 |
+| Prop              | Type                 | Description                                       | Since |
+| ----------------- | -------------------- | ------------------------------------------------- | ----- |
+| **`isAvailable`** | <code>boolean</code> | Whether age signals are available on this device. | 0.6.0 |
+| **`available`**   | <code>boolean</code> | Deprecated alias for `isAvailable`.               | 0.5.0 |
 
 
 #### RequestAgeRangeResult

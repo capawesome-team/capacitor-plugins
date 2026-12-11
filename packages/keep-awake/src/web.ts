@@ -27,7 +27,8 @@ export class KeepAwakeWeb extends WebPlugin implements KeepAwakePlugin {
   }
 
   async isAvailable(): Promise<IsAvailableResult> {
-    return { available: this.isSupported() };
+    const isAvailable = this.isSupported();
+    return { isAvailable, available: isAvailable };
   }
 
   async isKeptAwake(): Promise<IsKeptAwakeResult> {

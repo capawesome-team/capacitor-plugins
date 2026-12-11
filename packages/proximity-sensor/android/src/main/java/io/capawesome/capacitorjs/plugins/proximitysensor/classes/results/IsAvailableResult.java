@@ -14,6 +14,7 @@ public class IsAvailableResult implements Result {
     @Override
     public JSObject toJSObject() {
         JSObject result = new JSObject();
+        result.put("isAvailable", available);
         result.put("available", available);
         return result;
     }

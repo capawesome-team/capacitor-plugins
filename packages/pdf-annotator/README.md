@@ -97,8 +97,8 @@ Check whether PDF annotation is supported on the current device before showing a
 import { PdfAnnotator } from '@capawesome/capacitor-pdf-annotator';
 
 const isAvailable = async () => {
-  const { available } = await PdfAnnotator.isAvailable();
-  return available;
+  const { isAvailable } = await PdfAnnotator.isAvailable();
+  return isAvailable;
 };
 ```
 
@@ -207,9 +207,10 @@ Only available on Android and iOS.
 
 #### IsAvailableResult
 
-| Prop            | Type                 | Description                                                | Since |
-| --------------- | -------------------- | ---------------------------------------------------------- | ----- |
-| **`available`** | <code>boolean</code> | Whether or not PDF annotation is available on this device. | 0.1.0 |
+| Prop              | Type                 | Description                                                | Since |
+| ----------------- | -------------------- | ---------------------------------------------------------- | ----- |
+| **`isAvailable`** | <code>boolean</code> | Whether or not PDF annotation is available on this device. | 0.2.0 |
+| **`available`**   | <code>boolean</code> | Deprecated alias for `isAvailable`.                        | 0.1.0 |
 
 
 #### OpenResult

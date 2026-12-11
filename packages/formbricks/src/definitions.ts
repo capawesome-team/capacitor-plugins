@@ -111,11 +111,11 @@ export interface SetupOptions {
    */
   appUrl: string;
   /**
-   * The environment ID of your Formbricks project.
+   * The ID of your Formbricks workspace.
    *
-   * @since 0.1.0
+   * @since 0.2.0
    */
-  environmentId: string;
+  workspaceId: string;
 }
 
 /**

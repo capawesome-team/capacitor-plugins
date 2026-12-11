@@ -21,12 +21,12 @@ public class FormbricksPlugin extends Plugin {
     public static final String ERROR_ACTION_MISSING = "action must be provided.";
     public static final String ERROR_APP_URL_MISSING = "appUrl must be provided.";
     public static final String ERROR_ATTRIBUTES_MISSING = "attributes must be provided.";
-    public static final String ERROR_ENVIRONMENT_ID_MISSING = "environmentId must be provided.";
     public static final String ERROR_KEY_MISSING = "key must be provided.";
     public static final String ERROR_LANGUAGE_MISSING = "language must be provided.";
     public static final String ERROR_UNKNOWN_ERROR = "An unknown error has occurred.";
     public static final String ERROR_USER_ID_MISSING = "userId must be provided.";
     public static final String ERROR_VALUE_MISSING = "value must be provided.";
+    public static final String ERROR_WORKSPACE_ID_MISSING = "workspaceId must be provided.";
 
     private Formbricks implementation;
 

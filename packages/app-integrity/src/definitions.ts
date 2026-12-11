@@ -174,7 +174,15 @@ export interface IsAvailableResult {
    * Whether app integrity attestation is available on this device.
    *
    * @example true
+   * @since 0.2.0
+   */
+  isAvailable: boolean;
+  /**
+   * Deprecated alias for `isAvailable`.
+   *
    * @since 0.1.0
+   * @deprecated Use `isAvailable` instead.
+   * @example true
    */
   available: boolean;
 }

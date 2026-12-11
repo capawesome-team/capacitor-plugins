@@ -185,8 +185,8 @@ Check whether passkeys are available on the device before offering them in your 
 import { Passkeys } from '@capawesome/capacitor-passkeys';
 
 const isAvailable = async () => {
-  const { available } = await Passkeys.isAvailable();
-  return available;
+  const { isAvailable } = await Passkeys.isAvailable();
+  return isAvailable;
 };
 ```
 
@@ -421,9 +421,10 @@ serialization.
 
 #### IsAvailableResult
 
-| Prop            | Type                 | Description                                           | Since |
-| --------------- | -------------------- | ----------------------------------------------------- | ----- |
-| **`available`** | <code>boolean</code> | Whether or not passkeys are available on this device. | 0.1.0 |
+| Prop              | Type                 | Description                                           | Since |
+| ----------------- | -------------------- | ----------------------------------------------------- | ----- |
+| **`isAvailable`** | <code>boolean</code> | Whether or not passkeys are available on this device. | 9.0.0 |
+| **`available`**   | <code>boolean</code> | Deprecated alias for `isAvailable`.                   | 0.1.0 |
 
 
 ### Type Aliases

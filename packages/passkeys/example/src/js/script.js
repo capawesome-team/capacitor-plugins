@@ -60,7 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
     console.log('getPasskey result:', result);
   });
   document.querySelector('#isAvailable').addEventListener('click', async () => {
-    const { available } = await Passkeys.isAvailable();
-    console.log('available:', available);
+    const { isAvailable } = await Passkeys.isAvailable();
+    console.log('isAvailable:', isAvailable);
   });
 });

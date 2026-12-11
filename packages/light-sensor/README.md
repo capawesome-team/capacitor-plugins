@@ -78,7 +78,7 @@ import { LightSensor } from '@capawesome/capacitor-light-sensor';
 
 const isAvailable = async () => {
   const result = await LightSensor.isAvailable();
-  return result.available;
+  return result.isAvailable;
 };
 ```
 
@@ -255,9 +255,10 @@ Remove all listeners for this plugin.
 
 #### IsAvailableResult
 
-| Prop            | Type                 | Description                                                  | Since |
-| --------------- | -------------------- | ------------------------------------------------------------ | ----- |
-| **`available`** | <code>boolean</code> | Whether the ambient light sensor is available on the device. | 0.1.0 |
+| Prop              | Type                 | Description                                                  | Since |
+| ----------------- | -------------------- | ------------------------------------------------------------ | ----- |
+| **`isAvailable`** | <code>boolean</code> | Whether the ambient light sensor is available on the device. | 0.2.0 |
+| **`available`**   | <code>boolean</code> | Deprecated alias for `isAvailable`.                          | 0.1.0 |
 
 
 #### PluginListenerHandle

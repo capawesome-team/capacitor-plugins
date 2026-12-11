@@ -12,7 +12,7 @@ export class LightSensorWeb extends WebPlugin implements LightSensorPlugin {
   }
 
   async isAvailable(): Promise<IsAvailableResult> {
-    return { available: false };
+    return { isAvailable: false, available: false };
   }
 
   async startMeasurementUpdates(): Promise<void> {

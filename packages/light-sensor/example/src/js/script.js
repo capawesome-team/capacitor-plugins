@@ -12,8 +12,8 @@ document.addEventListener('DOMContentLoaded', () => {
       console.log('measurement:', measurement);
     });
   document.querySelector('#isAvailable').addEventListener('click', async () => {
-    const { available } = await LightSensor.isAvailable();
-    console.log('available:', available);
+    const { isAvailable } = await LightSensor.isAvailable();
+    console.log('isAvailable:', isAvailable);
   });
   document
     .querySelector('#startMeasurementUpdates')
