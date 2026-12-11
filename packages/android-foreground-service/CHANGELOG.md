@@ -1,5 +1,15 @@
 # Changelog
 
+## 9.0.0
+
+### Major Changes
+
+- [`11a308bc790a031376a20648f9872108c6a86ae3`](https://github.com/capawesome-team/capacitor-plugins/commit/11a308bc790a031376a20648f9872108c6a86ae3) ([#1268](https://github.com/capawesome-team/capacitor-plugins/pull/1268)): feat!: update to Capacitor 9 (see `BREAKING.md`)
+
+### Patch Changes
+
+- [`2d643ae5dcb900dc0e451400abdb745dbc89f47f`](https://github.com/capawesome-team/capacitor-plugins/commit/2d643ae5dcb900dc0e451400abdb745dbc89f47f) ([#1276](https://github.com/capawesome-team/capacitor-plugins/pull/1276)): fix(android): resolve `requestManageOverlayPermission()` when the permission is already granted
+
 ## 8.1.0
 
 ### Minor Changes

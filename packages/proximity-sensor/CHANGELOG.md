@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.0
+
+### Minor Changes
+
+- [`11a308bc790a031376a20648f9872108c6a86ae3`](https://github.com/capawesome-team/capacitor-plugins/commit/11a308bc790a031376a20648f9872108c6a86ae3) ([#1268](https://github.com/capawesome-team/capacitor-plugins/pull/1268)): feat!: update to Capacitor 9 (see `BREAKING.md`)
+
+- [`62c96c04410d7aca40aebf6a7d547524377db524`](https://github.com/capawesome-team/capacitor-plugins/commit/62c96c04410d7aca40aebf6a7d547524377db524) ([#1307](https://github.com/capawesome-team/capacitor-plugins/pull/1307)): fix!: handle unavailable and unimplemented methods consistently (see `BREAKING.md`)
+
+### Patch Changes
+
+- [`a5bc354a95f5caf5b621721e41699d1ff639b252`](https://github.com/capawesome-team/capacitor-plugins/commit/a5bc354a95f5caf5b621721e41699d1ff639b252) ([#1306](https://github.com/capawesome-team/capacitor-plugins/pull/1306)): refactor(android): ship the ProGuard rules with the plugin
+
+- [`da699fc750c49aed0ec561bdf49e6f9afe66d6eb`](https://github.com/capawesome-team/capacitor-plugins/commit/da699fc750c49aed0ec561bdf49e6f9afe66d6eb) ([#1320](https://github.com/capawesome-team/capacitor-plugins/pull/1320)): feat: add `isAvailable` to the result of `isAvailable()` and deprecate `available`
+
+- [`1b537a09de00b75755e1784fa1952ac1022673c0`](https://github.com/capawesome-team/capacitor-plugins/commit/1b537a09de00b75755e1784fa1952ac1022673c0) ([#1305](https://github.com/capawesome-team/capacitor-plugins/pull/1305)): refactor: change the message of the `UNAVAILABLE` error to "This method is not available on this device."
+
 ## 0.1.2
 
 ### Patch Changes

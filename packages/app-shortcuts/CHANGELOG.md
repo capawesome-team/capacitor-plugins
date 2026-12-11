@@ -1,5 +1,17 @@
 # Changelog
 
+## 9.0.0
+
+### Major Changes
+
+- [`249d81fac515e5777ca67e073213da162410241a`](https://github.com/capawesome-team/capacitor-plugins/commit/249d81fac515e5777ca67e073213da162410241a) ([#1270](https://github.com/capawesome-team/capacitor-plugins/pull/1270)): fix(ios)!: deliver the `click` event when a shortcut starts the app (see `BREAKING.md`)
+
+- [`11a308bc790a031376a20648f9872108c6a86ae3`](https://github.com/capawesome-team/capacitor-plugins/commit/11a308bc790a031376a20648f9872108c6a86ae3) ([#1268](https://github.com/capawesome-team/capacitor-plugins/pull/1268)): feat!: update to Capacitor 9 (see `BREAKING.md`)
+
+### Patch Changes
+
+- [`de845b067b5739bb57dcbd05f59fa0b9de103efc`](https://github.com/capawesome-team/capacitor-plugins/commit/de845b067b5739bb57dcbd05f59fa0b9de103efc) ([#1313](https://github.com/capawesome-team/capacitor-plugins/pull/1313)): refactor: use one message for each of the `UNAVAILABLE` and `UNIMPLEMENTED` errors
+
 ## 8.0.3
 
 ### Patch Changes

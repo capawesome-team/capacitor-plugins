@@ -1,5 +1,23 @@
 # Changelog
 
+## 9.0.0
+
+### Major Changes
+
+- [`d40e664647a4ae6acbe48af8cb83c5fbd2001082`](https://github.com/capawesome-team/capacitor-plugins/commit/d40e664647a4ae6acbe48af8cb83c5fbd2001082) ([#1283](https://github.com/capawesome-team/capacitor-plugins/pull/1283)): refactor(android)!: no longer read the Gradle version variables of the native SDKs (see `BREAKING.md`)
+
+- [`11a308bc790a031376a20648f9872108c6a86ae3`](https://github.com/capawesome-team/capacitor-plugins/commit/11a308bc790a031376a20648f9872108c6a86ae3) ([#1268](https://github.com/capawesome-team/capacitor-plugins/pull/1268)): feat!: update to Capacitor 9 (see `BREAKING.md`)
+
+- [`8c6cccb96132a6bf915597dd13ae4521830621ac`](https://github.com/capawesome-team/capacitor-plugins/commit/8c6cccb96132a6bf915597dd13ae4521830621ac) ([#1321](https://github.com/capawesome-team/capacitor-plugins/pull/1321)): feat!: add `downloadLatestBundle(...)` and return `artifactType`, `checksum`, `downloadUrl` and `signature` from `fetchLatestBundle(...)` only for self-hosted bundles (see `BREAKING.md`)
+
+### Patch Changes
+
+- [`5c05096e98d936c3c115fa750922e26485df59a9`](https://github.com/capawesome-team/capacitor-plugins/commit/5c05096e98d936c3c115fa750922e26485df59a9) ([#1325](https://github.com/capawesome-team/capacitor-plugins/pull/1325)): fix(ios): use a random device ID per installation as on Android
+
+- [`9d2bab859b9476423d3cb5eef1e15b022459917e`](https://github.com/capawesome-team/capacitor-plugins/commit/9d2bab859b9476423d3cb5eef1e15b022459917e) ([#1332](https://github.com/capawesome-team/capacitor-plugins/pull/1332)): fix(ios): add a privacy manifest
+
+- [`27b3f30c9f9cfec435882f4cee0c31d8d3c0cce0`](https://github.com/capawesome-team/capacitor-plugins/commit/27b3f30c9f9cfec435882f4cee0c31d8d3c0cce0) ([#1289](https://github.com/capawesome-team/capacitor-plugins/pull/1289)): feat: update OkHttp to `5.5.1`, zip4j to `2.11.6` and ZIPFoundation to `0.9.21`
+
 ## 8.10.0
 
 ### Minor Changes
