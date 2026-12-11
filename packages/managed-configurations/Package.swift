@@ -18,6 +18,7 @@ let package = Package(
             dependencies: [
                 .product(name: "Capacitor", package: "capacitor")
             ],
-            path: "ios/Sources/ManagedConfigurationsPlugin")
+            path: "ios/Sources/ManagedConfigurationsPlugin",
+            resources: [.copy("PrivacyInfo.xcprivacy")])
     ]
 )

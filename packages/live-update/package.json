@@ -80,7 +80,7 @@
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "@capawesome/electron-live-update": "^0.3.0"
+    "@capawesome/electron-live-update": "^0.4.0"
   },
   "devDependencies": {
     "@capacitor/android": "9.0.0",

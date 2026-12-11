@@ -18,6 +18,7 @@ let package = Package(
             dependencies: [
                 .product(name: "Capacitor", package: "capacitor")
             ],
-            path: "ios/Sources/FilePickerPlugin")
+            path: "ios/Sources/FilePickerPlugin",
+            resources: [.copy("PrivacyInfo.xcprivacy")])
     ]
 )

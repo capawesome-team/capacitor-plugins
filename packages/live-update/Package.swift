@@ -35,6 +35,7 @@ let package = Package(
                 )
             ],
             path: "ios/Sources/LiveUpdatePlugin",
+            resources: [.copy("PrivacyInfo.xcprivacy")],
             swiftSettings: [
                 .define("CAPAWESOME_INCLUDE_IONIC_PROVIDER", .when(traits: ["IonicProvider"]))
             ]),

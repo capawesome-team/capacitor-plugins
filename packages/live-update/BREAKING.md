@@ -43,6 +43,41 @@ dependencies {
 }
 ```
 
+### `fetchLatestBundle()` method
+
+The `fetchLatestBundle()` method now returns `artifactType`, `checksum`, `downloadUrl` and `signature` only for self-hosted bundles. For a bundle that is hosted on Capawesome Cloud, these properties are no longer set.
+
+If your app downloads bundles from Capawesome Cloud with `fetchLatestBundle()` and `downloadBundle()`, use the new `downloadLatestBundle()` method instead. It downloads and verifies the latest bundle without setting it as the next bundle:
+
+```typescript
+// Before
+const result = await LiveUpdate.fetchLatestBundle({ channel: 'production' });
+if (result.bundleId && result.downloadUrl) {
+  await LiveUpdate.downloadBundle({
+    artifactType: result.artifactType,
+    bundleId: result.bundleId,
+    url: result.downloadUrl,
+  });
+  await LiveUpdate.setNextBundle({ bundleId: result.bundleId });
+}
+
+// After
+const result = await LiveUpdate.downloadLatestBundle({ channel: 'production' });
+if (result.bundleId) {
+  await LiveUpdate.setNextBundle({ bundleId: result.bundleId });
+}
+```
+
+If your app checks `downloadUrl` before it downloads a bundle from Capawesome Cloud, it now skips the download without an error. If it passes `downloadUrl` without a check, `downloadBundle()` now rejects. Make sure to update every call.
+
+The `downloadLatestBundle()` method follows the rules of `sync()`, not the rules of `downloadBundle()`:
+
+- It rejects with `SYNC_IN_PROGRESS` while a sync is in progress.
+- It returns no bundle if the latest bundle is blocked or already in use.
+- It returns the bundle without a new download if the bundle is already on the device. It does not reject with `BUNDLE_ALREADY_EXISTS`.
+
+You can still call `fetchLatestBundle()` first to check whether a new bundle is available. The `sync()` method is not affected. If you host your bundles yourself, nothing changes for you.
+
 ## Version 8.x.x
 
 ### Capacitor 8

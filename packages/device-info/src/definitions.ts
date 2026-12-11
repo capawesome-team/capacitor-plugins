@@ -26,6 +26,9 @@ export interface DeviceInfoPlugin {
    * Get the time the device has been running since its last boot, in
    * milliseconds.
    *
+   * On iOS, use this value only to measure elapsed time inside your app.
+   * Apple does not allow sending the uptime off the device.
+   *
    * Only available on Android and iOS.
    *
    * @since 0.1.0
