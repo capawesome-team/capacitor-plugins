@@ -1,5 +1,15 @@
 # Changelog
 
+## 9.0.0
+
+### Major Changes
+
+- [`d40e664647a4ae6acbe48af8cb83c5fbd2001082`](https://github.com/capawesome-team/capacitor-plugins/commit/d40e664647a4ae6acbe48af8cb83c5fbd2001082) ([#1283](https://github.com/capawesome-team/capacitor-plugins/pull/1283)): refactor(android)!: no longer read the Gradle version variables of the native SDKs (see `BREAKING.md`)
+
+- [`0ae4c0192bcbd9bc5da7c022651bccb11a8de319`](https://github.com/capawesome-team/capacitor-plugins/commit/0ae4c0192bcbd9bc5da7c022651bccb11a8de319) ([#1330](https://github.com/capawesome-team/capacitor-plugins/pull/1330)): fix(ios)!: reject `openAppStore(...)` if the App Store page could not be opened (see `BREAKING.md`)
+
+- [`11a308bc790a031376a20648f9872108c6a86ae3`](https://github.com/capawesome-team/capacitor-plugins/commit/11a308bc790a031376a20648f9872108c6a86ae3) ([#1268](https://github.com/capawesome-team/capacitor-plugins/pull/1268)): feat!: update to Capacitor 9 (see `BREAKING.md`)
+
 ## 8.1.0
 
 ### Minor Changes

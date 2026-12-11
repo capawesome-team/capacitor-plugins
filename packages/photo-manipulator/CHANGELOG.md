@@ -1,5 +1,13 @@
 # Changelog
 
+## 9.0.0
+
+### Major Changes
+
+- [`11a308bc790a031376a20648f9872108c6a86ae3`](https://github.com/capawesome-team/capacitor-plugins/commit/11a308bc790a031376a20648f9872108c6a86ae3) ([#1268](https://github.com/capawesome-team/capacitor-plugins/pull/1268)): feat!: update to Capacitor 9 (see `BREAKING.md`)
+
+- [`97c96b05aa7ff574bbc1a2efaeb4e9ca41cfdca8`](https://github.com/capawesome-team/capacitor-plugins/commit/97c96b05aa7ff574bbc1a2efaeb4e9ca41cfdca8) ([#1271](https://github.com/capawesome-team/capacitor-plugins/pull/1271)): refactor!: no longer repeat the error code in `error.data` (see `BREAKING.md`)
+
 ## 0.1.3
 
 ### Patch Changes
