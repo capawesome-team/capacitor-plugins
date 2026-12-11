@@ -1256,10 +1256,10 @@ Remove all listeners for this plugin.
 
 #### DownloadLatestBundleResult
 
-| Prop                   | Type                                    | Description                                                                                                                                                                                                                                                      | Since |
-| ---------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| **`bundleId`**         | <code>string \| null</code>             | The unique identifier of the latest bundle. The bundle is on the device and can be passed to `setNextBundle(...)`. If `null`, there is no bundle to download. This is the case if no bundle is available, the bundle is blocked or the bundle is already in use. | 9.0.0 |
-| **`customProperties`** | <code>{ [key: string]: string; }</code> | Custom properties that are associated with the latest bundle. Only set if `bundleId` is not `null` and the bundle has custom properties.                                                                                                                         | 9.0.0 |
+| Prop                   | Type                                    | Description                                                                                                                                                                                                                                                       | Since |
+| ---------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`bundleId`**         | <code>string \| null</code>             | The unique identifier of the latest bundle. The bundle is on the device and can be passed to `setNextBundle(...)`. If `null`, there is no new bundle to use. This is the case if no bundle is available, the latest bundle is blocked or the app already runs it. | 9.0.0 |
+| **`customProperties`** | <code>{ [key: string]: string; }</code> | Custom properties that are associated with the latest bundle. Only set if `bundleId` is not `null` and the bundle has custom properties.                                                                                                                          | 9.0.0 |
 
 
 #### DownloadLatestBundleOptions
