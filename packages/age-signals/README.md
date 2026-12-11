@@ -210,8 +210,7 @@ applies at all.
 
 On **Android**, this method uses `getApplicableAgeFeatures()` of the Play
 Age Signals API. It needs a newer version of the Play Store app than the
-other methods, so it may reject with `UNAVAILABLE` (the
-`ExceptionCode.Unavailable` of `@capacitor/core`) while
+other methods, so it may reject with `PLAY_STORE_VERSION_OUTDATED` while
 `requestAgeRange(...)` still works.
 
 Only available on Android and iOS (26.2+).
@@ -429,9 +428,6 @@ change to the app.
 Only call this method if `getRegulatoryRequirements()` returned
 `SIGNIFICANT_APP_CHANGE_REQUIRES_ADULT_NOTIFICATION`.
 
-The app must be built with Xcode 26.4 or later. Otherwise this method
-rejects without an error code.
-
 Only available on iOS (26.4+).
 
 | Param         | Type                                                                                                              |
@@ -516,9 +512,9 @@ Only available on iOS (26.4+).
 
 #### SetNextAgeSignalsExceptionOptions
 
-| Prop            | Type                                            | Description                                                                                                                                         | Since |
-| --------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| **`errorCode`** | <code><a href="#errorcode">ErrorCode</a></code> | The error code to be thrown by the fake manager. Only the error codes of the Play Age Signals API that the plugin reports on Android are supported. | 0.3.1 |
+| Prop            | Type                                            | Description                                                                                                        | Since |
+| --------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----- |
+| **`errorCode`** | <code><a href="#errorcode">ErrorCode</a></code> | The error code to be thrown by the fake manager. Only the error codes that are available on Android are supported. | 0.3.1 |
 
 
 #### SetNextAgeSignalsResultOptions
@@ -535,9 +531,9 @@ Only available on iOS (26.4+).
 
 #### SetNextApplicableAgeFeaturesExceptionOptions
 
-| Prop            | Type                                            | Description                                                                                                                                         | Since |
-| --------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| **`errorCode`** | <code><a href="#errorcode">ErrorCode</a></code> | The error code to be thrown by the fake manager. Only the error codes of the Play Age Signals API that the plugin reports on Android are supported. | 0.5.2 |
+| Prop            | Type                                            | Description                                                                                                        | Since |
+| --------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----- |
+| **`errorCode`** | <code><a href="#errorcode">ErrorCode</a></code> | The error code to be thrown by the fake manager. Only the error codes that are available on Android are supported. | 0.5.2 |
 
 
 #### SetNextApplicableAgeFeaturesResultOptions
@@ -549,9 +545,9 @@ Only available on iOS (26.4+).
 
 #### SetNextRequestAgeSignalsAccessExceptionOptions
 
-| Prop            | Type                                            | Description                                                                                                                                         | Since |
-| --------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| **`errorCode`** | <code><a href="#errorcode">ErrorCode</a></code> | The error code to be thrown by the fake manager. Only the error codes of the Play Age Signals API that the plugin reports on Android are supported. | 0.5.0 |
+| Prop            | Type                                            | Description                                                                                                        | Since |
+| --------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----- |
+| **`errorCode`** | <code><a href="#errorcode">ErrorCode</a></code> | The error code to be thrown by the fake manager. Only the error codes that are available on Android are supported. | 0.5.0 |
 
 
 #### SetUseFakeManagerOptions
@@ -633,19 +629,24 @@ Only available on iOS (26.4+).
 
 #### ErrorCode
 
-| Members                              | Value                                           | Description                                                                                                                                                                                 | Since |
-| ------------------------------------ | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| **`ApiNotAvailable`**                | <code>'API_NOT_AVAILABLE'</code>                | The system was unable to share the age range. Only available on iOS.                                                                                                                        | 0.0.1 |
-| **`AppNotOwned`**                    | <code>'APP_NOT_OWNED'</code>                    | The app was not installed by Google Play. Only available on Android.                                                                                                                        | 0.0.1 |
-| **`CannotBindToService`**            | <code>'CANNOT_BIND_TO_SERVICE'</code>           | Binding to the service in the Play Store has failed. This can be due to having an old Play Store version installed on the device or device memory is overloaded. Only available on Android. | 0.0.1 |
-| **`ClientTransientError`**           | <code>'CLIENT_TRANSIENT_ERROR'</code>           | There was a transient error in the client device. Only available on Android.                                                                                                                | 0.0.1 |
-| **`FakeManagerNotAllowed`**          | <code>'FAKE_MANAGER_NOT_ALLOWED'</code>         | The fake manager is not available, because the app is not debuggable. Only available on Android.                                                                                            | 0.5.0 |
-| **`FakeManagerNotEnabled`**          | <code>'FAKE_MANAGER_NOT_ENABLED'</code>         | The fake manager is not enabled. Only available on Android.                                                                                                                                 | 0.5.0 |
-| **`InternalError`**                  | <code>'INTERNAL_ERROR'</code>                   | Unknown internal error. Only available on Android.                                                                                                                                          | 0.0.1 |
-| **`InvalidRequest`**                 | <code>'INVALID_REQUEST'</code>                  | The request contains invalid parameters. On **iOS**, this is also returned if the requested age gates are rejected by the system.                                                           | 0.5.0 |
-| **`NetworkError`**                   | <code>'NETWORK_ERROR'</code>                    | No available network is found. Only available on Android.                                                                                                                                   | 0.0.1 |
-| **`PresentationContextUnavailable`** | <code>'PRESENTATION_CONTEXT_UNAVAILABLE'</code> | No view controller was found to present the system interface. Only available on iOS.                                                                                                        | 0.5.0 |
-| **`SdkVersionOutdated`**             | <code>'SDK_VERSION_OUTDATED'</code>             | The Age Signals SDK version is outdated. Only available on Android.                                                                                                                         | 0.4.0 |
+| Members                              | Value                                           | Description                                                                                                                                                                                                    | Since |
+| ------------------------------------ | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`ApiNotAvailable`**                | <code>'API_NOT_AVAILABLE'</code>                | The age signals API is not available. On **Android**, the Play Store app version installed on the device might be old. On **iOS**, the system was unable to share the age range.                               | 0.0.1 |
+| **`AppNotOwned`**                    | <code>'APP_NOT_OWNED'</code>                    | The app was not installed by Google Play. Only available on Android.                                                                                                                                           | 0.0.1 |
+| **`CannotBindToService`**            | <code>'CANNOT_BIND_TO_SERVICE'</code>           | Binding to the service in the Play Store has failed. This can be due to having an old Play Store version installed on the device or device memory is overloaded. Only available on Android.                    | 0.0.1 |
+| **`ClientTransientError`**           | <code>'CLIENT_TRANSIENT_ERROR'</code>           | There was a transient error in the client device. Only available on Android.                                                                                                                                   | 0.0.1 |
+| **`FakeManagerNotAllowed`**          | <code>'FAKE_MANAGER_NOT_ALLOWED'</code>         | The fake manager is not available, because the app is not debuggable. Only available on Android.                                                                                                               | 0.5.0 |
+| **`FakeManagerNotEnabled`**          | <code>'FAKE_MANAGER_NOT_ENABLED'</code>         | The fake manager is not enabled. Only available on Android.                                                                                                                                                    | 0.5.0 |
+| **`InternalError`**                  | <code>'INTERNAL_ERROR'</code>                   | Unknown internal error. Only available on Android.                                                                                                                                                             | 0.0.1 |
+| **`InvalidRequest`**                 | <code>'INVALID_REQUEST'</code>                  | The request contains invalid parameters. On **iOS**, this is also returned if the requested age gates are rejected by the system.                                                                              | 0.5.0 |
+| **`NetworkError`**                   | <code>'NETWORK_ERROR'</code>                    | No available network is found. Only available on Android.                                                                                                                                                      | 0.0.1 |
+| **`NotSupported`**                   | <code>'NOT_SUPPORTED'</code>                    | Age signals are not supported on this device. On **Android**, the Play Age Signals API does not support the device type. On **iOS**, the Xcode version used to build the app is too old for the called method. | 0.5.0 |
+| **`PlayServicesNotFound`**           | <code>'PLAY_SERVICES_NOT_FOUND'</code>          | Play Services is not available or its version is too old. Only available on Android.                                                                                                                           | 0.0.1 |
+| **`PlayServicesVersionOutdated`**    | <code>'PLAY_SERVICES_VERSION_OUTDATED'</code>   | Play Services needs to be updated. Only available on Android.                                                                                                                                                  | 0.0.1 |
+| **`PlayStoreNotFound`**              | <code>'PLAY_STORE_NOT_FOUND'</code>             | No Play Store app is found on the device. Only available on Android.                                                                                                                                           | 0.0.1 |
+| **`PlayStoreVersionOutdated`**       | <code>'PLAY_STORE_VERSION_OUTDATED'</code>      | The Play Store app needs to be updated. Only available on Android.                                                                                                                                             | 0.0.1 |
+| **`PresentationContextUnavailable`** | <code>'PRESENTATION_CONTEXT_UNAVAILABLE'</code> | No view controller was found to present the system interface. Only available on iOS.                                                                                                                           | 0.5.0 |
+| **`SdkVersionOutdated`**             | <code>'SDK_VERSION_OUTDATED'</code>             | The Age Signals SDK version is outdated. Only available on Android.                                                                                                                                            | 0.4.0 |
 
 </docgen-api>
 
@@ -852,9 +853,9 @@ On Android, the plugin integrates the `FakeAgeSignalsManager` API, which lets yo
 
 Due to a known issue in versions 0.0.1 and 0.0.2 of the Age Signals API, calling the builder method of `AgeSignalsResult` in unit tests may throw a `java.lang.VerifyError`. As a workaround, run your tests as Android instrumented tests within the `androidTest` source set.
 
-### Why does the plugin reject with an error like UNAVAILABLE or APP_NOT_OWNED?
+### Why does the plugin reject with an error like API_NOT_AVAILABLE or APP_NOT_OWNED?
 
-The `UNAVAILABLE` error is the `ExceptionCode.Unavailable` of `@capacitor/core` and means that the device cannot run the called method. On Android, the Play Age Signals API requires an up-to-date Play Store app and Play Services, so the plugin rejects with `UNAVAILABLE` if they are missing or too old, or if the API does not support the device. On iOS, it rejects with `UNAVAILABLE` if the iOS version is too old for the method. The `APP_NOT_OWNED` error means the app was not installed by Google Play. Check the `ErrorCode` enum in the [API](#api) section for the full list of error codes.
+The Play Age Signals API requires an up-to-date Play Store app and Play Services on the device, so errors like `API_NOT_AVAILABLE`, `PLAY_STORE_VERSION_OUTDATED`, or `PLAY_SERVICES_NOT_FOUND` usually indicate outdated or missing Google Play components. The `APP_NOT_OWNED` error means the app was not installed by Google Play. Check the `ErrorCode` enum in the [API](#api) section for the full list of error codes.
 
 ### Can I use this plugin with Ionic, React, Vue or Angular?
 

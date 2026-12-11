@@ -16,7 +16,7 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 
 ### Errors of `editPhoto`
 
-On Android, the `editPhoto` method now rejects with `UNAVAILABLE` if no app can edit the photo. On iOS and Web, it now rejects with `UNIMPLEMENTED` instead of an error without a code. Handle these codes if your app catches the error.
+On iOS and Web, the `editPhoto` method now rejects with `UNIMPLEMENTED` instead of an error without a code. If your app catches errors of this method, handle this case.
 
 ## Version 8.x.x
 

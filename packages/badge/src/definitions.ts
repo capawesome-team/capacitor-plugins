@@ -37,36 +37,29 @@ export interface BadgePlugin {
    * Get the badge count.
    * The badge count won't be lost after a reboot or app restart.
    *
-   * On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
-   * not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
-   * browser has no Badging API. Use `isAvailable()` to check this.
+   * On **Web**, this method rejects with `UNAVAILABLE` if the browser has no
+   * Badging API. Use `isAvailable()` to check this.
    */
   get(): Promise<GetBadgeResult>;
   /**
    * Set the badge count.
    *
-   * On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
-   * not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
-   * browser has no Badging API. In the usual case, `isAvailable()` tells this
-   * in advance.
+   * On **Web**, this method rejects with `UNAVAILABLE` if the browser has no
+   * Badging API. Use `isAvailable()` to check this.
    */
   set(options: SetBadgeOptions): Promise<void>;
   /**
    * Increase the badge count.
    *
-   * On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
-   * not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
-   * browser has no Badging API. In the usual case, `isAvailable()` tells this
-   * in advance.
+   * On **Web**, this method rejects with `UNAVAILABLE` if the browser has no
+   * Badging API. Use `isAvailable()` to check this.
    */
   increase(): Promise<void>;
   /**
    * Decrease the badge count.
    *
-   * On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
-   * not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
-   * browser has no Badging API. In the usual case, `isAvailable()` tells this
-   * in advance.
+   * On **Web**, this method rejects with `UNAVAILABLE` if the browser has no
+   * Badging API. Use `isAvailable()` to check this.
    */
   decrease(): Promise<void>;
   /**
@@ -74,10 +67,8 @@ export interface BadgePlugin {
    *
    * On **iOS**, this will remove the badge and also clear all notifications.
    *
-   * On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
-   * not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
-   * browser has no Badging API. In the usual case, `isAvailable()` tells this
-   * in advance.
+   * On **Web**, this method rejects with `UNAVAILABLE` if the browser has no
+   * Badging API. Use `isAvailable()` to check this.
    */
   clear(): Promise<void>;
   /**
@@ -99,17 +90,15 @@ export interface BadgePlugin {
   /**
    * Check permission to display badge.
    *
-   * On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
-   * not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
-   * browser has no Badging API. Use `isAvailable()` to check this.
+   * On **Web**, this method rejects with `UNAVAILABLE` if the browser has no
+   * Badging API. Use `isAvailable()` to check this.
    */
   checkPermissions(): Promise<PermissionStatus>;
   /**
    * Request permission to display badge.
    *
-   * On **Android**, this method rejects with `UNAVAILABLE` if the launcher does
-   * not accept the badge. On **Web**, it rejects with `UNAVAILABLE` if the
-   * browser has no Badging API. Use `isAvailable()` to check this.
+   * On **Web**, this method rejects with `UNAVAILABLE` if the browser has no
+   * Badging API. Use `isAvailable()` to check this.
    */
   requestPermissions(): Promise<PermissionStatus>;
 }

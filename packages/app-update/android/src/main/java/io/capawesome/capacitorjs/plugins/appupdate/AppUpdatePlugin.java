@@ -29,10 +29,8 @@ import com.google.android.play.core.appupdate.AppUpdateInfo;
 import com.google.android.play.core.appupdate.AppUpdateManager;
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory;
 import com.google.android.play.core.appupdate.AppUpdateOptions;
-import com.google.android.play.core.install.InstallException;
 import com.google.android.play.core.install.InstallStateUpdatedListener;
 import com.google.android.play.core.install.model.AppUpdateType;
-import com.google.android.play.core.install.model.InstallErrorCode;
 import com.google.android.play.core.install.model.InstallStatus;
 import com.google.android.play.core.install.model.UpdateAvailability;
 
@@ -109,10 +107,6 @@ public class AppUpdatePlugin extends Plugin {
                 call.resolve(ret);
             });
             appUpdateInfoTask.addOnFailureListener(failure -> {
-                if (isInAppUpdateUnavailable(failure)) {
-                    rejectCallAsUnavailable(call);
-                    return;
-                }
                 String message = failure.getMessage();
                 call.reject(message);
             });
@@ -132,8 +126,6 @@ public class AppUpdatePlugin extends Plugin {
             String storePackageName = call.getString("androidStorePackageName");
             startAppStoreActivity(packageName, storePackageName);
             call.resolve();
-        } catch (ActivityNotFoundException exception) {
-            rejectCallAsUnavailable(call);
         } catch (Exception exception) {
             Logger.error(TAG, exception.getMessage(), exception);
             call.reject(exception.getMessage());
@@ -192,10 +184,6 @@ public class AppUpdatePlugin extends Plugin {
             Task<Void> completeUpdateTask = this.appUpdateManager.completeUpdate();
             completeUpdateTask.addOnSuccessListener(result -> call.resolve());
             completeUpdateTask.addOnFailureListener(failure -> {
-                if (isInAppUpdateUnavailable(failure)) {
-                    rejectCallAsUnavailable(call);
-                    return;
-                }
                 Logger.error(TAG, failure.getMessage(), failure);
                 call.reject(failure.getMessage());
             });
@@ -262,14 +250,6 @@ public class AppUpdatePlugin extends Plugin {
 
     private boolean isFinalInstallStatus(int installStatus) {
         return installStatus == InstallStatus.INSTALLED || installStatus == InstallStatus.FAILED || installStatus == InstallStatus.CANCELED;
-    }
-
-    private boolean isInAppUpdateUnavailable(@NonNull Exception exception) {
-        if (!(exception instanceof InstallException)) {
-            return false;
-        }
-        int errorCode = ((InstallException) exception).getErrorCode();
-        return errorCode == InstallErrorCode.ERROR_API_NOT_AVAILABLE || errorCode == InstallErrorCode.ERROR_PLAY_STORE_NOT_FOUND;
     }
 
     private boolean isGooglePlayServicesAvailable() {

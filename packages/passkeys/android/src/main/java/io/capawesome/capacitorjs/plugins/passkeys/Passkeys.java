@@ -146,7 +146,7 @@ public class Passkeys {
         if (
             exception instanceof CreateCredentialProviderConfigurationException || exception instanceof CreateCredentialUnsupportedException
         ) {
-            return CustomExceptions.UNAVAILABLE;
+            return new CustomException("NOT_SUPPORTED", message);
         }
         return new CustomException("CREATE_FAILED", message);
     }
@@ -169,7 +169,7 @@ public class Passkeys {
             return new CustomException("DOMAIN_NOT_ASSOCIATED", message);
         }
         if (exception instanceof GetCredentialProviderConfigurationException || exception instanceof GetCredentialUnsupportedException) {
-            return CustomExceptions.UNAVAILABLE;
+            return new CustomException("NOT_SUPPORTED", message);
         }
         return new CustomException("GET_FAILED", message);
     }

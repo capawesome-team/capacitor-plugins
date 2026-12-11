@@ -35,14 +35,7 @@ export class ScreenOrientationWeb
       this.throwUnsupportedError();
     }
     const type = options?.type ?? screen.orientation.type;
-    try {
-      await screen.orientation.lock(type);
-    } catch (error) {
-      if (error instanceof DOMException && error.name === 'NotSupportedError') {
-        this.throwUnsupportedError();
-      }
-      throw error;
-    }
+    await screen.orientation.lock(type);
   }
 
   public async unlock(): Promise<void> {

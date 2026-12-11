@@ -15,7 +15,3 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 ### Variables
 
 - On Android, the `androidxCredentialsVersion` variable has been updated to `1.6.0`.
-
-### Error codes
-
-On Android, the `savePassword` method now rejects with `UNAVAILABLE` instead of `SAVE_FAILED` if Credential Manager is not available on the device. If your app checks for `SAVE_FAILED` in this case, check for `UNAVAILABLE` instead.

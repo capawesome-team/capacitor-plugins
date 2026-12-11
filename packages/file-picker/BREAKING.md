@@ -17,10 +17,7 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 
 ### Error codes
 
-- On Android, the `pickFiles`, `pickDirectory`, `pickImages`, `pickMedia` and `pickVideos` methods now reject with `UNAVAILABLE` if no app on the device can show the picker. Before, they rejected without a code.
-- On iOS, the `checkPermissions` and `requestPermissions` methods now reject with `UNIMPLEMENTED`. Before, the promise of these calls never settled. Call these methods only on Android.
-
-If your app calls these methods, handle `UNAVAILABLE` and `UNIMPLEMENTED`.
+On iOS, the `checkPermissions` and `requestPermissions` methods now reject with `UNIMPLEMENTED`. Before, the promise of these calls never settled. Call these methods only on Android.
 
 ## Version 8.x.x
 

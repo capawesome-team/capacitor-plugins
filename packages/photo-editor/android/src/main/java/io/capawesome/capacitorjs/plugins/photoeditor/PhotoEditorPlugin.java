@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import androidx.activity.result.ActivityResult;
-import androidx.annotation.NonNull;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -40,7 +39,7 @@ public class PhotoEditorPlugin extends Plugin {
         try {
             startActivityForResult(call, intent, "handleEditPhotoResult");
         } catch (ActivityNotFoundException exception) {
-            rejectCallAsUnavailable(call);
+            call.reject(exception.getMessage());
         }
     }
 
@@ -60,9 +59,5 @@ public class PhotoEditorPlugin extends Plugin {
             default:
                 call.reject(ERROR_EDIT_PHOTO_FAILED);
         }
-    }
-
-    private void rejectCallAsUnavailable(@NonNull PluginCall call) {
-        call.unavailable("This method is not available on this device.");
     }
 }

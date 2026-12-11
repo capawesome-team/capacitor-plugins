@@ -20,7 +20,10 @@ public class CustomExceptions {
         null,
         "Google Sign-In is not initialized. Call initialize() first."
     );
+    public static final CustomException PROVIDER_CONFIGURATION_ERROR = new CustomException(
+        "PROVIDER_CONFIGURATION_ERROR",
+        "The credential provider is not configured correctly. Make sure that Google Play services is available and up to date."
+    );
     public static final CustomException SCOPES_MISSING = new CustomException(null, "scopes must be provided.");
     public static final CustomException SIGN_IN_CANCELED = new CustomException("SIGN_IN_CANCELED", "The user canceled the sign-in flow.");
-    public static final CustomException UNAVAILABLE = new CustomException("UNAVAILABLE", "This method is not available on this device.");
 }

@@ -15,7 +15,3 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 ### `isAvailable` on Web
 
 On Web, the `isAvailable` method now resolves with `isAvailable: false` instead of rejecting with `UNIMPLEMENTED`. If your app catches this error, read `isAvailable` instead.
-
-### Error codes
-
-On Android, the `createAlarm`, `createTimer` and `openAlarms` methods now reject with `UNAVAILABLE` instead of `NO_CLOCK_APP` if no clock app is installed. The `NO_CLOCK_APP` value has been removed from the `ErrorCode` enum. If your app checks for `NO_CLOCK_APP`, check for `UNAVAILABLE` instead.

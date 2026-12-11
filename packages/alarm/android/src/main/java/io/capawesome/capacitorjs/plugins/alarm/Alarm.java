@@ -79,7 +79,7 @@ public class Alarm {
         try {
             getContext().startActivity(intent);
         } catch (ActivityNotFoundException exception) {
-            throw CustomExceptions.UNAVAILABLE;
+            throw CustomExceptions.NO_CLOCK_APP;
         }
     }
 }

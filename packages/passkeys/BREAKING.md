@@ -23,7 +23,6 @@ Errors that the plugin rejects on the Web no longer repeat the error code in `er
 ### Error codes
 
 - On Android, the `createPasskey` and `getPasskey` methods now reject with `UNAVAILABLE` if the device runs Android 8.1 or lower.
-- On Android, the `createPasskey` and `getPasskey` methods now reject with `UNAVAILABLE` instead of `NOT_SUPPORTED` if Credential Manager is not available on the device.
 - On Web, the `createPasskey` and `getPasskey` methods now reject with `UNAVAILABLE` instead of `NOT_SUPPORTED` if the browser does not support WebAuthn.
 
-If your app checks for `NOT_SUPPORTED` in these cases, check for `UNAVAILABLE` instead. `NOT_SUPPORTED` is now only used on Web if the browser does not support the requested options.
+If your app checks for `NOT_SUPPORTED` in these cases, check for `UNAVAILABLE` instead.

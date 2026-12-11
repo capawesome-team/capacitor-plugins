@@ -214,10 +214,9 @@ If Google Play Services is missing, disabled, outdated or currently updating,
 this shows the system dialog that prompts the user to install, enable or update it.
 The promise resolves once Google Play Services is available.
 If the user dismisses the dialog, the promise is rejected with the `CANCELED` error code.
-If Google Play Services is still not available when the user returns from
-the dialog, the promise is rejected with `UNAVAILABLE`. If the installation
-is invalid, no dialog is shown and the promise is rejected with
-`UNAVAILABLE` at once.
+If Google Play Services can not be made available, for example on devices
+without the Google Play Store, the promise is rejected with the error message
+from Google Play Services.
 
 Only available on Android.
 
