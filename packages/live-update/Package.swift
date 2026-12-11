@@ -35,6 +35,7 @@ let package = Package(
                 )
             ],
             path: "ios/Plugin",
+            resources: [.copy("PrivacyInfo.xcprivacy")],
             swiftSettings: [
                 .define("CAPAWESOME_INCLUDE_IONIC_PROVIDER", .when(traits: ["IonicProvider"]))
             ])

@@ -18,6 +18,7 @@
 		7C7AC9912E0A8D700080ABBC /* PickFilesOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C7AC9902E0A8D700080ABBC /* PickFilesOptions.swift */; };
 		7C7AC9942E0A974D0080ABBC /* CustomError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C7AC9932E0A974D0080ABBC /* CustomError.swift */; };
 		7CB4D1022F2B0A010080ABBC /* ConvertRawToJpegOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CB4D1012F2B0A010080ABBC /* ConvertRawToJpegOptions.swift */; };
+		7CB4D1042F2B0A010080ABBC /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7CB4D1032F2B0A010080ABBC /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -45,6 +46,7 @@
 		7C7AC9902E0A8D700080ABBC /* PickFilesOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PickFilesOptions.swift; sourceTree = "<group>"; };
 		7C7AC9932E0A974D0080ABBC /* CustomError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomError.swift; sourceTree = "<group>"; };
 		7CB4D1012F2B0A010080ABBC /* ConvertRawToJpegOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConvertRawToJpegOptions.swift; sourceTree = "<group>"; };
+		7CB4D1032F2B0A010080ABBC /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		91781294A431A2A7CC6EB714 /* Pods-Plugin.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Plugin.release.xcconfig"; path = "Pods/Target Support Files/Pods-Plugin/Pods-Plugin.release.xcconfig"; sourceTree = "<group>"; };
 		96ED1B6440D6672E406C8D19 /* Pods-PluginTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PluginTests.debug.xcconfig"; path = "Pods/Target Support Files/Pods-PluginTests/Pods-PluginTests.debug.xcconfig"; sourceTree = "<group>"; };
 		F65BB2953ECE002E1EF3E424 /* Pods-PluginTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PluginTests.release.xcconfig"; path = "Pods/Target Support Files/Pods-PluginTests/Pods-PluginTests.release.xcconfig"; sourceTree = "<group>"; };
@@ -99,6 +101,7 @@
 				7C7AC98B2E0A8D510080ABBC /* Classes */,
 				50E1A94720377CB70090CE1A /* FilePickerPlugin.swift */,
 				2F98D68124C9AAE400613A4C /* FilePicker.swift */,
+				7CB4D1032F2B0A010080ABBC /* PrivacyInfo.xcprivacy */,
 				50ADFF8C201F53D600D50D53 /* Info.plist */,
 			);
 			path = Plugin;
@@ -259,6 +262,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7CB4D1042F2B0A010080ABBC /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
