@@ -27,7 +27,7 @@ export interface DeviceInfoPlugin {
    * milliseconds.
    *
    * On iOS, use this value only to measure elapsed time inside your app.
-   * Apple does not allow sending it off the device.
+   * Apple does not allow sending the uptime off the device.
    *
    * Only available on Android and iOS.
    *
