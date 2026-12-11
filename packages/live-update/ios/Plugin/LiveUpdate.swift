@@ -104,7 +104,7 @@ import CommonCrypto
             syncInProgress = false
         }
 
-        return try await downloadOfferedBundle(FetchLatestBundleOptions(channel: options.getChannel()))
+        return try await fetchCheckAndDownloadLatestBundle(FetchLatestBundleOptions(channel: options.getChannel()))
     }
 
     @objc public func fetchChannels(_ options: FetchChannelsOptions) async throws -> FetchChannelsResult {
@@ -360,7 +360,7 @@ import CommonCrypto
             syncInProgress = false
         }
 
-        let result = try await downloadOfferedBundle(FetchLatestBundleOptions(channel: options.getChannel()))
+        let result = try await fetchCheckAndDownloadLatestBundle(FetchLatestBundleOptions(channel: options.getChannel()))
         if let bundleId = result.bundleId {
             setNextBundleById(bundleId)
         }
@@ -680,16 +680,16 @@ import CommonCrypto
         try verifyChecksum(url: file, expectedChecksum: item.checksum)
     }
 
-    private func downloadOfferedBundle(_ options: FetchLatestBundleOptions) async throws -> DownloadLatestBundleResult {
-        let response = try await fetchCheck(options)
-        return try await handleDownloadLatestBundleCheckResponse(response)
-    }
-
     /// Downloads without the device id header and without compression.
     private func downloadZipFileWithUrlTemplate(url: String, file: URL, callback: ((Progress) -> Void)?) async throws {
         let destination = buildDownloadDestination(file: file)
         let result = await httpClient.downloadWithoutCompression(url: try buildUrl(url), destination: destination, callback: callback)
         _ = try requireSuccessfulDownloadResponse(result)
+    }
+
+    private func fetchCheckAndDownloadLatestBundle(_ options: FetchLatestBundleOptions) async throws -> DownloadLatestBundleResult {
+        let response = try await fetchCheck(options)
+        return try await handleDownloadLatestBundleCheckResponse(response)
     }
 
     private func getDownloadedBundleIds() -> [String] {

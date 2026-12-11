@@ -228,7 +228,7 @@ public class LiveUpdate {
         }
         syncInProgress = true;
 
-        downloadOfferedBundle(new FetchLatestBundleOptions(options.getChannel()), finishSyncOnCompletion(callback));
+        fetchCheckAndDownloadLatestBundle(new FetchLatestBundleOptions(options.getChannel()), finishSyncOnCompletion(callback));
     }
 
     public void fetchChannels(@NonNull FetchChannelsOptions options, @NonNull NonEmptyCallback<FetchChannelsResult> callback) {
@@ -549,7 +549,7 @@ public class LiveUpdate {
         syncInProgress = true;
 
         NonEmptyCallback<Result> syncCallback = finishSyncOnCompletion(callback);
-        downloadOfferedBundle(
+        fetchCheckAndDownloadLatestBundle(
             new FetchLatestBundleOptions(options.getChannel()),
             new NonEmptyCallback<DownloadLatestBundleResult>() {
                 @Override
@@ -1153,30 +1153,6 @@ public class LiveUpdate {
         );
     }
 
-    private void downloadOfferedBundle(
-        @NonNull FetchLatestBundleOptions options,
-        @NonNull NonEmptyCallback<DownloadLatestBundleResult> callback
-    ) {
-        fetchCheck(
-            options,
-            new NonEmptyCallback<CreateCheckResponse>() {
-                @Override
-                public void success(@NonNull CreateCheckResponse response) {
-                    try {
-                        handleDownloadLatestBundleCheckResponse(response, callback);
-                    } catch (Exception e) {
-                        callback.error(e);
-                    }
-                }
-
-                @Override
-                public void error(@NonNull Exception exception) {
-                    callback.error(exception);
-                }
-            }
-        );
-    }
-
     private void downloadZipFile(
         @NonNull DownloadBundleOptions options,
         @NonNull File zipFile,
@@ -1203,6 +1179,30 @@ public class LiveUpdate {
                 progressCallback,
                 completionCallback
             )
+        );
+    }
+
+    private void fetchCheckAndDownloadLatestBundle(
+        @NonNull FetchLatestBundleOptions options,
+        @NonNull NonEmptyCallback<DownloadLatestBundleResult> callback
+    ) {
+        fetchCheck(
+            options,
+            new NonEmptyCallback<CreateCheckResponse>() {
+                @Override
+                public void success(@NonNull CreateCheckResponse response) {
+                    try {
+                        handleDownloadLatestBundleCheckResponse(response, callback);
+                    } catch (Exception e) {
+                        callback.error(e);
+                    }
+                }
+
+                @Override
+                public void error(@NonNull Exception exception) {
+                    callback.error(exception);
+                }
+            }
         );
     }
 
