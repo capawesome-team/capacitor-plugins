@@ -407,8 +407,8 @@ Get the identifiers of all bundles that have been downloaded and delete bundles 
 ```typescript
 import { LiveUpdate } from '@capawesome/capacitor-live-update';
 
-const getBundles = async () => {
-  const result = await LiveUpdate.getBundles();
+const getDownloadedBundles = async () => {
+  const result = await LiveUpdate.getDownloadedBundles();
   return result.bundleIds;
 };
 
@@ -597,11 +597,12 @@ downloadBundle(options: DownloadBundleOptions) => Promise<void>
 
 Download a bundle from a URL.
 
-Use this method for a self-hosted bundle. To download the latest bundle
-that is hosted on Capawesome Cloud, use `downloadLatestBundle(...)`.
+Use this method if you pass the address of the bundle yourself, for example
+for a self-hosted bundle. To download the latest bundle of a channel,
+use `downloadLatestBundle(...)`.
 
 The call fails with the error code `BUNDLE_ALREADY_EXISTS` if a bundle with the same identifier
-is already on the device. Use `getBundles()` to check this first.
+is already on the device. Use `getDownloadedBundles()` to check this first.
 
 Only available on Android, iOS and Electron.
 
