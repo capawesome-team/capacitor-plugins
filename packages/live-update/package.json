@@ -13,6 +13,7 @@
     "dist/",
     "electron/dist/",
     "ios/Sources/",
+    "ios/Tests/",
     "CapawesomeCapacitorLiveUpdate.podspec",
     "Package.swift"
   ],

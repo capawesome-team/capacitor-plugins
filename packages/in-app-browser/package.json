@@ -12,6 +12,7 @@
     "android/proguard-rules.pro",
     "dist/",
     "ios/Sources/",
+    "ios/Tests/",
     "CapawesomeCapacitorInAppBrowser.podspec",
     "Package.swift"
   ],
