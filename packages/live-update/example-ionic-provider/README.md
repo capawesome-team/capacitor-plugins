@@ -15,7 +15,7 @@ Capawesome Cloud as a live update provider.
 
 ## How it's wired up
 
-- **Android** — the plugin compiles against `io.ionic:liveupdateprovider` as a
+- **Android**: the plugin compiles against `io.ionic:liveupdateprovider` as a
   `compileOnly` dependency; at runtime the SDK is normally provided by
   Federated Capacitor or Portals, so this example app declares it itself in
   `android/app/build.gradle` (plus kotlinx-coroutines to call the suspending
@@ -26,11 +26,11 @@ Capawesome Cloud as a live update provider.
   `LiveUpdateProvider` first, then the reflection fallback on
   `createManager(Context, Map)` (which is the path this plugin actually uses,
   since it skips the interface conformance to keep the SDK optional).
-- **iOS** — `ios/App/Podfile` uses the
-  `CapawesomeCapacitorLiveUpdate/IonicProvider` subspec, which adds the
-  `LiveUpdateProvider` pod and sets `-DCAPAWESOME_INCLUDE_IONIC_PROVIDER`. The
+- **iOS**: the iOS project uses Swift Package Manager. `capacitor.config.ts`
+  turns on the `IonicProvider` package trait of the plugin, which links the
+  `LiveUpdateProvider` SDK and sets `CAPAWESOME_INCLUDE_IONIC_PROVIDER`. The
   custom `IonicProviderTestPlugin.swift` lives in `ios/App/App/` and is
-  auto-discovered by the Capacitor bridge via the `CAPBridgedPlugin` protocol.
+  registered in `MyViewController.swift`.
   It resolves the provider via `bridge?.plugin(withName: "LiveUpdate")` plus a
   cast to `LiveUpdateProvider`.
 
@@ -47,7 +47,6 @@ Then either:
 ```bash
 npx cap run android
 # or
-cd ios/App && pod install && cd -
 npx cap run ios
 ```
 
