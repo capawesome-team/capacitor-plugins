@@ -7,7 +7,7 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   plugins: {
     Posthog: {
-      apiKey: 'phc_1234567890abcdef1234567890abcdef1234567890',
+      apiKey: 'YOUR_API_KEY',
       host: 'https://us.i.posthog.com',
     },
   },

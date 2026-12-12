@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
     .addEventListener('click', async () => {
       try {
         await Posthog.setup({
-          apiKey: 'phc_1234567890abcdef1234567890abcdef1234567890',
+          apiKey: 'YOUR_API_KEY',
           host: 'https://us.i.posthog.com',
         });
         console.log('PostHog setup complete');
