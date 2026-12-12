@@ -1,4 +1,4 @@
-package io.capawesome.capacitorjs.plugins.liveupdate.providers.ionic
+package io.capawesome.capacitorjs.plugins.liveupdate
 
 import android.content.SharedPreferences
 

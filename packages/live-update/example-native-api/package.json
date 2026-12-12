@@ -1,0 +1,26 @@
+{
+  "name": "example-native-api",
+  "version": "1.0.0",
+  "description": "Test app for the native API of the live update plugin",
+  "main": "index.js",
+  "keywords": [
+    "capacitor",
+    "mobile"
+  ],
+  "scripts": {
+    "start": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/ios": "^9.0.0",
+    "@capawesome/capacitor-live-update": "file:.."
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.0.0",
+    "@capawesome/cli": "^3.8.0",
+    "vite": "7.2.2"
+  }
+}

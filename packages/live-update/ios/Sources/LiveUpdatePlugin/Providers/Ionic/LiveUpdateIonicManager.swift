@@ -3,68 +3,80 @@ import Foundation
 import Capacitor
 import LiveUpdateProvider
 
-/// Ionic Live Update Provider manager backed by the Capawesome live update plugin.
+/// Ionic Live Update Provider manager backed by one `LiveUpdateApp`.
 ///
-/// Each manager instance is scoped by its resolved app ID and channel so that multiple shells
-/// (Portals or Federated Capacitor apps) can persist their own active bundle without colliding
-/// with each other or with the standalone plugin's `currentBundleId` / `nextBundleId` state.
+/// The state of a manager is kept per app ID in its own bundle folder, so that multiple shells
+/// (Portals or Federated Capacitor apps) of different apps never collide with each other or with the
+/// standalone plugin's `currentBundleId` / `nextBundleId` state. Managers of the same app ID share one state.
 ///
 /// Provider configuration keys (V1):
-/// - `appId` (optional) — Capawesome Cloud app UUID; falls back to plugin config, required in either
-/// - `channel` (optional) — channel to sync; falls back to plugin config
-/// - `publicKey`, `serverDomain`, `httpTimeout` (optional) — same as the plugin config;
-///   only applied to the headless instance created by `init(configuration:)`
+/// - `appId` (optional): Capawesome Cloud app UUID. Falls back to the plugin config, required in either.
+/// - `channel` (optional): Channel to sync. Falls back to the plugin config.
+/// - `publicKey`, `serverDomain`, `httpTimeout` (optional): Same as in the plugin config, and fall back to it.
+/// - `versionName` (optional): The version name that checks send instead of the one of the native app.
+///   Bundles synced on another version name are no longer used.
 public final class LiveUpdateIonicManager: ProviderManager {
-    public private(set) var latestAppDirectory: URL?
+    public var latestAppDirectory: URL? {
+        return app.bundleDirectory
+    }
 
-    private let appId: String
+    private let app: LiveUpdateApp
     private let channel: String?
     private let liveUpdate: LiveUpdate
     private let preferences: LiveUpdateIonicPreferences
-    private var syncedBundleId: String?
 
     /// Creates a manager without a running Capacitor plugin, e.g. for Ionic Portals hosts
     /// that construct the manager directly and attach it to a Portal via
     /// `liveUpdateSource: .provider(manager:)`. Uses a headless `LiveUpdate` instance with
-    /// the default configuration, overridden by the configuration dictionary.
+    /// the default configuration. The configuration dictionary applies to the app of the manager.
     public convenience init(configuration: [String: Any]) throws {
-        let config = try LiveUpdateIonicManager.buildConfig(configuration: configuration)
-        try self.init(configuration: configuration, liveUpdate: LiveUpdate(config: config))
+        try self.init(configuration: configuration, liveUpdate: LiveUpdate(config: LiveUpdateConfig()))
     }
 
     init(configuration: [String: Any], liveUpdate: LiveUpdate) throws {
+        let appConfig = try Self.buildAppConfig(configuration: configuration, liveUpdate: liveUpdate)
+        do {
+            self.app = try LiveUpdateApp(config: appConfig)
+        } catch {
+            throw ProviderError.invalidConfiguration(message: error.localizedDescription)
+        }
+        self.channel = appConfig.channel
+        self.liveUpdate = liveUpdate
+        self.preferences = LiveUpdateIonicPreferences(appId: appConfig.appId)
+        tryDeleteLegacyBundles()
+    }
+
+    public func sync() async throws -> (any ProviderSyncResult)? {
+        do {
+            let result = try await app.sync()
+            guard let bundleId = result.nextBundleId else {
+                return nil
+            }
+            return MetadataSyncResult(metadata: buildMetadata(bundleId: bundleId, customProperties: result.customProperties))
+        } catch {
+            CAPLog.print("[", LiveUpdatePlugin.tag, "] Ionic provider sync failed: ", error.localizedDescription)
+            throw error
+        }
+    }
+
+    /// Every value of the configuration falls back to the plugin, except `versionName`.
+    private static func buildAppConfig(configuration: [String: Any], liveUpdate: LiveUpdate) throws -> LiveUpdateAppConfig {
         guard let appId = configuration["appId"] as? String ?? liveUpdate.getAppId(), !appId.isEmpty else {
             throw ProviderError.invalidConfiguration(message: CustomError.appIdMissing.localizedDescription)
         }
         let channel = configuration["channel"] as? String ?? liveUpdate.getChannel()
-        self.appId = appId
-        self.channel = channel
-        self.liveUpdate = liveUpdate
-        self.preferences = LiveUpdateIonicPreferences(stateKey: Self.buildStateKey(appId: appId, channel: channel))
-        preferences.resetLastSyncedBundleIdIfVersionChanged(versionCode: liveUpdate.getVersionCode())
-        restoreSyncedBundle()
-        deleteSupersededBundles()
-    }
-
-    private static func buildStateKey(appId: String, channel: String?) -> String {
-        guard let channel = channel, !channel.isEmpty else {
-            return appId
-        }
-        return appId + "." + channel
-    }
-
-    private static func buildConfig(configuration: [String: Any]) throws -> LiveUpdateConfig {
-        var config = LiveUpdateConfig()
-        if let publicKey = try optionalValue(configuration, key: "publicKey", type: String.self) {
-            config.publicKey = publicKey
-        }
-        if let serverDomain = try optionalValue(configuration, key: "serverDomain", type: String.self) {
-            config.serverDomain = serverDomain
-        }
-        if let httpTimeout = try optionalValue(configuration, key: "httpTimeout", type: NSNumber.self) {
-            config.httpTimeout = httpTimeout.intValue
-        }
-        return config
+        let httpTimeout = try optionalValue(configuration, key: "httpTimeout", type: NSNumber.self)?.intValue
+        let publicKey = try optionalValue(configuration, key: "publicKey", type: String.self)
+        let serverDomain = try optionalValue(configuration, key: "serverDomain", type: String.self)
+        let versionName = try optionalValue(configuration, key: "versionName", type: String.self)
+        return LiveUpdateAppConfig(
+            appId: appId,
+            channel: channel,
+            httpTimeout: httpTimeout ?? liveUpdate.config.httpTimeout,
+            publicKey: publicKey ?? liveUpdate.config.publicKey,
+            serverDomain: serverDomain ?? liveUpdate.config.serverDomain,
+            versionName: versionName
+        )
     }
 
     private static func optionalValue<T>(_ configuration: [String: Any], key: String, type: T.Type) throws -> T? {
@@ -78,37 +90,6 @@ public final class LiveUpdateIonicManager: ProviderManager {
         return typedValue
     }
 
-    public func sync() async throws -> (any ProviderSyncResult)? {
-        do {
-            let response = try await liveUpdate.fetchCheck(FetchLatestBundleOptions(appId: appId, bundleId: syncedBundleId, channel: channel))
-
-            // No update available; nothing to report.
-            guard response.result == .available, let bundle = response.bundle, bundle.id != syncedBundleId else {
-                return nil
-            }
-
-            let directory: URL
-            if let existingDirectory = liveUpdate.getBundleDirectory(bundleId: bundle.id) {
-                directory = existingDirectory
-            } else {
-                directory = try await downloadBundle(bundle)
-            }
-            applySyncedBundle(bundleId: bundle.id, directory: directory)
-            return MetadataSyncResult(metadata: buildMetadata(bundleId: bundle.id, customProperties: bundle.customProperties))
-        } catch {
-            CAPLog.print("[", LiveUpdatePlugin.tag, "] Ionic provider sync failed: ", error.localizedDescription)
-            throw error
-        }
-    }
-
-    /// Does not delete the previous bundle, because a visible portal may still serve it.
-    /// It is recorded as superseded and deleted on the next launch instead.
-    private func applySyncedBundle(bundleId: String, directory: URL) {
-        syncedBundleId = bundleId
-        latestAppDirectory = directory
-        preferences.setLastSyncedBundleId(bundleId, versionCode: liveUpdate.getVersionCode())
-    }
-
     private func buildMetadata(bundleId: String, customProperties: [String: Any]?) -> [String: Any] {
         var metadata: [String: Any] = ["bundleId": bundleId]
         if let channel = channel {
@@ -120,59 +101,12 @@ public final class LiveUpdateIonicManager: ProviderManager {
         return metadata
     }
 
-    /// Deletes the superseded bundles that no manager points to anymore. Bundles that were not
-    /// superseded by a manager are never deleted, because they may belong to the plugin's JS API.
-    private func deleteSupersededBundles() {
-        let supersededBundleIds = preferences.getSupersededBundleIds()
-        if supersededBundleIds.isEmpty {
-            return
+    /// Deletes the bundles that older versions synced for this app into the bundles folder of the plugin.
+    private func tryDeleteLegacyBundles() {
+        for bundleId in preferences.getLegacyBundleIds() {
+            liveUpdate.tryDeleteUnusedBundle(bundleId: bundleId)
         }
-        let lastSyncedBundleIds = preferences.getLastSyncedBundleIdsOfAllManagers()
-        let deletedBundleIds = supersededBundleIds.filter { bundleId in
-            !lastSyncedBundleIds.contains(bundleId) && liveUpdate.tryDeleteUnusedBundle(bundleId: bundleId)
-        }
-        preferences.removeSupersededBundleIds(deletedBundleIds)
-    }
-
-    /// Downloads the bundle, or awaits a running download of the same bundle, and returns its directory.
-    private func downloadBundle(_ bundle: CreateCheckResponse.Bundle) async throws -> URL {
-        let downloadOptions = DownloadBundleOptions(bundle: bundle, appId: appId)
-        try await BundleDownloads.shared.run(bundleId: bundle.id) { [liveUpdate] in
-            try await liveUpdate.downloadBundle(downloadOptions)
-        }
-        guard let directory = liveUpdate.getBundleDirectory(bundleId: bundle.id) else {
-            throw CustomError.bundleDirectoryNotFound
-        }
-        return directory
-    }
-
-    /// Restores the last synced bundle, if it is still on disk, so the host can load it offline
-    /// and the next sync reports it as the bundle in use.
-    private func restoreSyncedBundle() {
-        guard let bundleId = preferences.getLastSyncedBundleId(),
-              let directory = liveUpdate.getBundleDirectory(bundleId: bundleId) else {
-            return
-        }
-        syncedBundleId = bundleId
-        latestAppDirectory = directory
-    }
-}
-
-/// De-duplicates concurrent downloads of the same bundle across all managers in the process.
-/// A second caller for a bundle that is already downloading awaits the running download.
-private actor BundleDownloads {
-    static let shared = BundleDownloads()
-
-    private var tasks: [String: Task<Void, Error>] = [:]
-
-    func run(bundleId: String, operation: @escaping @Sendable () async throws -> Void) async throws {
-        if let task = tasks[bundleId] {
-            return try await task.value
-        }
-        let task = Task { try await operation() }
-        tasks[bundleId] = task
-        defer { tasks[bundleId] = nil }
-        try await task.value
+        preferences.removeLegacyBundleIds()
     }
 }
 #endif

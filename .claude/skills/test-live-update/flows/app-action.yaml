@@ -1,0 +1,61 @@
+appId: com.example.plugin
+name: Fill the form of example-native-api and tap one of its buttons
+---
+- runFlow:
+    when:
+      true: ${typeof RELAUNCH !== 'undefined' && RELAUNCH === 'yes'}
+    commands:
+      - launchApp:
+          stopApp: true
+- extendedWaitUntil:
+    visible: "Get Bundle Directory"
+    timeout: 30000
+- tapOn: "Clear Log"
+- runFlow:
+    when:
+      true: ${typeof APPID !== 'undefined' && APPID !== ''}
+    commands:
+      - runFlow:
+          file: _tap-input.yaml
+          env:
+            INPUT_ID: app-id-input
+            INPUT_LABEL: "(required)"
+      - eraseText: 100
+      - inputText: ${APPID}
+      - runFlow: _dismiss-keyboard.yaml
+- runFlow:
+    when:
+      true: ${typeof CHANNEL !== 'undefined' && CHANNEL !== ''}
+    commands:
+      - runFlow:
+          file: _tap-input.yaml
+          env:
+            INPUT_ID: channel-input
+            INPUT_LABEL: "(optional)"
+      - eraseText: 100
+      - inputText: ${CHANNEL}
+      - runFlow: _dismiss-keyboard.yaml
+- runFlow:
+    when:
+      true: ${typeof VERSIONNAME !== 'undefined' && VERSIONNAME !== ''}
+    commands:
+      - runFlow:
+          file: _tap-input.yaml
+          env:
+            INPUT_ID: version-name-input
+            INPUT_LABEL: "(optional, defaults to the app version)"
+      - eraseText: 100
+      - inputText: ${VERSIONNAME}
+      - runFlow: _dismiss-keyboard.yaml
+- runFlow:
+    when:
+      true: ${typeof TWICE === 'undefined' || TWICE !== 'yes'}
+    commands:
+      - tapOn: ${BUTTON}
+- runFlow:
+    when:
+      true: ${typeof TWICE !== 'undefined' && TWICE === 'yes'}
+    commands:
+      - doubleTapOn: ${BUTTON}
+- waitForAnimationToEnd:
+    timeout: 4000

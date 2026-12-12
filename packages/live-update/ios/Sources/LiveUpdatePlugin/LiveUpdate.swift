@@ -21,9 +21,12 @@ import CommonCrypto
     /// Guards `checkWaits`: checks of several app ids can run at the same time.
     private static let checkWaitsLock = NSLock()
 
+    /// The record of the app in app mode, or `nil` for the main web app.
+    private let appPreferences: LiveUpdateAppPreferences?
+    private let appsDirectory = "NoCloud/capawesome_capacitor_live_update_apps" // NEVER CHANGE! Bundles on devices are stored there.
     private let autoUpdateIntervalMs: Int64 = 15 * 60 * 1000 // 15 minutes
     private let bundlesDirectory = "NoCloud/ionic_built_snapshots" // DO NOT CHANGE! (See https://dub.sh/BLluidt)
-    private let config: LiveUpdateConfig
+    let config: LiveUpdateConfig
     private let defaultWebAssetDir = "public" // DO NOT CHANGE! (See https://dub.sh/Buvz4yj)
     private let defaultServerPathKey = "serverBasePath" // DO NOT CHANGE! (See https://dub.sh/ceDl0zT)
     private let httpClient: LiveUpdateHttpClient
@@ -46,7 +49,24 @@ import CommonCrypto
     /// - Parameter plugin: The Capacitor plugin, or `nil` for a headless instance
     ///   (e.g. for Ionic Portals hosts that construct a provider manager directly).
     ///   In headless mode, WebView-related operations and plugin events are skipped.
-    init(config: LiveUpdateConfig, plugin: LiveUpdatePlugin? = nil) {
+    convenience init(config: LiveUpdateConfig, plugin: LiveUpdatePlugin? = nil) {
+        self.init(config: config, plugin: plugin, appPreferences: nil)
+
+        // Check version and reset config if version changed
+        checkAndResetConfigIfVersionChanged()
+
+        // Start the rollback timer to rollback to the default bundle
+        // if the app is not ready after a certain time
+        startRollbackTimer()
+    }
+
+    /// Creates a core in app mode for the bundles of one `LiveUpdateApp`. It never touches the state of the main web app.
+    convenience init(config: LiveUpdateConfig, appPreferences: LiveUpdateAppPreferences) {
+        self.init(config: config, plugin: nil, appPreferences: appPreferences)
+    }
+
+    private init(config: LiveUpdateConfig, plugin: LiveUpdatePlugin?, appPreferences: LiveUpdateAppPreferences?) {
+        self.appPreferences = appPreferences
         self.config = config
         self.httpClient = LiveUpdateHttpClient(config: config)
         self.plugin = plugin
@@ -56,14 +76,7 @@ import CommonCrypto
         // ALWAYS read the device ID before the version check, because the version check stores the version that marks a known installation
         self.httpClient.setDeviceId(getDeviceId())
 
-        // Check version and reset config if version changed
-        checkAndResetConfigIfVersionChanged()
-
         _ = Self.interruptedDownloadsDeleted
-
-        // Start the rollback timer to rollback to the default bundle
-        // if the app is not ready after a certain time
-        startRollbackTimer()
     }
 
     @objc public func clearBlockedBundles() {
@@ -160,7 +173,11 @@ import CommonCrypto
             startCheckWait(appId: appId, retryAfterMs: retryAfterMs)
         } else if let pendingFailure = pendingFailure {
             // Only a 200 comes without a wait, because every status other than 200, 429 and 503 throws.
-            preferences.removeReportedFailure(pendingFailure)
+            if let appPreferences = appPreferences {
+                appPreferences.removeReportedFailure(pendingFailure)
+            } else {
+                preferences.removeReportedFailure(pendingFailure)
+            }
         }
         return checkResponse
     }
@@ -412,8 +429,15 @@ import CommonCrypto
     }
 
     private func buildBundleURLFor(bundleId: String) -> URL {
-        let url = libraryDirectoryUrl.appendingPathComponent(bundlesDirectory).appendingPathComponent(bundleId)
+        let url = buildBundlesDirectoryUrl().appendingPathComponent(bundleId)
         return url
+    }
+
+    private func buildBundlesDirectoryUrl() -> URL {
+        guard let appPreferences = appPreferences else {
+            return libraryDirectoryUrl.appendingPathComponent(bundlesDirectory)
+        }
+        return libraryDirectoryUrl.appendingPathComponent(appsDirectory).appendingPathComponent(appPreferences.appId)
     }
 
     private func buildCheckUrl(appId: String) throws -> URL {
@@ -424,7 +448,7 @@ import CommonCrypto
         let osVersion = await UIDevice.current.systemVersion
         return CreateCheckRequest(
             appVersionCode: getVersionCode(),
-            appVersionName: getVersionName(),
+            appVersionName: config.versionName ?? getVersionName(),
             bundleId: options.getBundleId() ?? getCurrentBundleId(),
             channelName: options.getChannel() ?? getChannel(),
             customId: preferences.getCustomId(),
@@ -506,7 +530,7 @@ import CommonCrypto
     }
 
     private func createBundlesDirectory() {
-        let bundlesDirectoryUrl = libraryDirectoryUrl.appendingPathComponent(bundlesDirectory)
+        let bundlesDirectoryUrl = buildBundlesDirectoryUrl()
         let exists = FileManager.default.fileExists(atPath: bundlesDirectoryUrl.path)
         if !exists {
             do {
@@ -534,7 +558,7 @@ import CommonCrypto
         }
     }
 
-    private func deleteUnusedBundles() {
+    func deleteUnusedBundles() {
         for bundleId in getDownloadedBundleIds() {
             tryDeleteUnusedBundle(bundleId: bundleId)
         }
@@ -558,7 +582,12 @@ import CommonCrypto
             }
         } catch {
             if let appId = options.getAppId() ?? getAppId(), let reason = FailureReason(error: error) {
-                preferences.trySetPendingFailure(UpdateFailure(appId: appId, bundleId: options.getBundleId(), reason: reason))
+                let failure = UpdateFailure(appId: appId, bundleId: options.getBundleId(), reason: reason)
+                if let appPreferences = appPreferences {
+                    appPreferences.trySetPendingFailure(failure)
+                } else {
+                    preferences.trySetPendingFailure(failure)
+                }
             }
             throw error
         }
@@ -693,7 +722,7 @@ import CommonCrypto
     }
 
     private func getDownloadedBundleIds() -> [String] {
-        let url = libraryDirectoryUrl.appendingPathComponent(bundlesDirectory)
+        let url = buildBundlesDirectoryUrl()
         do {
             let pathExists = FileManager.default.fileExists(atPath: url.path)
             var files: [String] = []
@@ -714,6 +743,9 @@ import CommonCrypto
     }
 
     func getChannel() -> String? {
+        if appPreferences != nil {
+            return config.defaultChannel
+        }
         var channel: String?
         if let _ = config.defaultChannel {
             channel = config.defaultChannel
@@ -746,7 +778,14 @@ import CommonCrypto
     }
 
     /// - Returns: The current bundle ID or `nil` if no view controller was found (should never happen) or the default bundle is in use.
-    private func getCurrentBundleId() -> String? {
+    ///   In app mode, the bundle of the record or `nil` if there is none or its folder is not on disk.
+    func getCurrentBundleId() -> String? {
+        if let appPreferences = appPreferences {
+            guard let bundleId = appPreferences.getBundleId(), hasBundleById(bundleId) else {
+                return nil
+            }
+            return bundleId
+        }
         guard let path = getCurrentCapacitorServerPath() else {
             return nil
         }
@@ -789,8 +828,11 @@ import CommonCrypto
         return UIDevice.current.identifierForVendor?.uuidString.lowercased()
     }
 
-    /// - Returns: The next bundle ID or `nil` if the default bundle will be used.
+    /// - Returns: The next bundle ID or `nil` if the default bundle will be used. In app mode, the current bundle ID.
     private func getNextBundleId() -> String? {
+        if appPreferences != nil {
+            return getCurrentBundleId()
+        }
         let path = getNextCapacitorServerPath()
         let bundleId = URL(fileURLWithPath: path).lastPathComponent
         if bundleId == defaultWebAssetDir {
@@ -809,7 +851,13 @@ import CommonCrypto
     }
 
     private func getPendingFailure(appId: String) -> UpdateFailure? {
-        guard let pendingFailure = preferences.getPendingFailure(), pendingFailure.appId == appId else {
+        let pendingFailure: UpdateFailure?
+        if let appPreferences = appPreferences {
+            pendingFailure = appPreferences.getPendingFailure()
+        } else {
+            pendingFailure = preferences.getPendingFailure()
+        }
+        guard let pendingFailure = pendingFailure, pendingFailure.appId == appId else {
             return nil
         }
         return pendingFailure
@@ -827,7 +875,7 @@ import CommonCrypto
         return appVersionCode
     }
 
-    private func getVersionName() -> String {
+    func getVersionName() -> String {
         guard let appVersionName = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String else {
             return ""
         }
@@ -942,6 +990,8 @@ import CommonCrypto
             } else {
                 return nil
             }
+        } else if appPreferences != nil {
+            return nil
         } else {
             let files = Bundle.main.urls(forResourcesWithExtension: nil, subdirectory: defaultWebAssetDir) ?? []
             let manifestFileUrl = files.first { $0.lastPathComponent == manifestFileName }

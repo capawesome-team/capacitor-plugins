@@ -2,8 +2,8 @@ import Foundation
 import Capacitor
 
 @objc public class SyncResult: NSObject, Result {
-    let customProperties: [String: Any]?
-    let nextBundleId: String?
+    public let customProperties: [String: Any]?
+    public let nextBundleId: String?
 
     init(customProperties: [String: Any]?, nextBundleId: String?) {
         self.customProperties = customProperties

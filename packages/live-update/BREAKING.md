@@ -78,6 +78,20 @@ The `downloadLatestBundle()` method follows the rules of `sync()`, not the rules
 
 You can still call `fetchLatestBundle()` first to check whether a new bundle is available. The `sync()` method is not affected. If you host your bundles yourself, nothing changes for you.
 
+### Ionic Live Update Provider SDK integration
+
+This section only applies to you if you use the plugin as a live update provider for **Ionic Portals** or **Federated Capacitor**. The public API of `LiveUpdateIonicManager` is unchanged, so your code still compiles. The following behavior is different:
+
+- **Own bundle storage**: A manager now stores its bundles in its own folder, separate from the bundles of the JavaScript API. After the update of the plugin, each manager serves the seed content once and downloads its bundle again with the next `sync()`. The bundles that an older version of the plugin stored for the manager are deleted.
+- **JavaScript API**: `getBundles()`, `getDownloadedBundles()`, `deleteBundle()` and `ready()` with `autoDeleteBundles` no longer reach the bundles of a manager.
+- **State per app ID**: The state of a manager is now scoped by its app ID only, no longer by its app ID and channel. Managers with the same app ID share one bundle, so an app ID can use only one channel at a time. If one of these managers has already synced a bundle, `sync()` of the others returns no update for it, and `latestAppDirectory` returns the new bundle for all of them.
+- **Native app update**: A manager now forgets its synced bundle when the version code or the version name of the native app changes, on both platforms. Until now only a new version code (`CFBundleVersion` on iOS) had this effect. Set the new configuration key `versionName` if a manager should keep its bundle across updates of the native app. The update check then sends this value as the version name.
+- **Configuration keys**: Under Federated Capacitor, the keys `publicKey`, `serverDomain` and `httpTimeout` of the manager configuration are no longer ignored. A key with the wrong type now fails the manager construction there too. A key that is not set falls back to the configuration of the plugin as before.
+- **Download progress**: Under Federated Capacitor, the download of a manager no longer sends `downloadBundleProgress` events to the JavaScript API.
+- **App ID**: The manager construction now fails with `appId must be a UUID.` if the app ID is not a UUID.
+
+See the [setup guide](https://github.com/capawesome-team/capacitor-plugins/blob/main/packages/live-update/docs/ionic-live-update-provider-sdk-integration.md) for details.
+
 ## Version 8.x.x
 
 ### Capacitor 8

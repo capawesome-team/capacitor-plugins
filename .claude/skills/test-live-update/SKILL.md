@@ -1,6 +1,6 @@
 ---
 name: test-live-update
-description: Manually test the live-update plugin end to end with the example app, a Capawesome Cloud test app and Maestro on the iOS simulator and the Android emulator. Part E covers Electron with the example's Electron app. Part P covers provider mode (Ionic Portals) with example-ionic-provider and the Portals demo. Use after changing the plugin's check, download, verification, bundle, startup or provider logic, or before releasing.
+description: Manually test the live-update plugin end to end with the example app, a Capawesome Cloud test app and Maestro on the iOS simulator and the Android emulator. Part E covers Electron with the example's Electron app. Part P covers provider mode (Ionic Portals) with example-ionic-provider and the Portals demo. Part N covers the native API (LiveUpdateApp) with example-native-api. Use after changing the plugin's check, download, verification, bundle, startup, provider or native API logic, or before releasing.
 argument-hint: [paths to cover, e.g. "zip manifest signature"]
 allowed-tools: Read, Glob, Grep, Bash, AskUserQuestion
 ---
@@ -14,7 +14,7 @@ Drive the example app on both platforms through the plugin's download paths and 
 ## Prerequisites
 
 - `maestro`, `adb`, `xcrun` and `npx @capawesome/cli` (logged in) available.
-- A booted iOS simulator. Ask the user to start the Android emulator from Android Studio; launching it from this session crashes.
+- A booted iOS simulator. Ask the user to start the Android emulator from Android Studio; launching it from this session crashes. On a simulator that was just booted, the first Maestro run may fail with "iOS driver not ready in time". Set `MAESTRO_DRIVER_STARTUP_TIMEOUT=150000` then.
 - A Capawesome Cloud organization the user names. Never hard-code ids in this repo.
 
 ---
@@ -189,7 +189,7 @@ Run `npm run e2e:electron` in `example` as well. It covers the first sync and bo
 
 ## Part P: Provider mode
 
-Provider mode constructs `LiveUpdateIonicManager` directly, without a Capacitor bridge. `packages/live-update/docs/testing.md` lists the cases. Two apps cover them:
+Provider mode constructs `LiveUpdateIonicManager` directly, without a Capacitor bridge. The manager is a thin layer on `LiveUpdateApp`, so its bundles and its state are the ones of Part N. `packages/live-update/docs/testing.md` lists the cases. Two apps cover them:
 
 - `packages/live-update/example-ionic-provider`: a plain Capacitor app (bundle id `com.example.plugin`) whose form takes `appId` and `channel` and offers the buttons `Is Provider Available?`, `Get Latest App Directory` and `Sync Manager`. Every case except code signing runs here.
 - `../ionic-portals-ecommerce-demo`: a real Portals host (iOS `io.ionic.portals.ecommerce`, Android `io.ionic.demo.ecommerce`). The managers sit in `ios/Portals Ecommerce/Portals Ecommerce/AppDelegate.swift` and `android/PortalsEcommerce/app/src/main/java/io/ionic/demo/ecommerce/EcommerceApp.java`. Each portal syncs on launch, so a new bundle shows on the second launch. Code signing and the shared bundle of portals with the same app ID and channel run here.
@@ -210,7 +210,7 @@ Provider mode constructs `LiveUpdateIonicManager` directly, without a Capacitor 
 2. Marker bundles: change the `<ion-title>` in `example-ionic-provider/src/index.html` to `Provider vN`, `npm run build`, upload `dist` with `--artifact-type zip` to your channel, restore `src/index.html`, rebuild. The bundle id in the sync result equals the Cloud build id.
 3. Config variants (`serverDomain`, `httpTimeout`, `publicKey`) are not in the form. Add them under `plugins.LiveUpdate` in `example-ionic-provider/capacitor.config.ts`, `npx cap copy <platform>`, rebuild, restore.
 4. Demo: the hosts take their seed from `web/build` and `featured-component/build`. Only when those are missing, run `./scripts/seed-portals.sh` from the repo root. It installs the dependencies again with `npm ci`. Point the managers at the test app and your channel, then iOS `pod install` and `xcodebuild -workspace "Portals Ecommerce.xcworkspace" -scheme "Portals Ecommerce" -configuration Debug -destination 'platform=iOS Simulator,id=<udid>' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build` (the Podfile hook sets the deployment target), Android `./gradlew :app:assembleDebug`. For code signing add `"publicKey"` next to `"channel"` in both configuration maps (single-line PEM) and rebuild. Demo markers live in `web/src/pages/CheckoutPage/CheckoutPage.tsx` (`Checkout v2`), `web/src/pages/HelpPage/HelpPage.tsx` (`Get Assistance`) and `featured-component/src/components/NewFeatured.tsx` (iOS only). Build a marker bundle with `BUILD_PATH=<folder outside the repo> npm run build` in `web`, so the seed in `web/build` stays as it is.
-5. Native update reset: bump `versionCode` in `android/app/build.gradle` or `CURRENT_PROJECT_VERSION` in `project.pbxproj`, reinstall without clearing data (`adb install -r`, `xcrun simctl install`), then restore the file. On Android the next build with the old `versionCode` needs an uninstall first.
+5. Native update reset: bump `versionCode` or `versionName` in `android/app/build.gradle`, or `CURRENT_PROJECT_VERSION` or `MARKETING_VERSION` in `project.pbxproj`, reinstall without clearing data (`adb install -r`, `xcrun simctl install`), then restore the file. On Android the next build with the old `versionCode` needs an uninstall first.
 6. Plugin swap in the demo: each host takes the plugin from its own `node_modules/@capawesome/capacitor-live-update`. Run `npm pack` in `packages/live-update`, move the package folder of the host to a folder outside the repos, unpack the tarball in its place and rebuild. Move the folder back at the end.
 
 ### Flows
@@ -218,16 +218,17 @@ Provider mode constructs `LiveUpdateIonicManager` directly, without a Capacitor 
 ```
 maestro --device <id> test -e BUTTON="Sync Manager" -e APPID=<app id> -e CHANNEL=<channel> -e RELAUNCH=yes -e TWICE=no flows/provider-action.yaml
 scripts/example-log.sh <id>                                   # prints the entries of the example's log output
-scripts/device.sh <ios|android> prefs                        # provider pointers, after force-stop on iOS
+scripts/device.sh <ios|android> prefs                        # state records per app ID, after force-stop on iOS
+scripts/device.sh <ios|android> apps                         # bundle folders per app ID
 maestro --device <id> test -e OUT=<name> flows/demo-markers-<ios|android>.yaml   # help and checkout screenshots of the demo
 APP=io.ionic.portals.ecommerce scripts/device.sh ios prefs   # same for the demo (Android: APP=io.ionic.demo.ecommerce)
 ```
 
-`BUTTON` takes the visible button label. `TWICE=yes` double taps it for the concurrent case, so both calls overlap. Leave `APPID` or `CHANNEL` empty to keep the form value. A filled field is not always cleared fully, so pass `RELAUNCH=yes` when you change one of them. Launch the demo with `xcrun simctl launch --console-pty <udid> io.ionic.portals.ecommerce` (the sync result lines go to stdout, not to the unified log) or `adb logcat -s EcommerceApp LiveUpdate`. On Android start the log capture into a file before the first launch, because a Maestro flow fills the log buffer. `OUT` is a plain name, not a path. The screenshots land in a `takeScreenshot` folder of the run under `~/.maestro/tests/`. Find them by their name, because the newest folder can belong to another run.
+`BUTTON` takes the visible button label. Maestro reads it as a pattern, so escape a question mark: `BUTTON='Is Provider Available\?'`. `TWICE=yes` double taps it for the concurrent case, so both calls overlap. Leave `APPID` or `CHANNEL` empty to keep the form value. A filled field is not always cleared fully, so pass `RELAUNCH=yes` when you change one of them. Launch the demo with `xcrun simctl launch --console-pty <udid> io.ionic.portals.ecommerce` (the sync result lines go to stdout, not to the unified log) or `adb logcat -s EcommerceApp LiveUpdate`. On Android start the log capture into a file before the first launch, because a Maestro flow fills the log buffer. `OUT` is a plain name, not a path. The screenshots land in a `takeScreenshot` folder of the run under `~/.maestro/tests/`. Find them by their name, because the newest folder can belong to another run.
 
 On Android the provider example can be called through the WebView DevTools socket as well, which gives the exact result: `node scripts/webview-eval.mjs 'Capacitor.Plugins.IonicProviderTest.syncManager({ appId: "<app id>", channel: "<channel>" })'`. The test plugin of the example does not pass the error code on, so `code` is always `null` there.
 
-Preference keys are `CapawesomeLiveUpdateIonicProvider.lastSyncedBundleId.<key>`, `...lastVersionCode.<key>` and `...supersededBundleIds.<key>` with `<key>` = `<appId>` or `<appId>.<channel>`. Bundles live in the same directories as in standalone mode, so `scripts/device.sh <platform> bundles` works for both apps.
+The state of a manager is the record of its app ID with `bundleId`, `nativeVersion` and `pendingFailure`. Its bundles live in the folder of its app ID, apart from the bundles of standalone mode, so use `apps` and not `bundles`. The keys `CapawesomeLiveUpdateIonicProvider.lastSyncedBundleId.<key>`, `...lastVersionCode.<key>` and `...supersededBundleIds.<key>` with `<key>` = `<appId>` or `<appId>.<channel>` only exist on a device that ran version 8 of the plugin. `prefs` prints them as well.
 
 ### Matrix
 
@@ -236,17 +237,21 @@ Run each row on both platforms. "Log" is `scripts/example-log.sh`, "prefs" is `s
 | Case | App | Steps | Expect |
 |------|-----|-------|--------|
 | Provider available | example | `Is Provider Available?` | log `available: true` |
-| First sync | example | `Sync Manager` with your channel, then `Get Latest App Directory` | log shows the bundle id and a directory, `bundles` lists it, prefs hold `lastSyncedBundleId` and `lastVersionCode` |
+| First sync | example | `Sync Manager` with your channel, then `Get Latest App Directory` | log shows the bundle id and a directory below the folder of the app ID, `apps` lists it, prefs hold the record with `bundleId` and `nativeVersion` |
 | Sync unchanged | example | `Sync Manager` again | log `null`, no error |
 | State restore | example | `force-stop`, `Get Latest App Directory` with `RELAUNCH=yes` | same directory, no sync |
-| New bundle | example | upload `Provider v3`, `Sync Manager`, prefs, `force-stop`, `Get Latest App Directory` | new id; before the relaunch `supersededBundleIds` holds the old id, after it the old directory and the key are gone |
-| Native update reset | example | bump the version code, reinstall, `Get Latest App Directory` | log `null`, prefs without `lastSyncedBundleId`, old bundle deleted. Only the app ID and channel of the manager that is constructed are reset |
+| New bundle | example | upload `Provider v3`, `Sync Manager`, `apps`, `force-stop`, `Get Latest App Directory` | new id; before the relaunch `apps` lists both bundles, after it only the new one |
+| Native update reset | example | bump the version code, reinstall, `Get Latest App Directory`. Repeat with the version name | log `null`, the record has no `bundleId` and the new `nativeVersion`, old bundle deleted. Only the app ID of the manager that is constructed is reset |
+| Version name | demo | add `"versionName": "1.0.0"` next to `"channel"` in both configuration maps, launch twice, bump the version code, install over it, launch once. Then set `"versionName": "2.0.0"`, install over it, launch twice | after the version code bump the first launch still shows the bundle. After the new version name the first launch shows the seed and the second one the bundle |
+| JavaScript API | example | after a sync install `example` over the provider example (the data stays), call `Get Bundles`, `Sync` and `Ready` with `autoDeleteBundles` there, install the provider example back, `Get Latest App Directory` | the JavaScript API lists none of the manager's bundles, `apps` is unchanged, same directory |
 | Concurrent sync | example | a channel whose bundle is not on the device yet, `Sync Manager` with `TWICE=yes` | no error, both results name the same directory, one bundle directory |
 | Offline | example | `serverDomain: "10.255.255.1"` and `httpTimeout: 1000` via config variant, `Sync Manager` | log shows an error, not `null` |
 | Unknown app ID | example | `Sync Manager` with a random UUID as `APPID` | log shows "The check failed with status 404." |
 | Without a URL template | example | `Sync Manager` with an app and a channel whose check answer has no `urlTemplate` | log shows the bundle id and a directory |
 | Update in place | example | install the build of the last release, `Sync Manager`, note the directory and the prefs. Install the new build over it without clearing the data, `Get Latest App Directory`, `Sync Manager` | same directory without a sync, then log `null` and no error, prefs unchanged |
 | Update in place | demo | build the demo with the plugin of the last release, fresh install, launch twice. Swap the plugin, rebuild, install over it, launch twice | the host compiles, same content, same bundle directory, prefs unchanged, no error in the log |
+| Update from version 8 | example | install a build of version 8, `Sync Manager`, note the bundle id. Install the new build over it, `Get Latest App Directory`, `Sync Manager`, `bundles`, `apps`, prefs | log `null` first, then the bundle id and a directory below the folder of the app ID. `bundles` no longer lists the old bundle, the `CapawesomeLiveUpdateIonicProvider` keys of the app ID are gone |
+| Update from version 8 | demo | build the demo with version 8 of the plugin, fresh install, launch twice. Swap the plugin, rebuild, install over it, launch three times | the host compiles. Launch one shows the seed and downloads, the next ones show the bundle. No error in the log |
 | Shared bundle | demo | fresh install, launch twice, `demo-markers` | help and checkout show the channel marker, one bundle directory per app ID |
 | Signed, correct key | demo | channel with a bundle uploaded with `--private-key`, `publicKey` set, launch twice | marker of the signed bundle |
 | Wrong key | demo | rebuild with another public key, fresh install, launch twice | log `Signature verification failed.`, the seed content stays, no bundle directory |
@@ -255,7 +260,7 @@ Run each row on both platforms. "Log" is `scripts/example-log.sh`, "prefs" is `s
 ### Pitfalls
 
 - iOS writes user defaults when the app terminates. Run `scripts/device.sh ios force-stop` before `prefs`, or the pointer looks stale.
-- Read the whole output of `prefs`. On Android the ids of `supersededBundleIds` sit on their own lines, so a filter for the key hides them.
+- Read the whole output of `prefs`. On a device that ran version 8, the ids of `supersededBundleIds` sit on their own lines on Android, so a filter for the key hides them.
 - The demo does not reload a portal after its sync. Count launches: launch one downloads, launch two shows the bundle. Stop the app before each counted launch, because a launch of a running app does not sync. The iOS featured portal is created on the Shop tab at startup and needs the second launch as well.
 - The demo's cart tab has no accessibility id on Android; `demo-markers-android.yaml` taps it by position.
 - The shop of the demo shows products in a random order, so `demo-markers-ios.yaml` taps the first product card by position. Its marker checks are optional. Read the markers from the screenshots.
@@ -264,6 +269,63 @@ Run each row on both platforms. "Log" is `scripts/example-log.sh`, "prefs" is `s
 
 ---
 
+## Part N: Native API
+
+The native class `LiveUpdateApp` updates another web app in the same native app, with its own bundles and its own state per app ID. `packages/live-update/docs/testing.md` lists the cases. One app covers them:
+
+- `packages/live-update/example-native-api`: a plain Capacitor app (bundle id `com.example.plugin`) without a `LiveUpdate` configuration. Its form takes `appId`, `channel` and `versionName` and offers the buttons `Fetch Latest Bundle`, `Sync`, `Get Bundle Directory` and `Get Bundle ID`. Each tap creates a new `LiveUpdateApp` from the form.
+
+### Rules
+
+The rules of Part P hold here too: one chain per device with the lock file, back up every file you change and restore it with `cp -p`, use your own channels, uninstall the other example apps first, and back up the plugin's `Package.swift` before `npx cap sync`.
+
+### Setup
+
+1. Build and install like the provider example in Part P, from `example-native-api`.
+2. Marker bundles: any web build works, because the example only reads the folder and never shows the bundle. Change the `<ion-title>` in `example-native-api/src/index.html` to `Native API vN`, `npm run build`, upload `dist` with `--artifact-type zip` to your channel, restore the file. Add `--custom-property forced=true` for the check before the download.
+3. The row with two apps needs a second Cloud app with its own bundle.
+4. Native update reset: as in Part P, step 5.
+
+### Flows
+
+```
+maestro --device <id> test -e BUTTON="Sync" -e APPID=<app id> -e CHANNEL=<channel> -e VERSIONNAME= -e RELAUNCH=yes -e TWICE=no flows/app-action.yaml
+scripts/example-log.sh <id>                  # prints the entries of the example's log output
+scripts/device.sh <ios|android> apps         # bundle folders per app ID
+scripts/device.sh <ios|android> prefs        # state records per app ID, after force-stop on iOS
+```
+
+`BUTTON` takes the visible button label. Leave `APPID`, `CHANNEL` or `VERSIONNAME` empty to keep the form value, and pass `RELAUNCH=yes` when you change one of them. On Android the test plugin can be called through the WebView DevTools socket as well: `node scripts/webview-eval.mjs 'Capacitor.Plugins.LiveUpdateAppTest.sync({ appId: "<app id>", channel: "<channel>" })'`.
+
+### Matrix
+
+Run each row on both platforms. "Log" is `scripts/example-log.sh`.
+
+| Case | Steps | Expect |
+|------|-------|--------|
+| No configuration | fresh install, launch, read the device log before the first tap | no update check and no error from the plugin |
+| Invalid app ID | `Sync` with `APPID=abc` | log shows "appId must be a UUID." |
+| Unknown app ID | `Sync` with a random UUID as `APPID` | log shows "The check failed with status 404.", `apps` lists no bundle |
+| First sync | `Sync` with your app ID and channel, then `Get Bundle Directory` | log shows `nextBundleId` and a directory below the folder of the app ID, `apps` lists the bundle, prefs hold the record with `bundleId` and `nativeVersion` |
+| Sync unchanged | `Sync` again | `nextBundleId` is `null`, no error |
+| State restore | `force-stop`, `Get Bundle Directory` with `RELAUNCH=yes` | same directory, no sync |
+| Check before download | upload `Native API v2` with a custom property, `Fetch Latest Bundle`, `Get Bundle ID` | log shows the new id and the custom properties, then the old id. `apps` is unchanged |
+| New bundle | `Sync`, `apps`, `force-stop`, `Get Bundle ID` with `RELAUNCH=yes` | new id. Before the relaunch `apps` lists both bundles, after it only the new one |
+| Two apps | `Sync` with the second app ID | `apps` lists two folders, each with its own bundle. prefs hold two records |
+| Concurrent sync | a channel whose bundle is not on the device yet, `Sync` with `TWICE=yes` | no error, both results name the same bundle, one bundle directory |
+| JavaScript API | after a sync install `example` over this example (the data stays), call `Sync`, `Get Bundles` and `Ready` with `autoDeleteBundles` there, install this example back, `Get Bundle Directory` | the JavaScript API lists only its own bundle, `apps` is unchanged, same directory |
+| Native update reset | bump the version code, reinstall, `Get Bundle ID`. Repeat with the version name | `null`, the record has no `bundleId` and the new `nativeVersion`, old bundle deleted |
+| Version name | `Sync` with `VERSIONNAME=1.0.0`, bump the version code, reinstall, `Get Bundle ID` with `VERSIONNAME=1.0.0`, then with `VERSIONNAME=2.0.0` | first the same id, then `null`. The device of the app in Capawesome Cloud shows `1.0.0` as its app version name |
+| Failed download | a channel whose bundle cannot be installed, `Sync`, prefs, `Fetch Latest Bundle`, prefs | `Sync` shows an error. The record holds `pendingFailure` after it and no longer after the next check |
+
+### Pitfalls
+
+- A tap on `Get Bundle Directory` or `Get Bundle ID` with a new `versionName` already forgets the bundle, because every tap creates a `LiveUpdateApp`.
+- iOS writes user defaults when the app terminates. Run `scripts/device.sh ios force-stop` before `prefs`.
+- The old bundle of the row "New bundle" is deleted at the first tap after the relaunch, not at the launch itself.
+
+---
+
 ## Cleanup
 
-Revert `capacitor.config.ts`, stop the local server, `adb reverse --remove tcp:8000`, and delete the Cloud app with `npx @capawesome/cli apps:delete --app-id <id> -y` unless the user wants to keep it. After Part E, revert `electron/capacitor.electron.config.ts` and delete the data folders you created. After Part P, restore the backed-up files, remove the lock file and uninstall the provider example and the demo from both devices.
+Revert `capacitor.config.ts`, stop the local server, `adb reverse --remove tcp:8000`, and delete the Cloud app with `npx @capawesome/cli apps:delete --app-id <id> -y` unless the user wants to keep it. After Part E, revert `electron/capacitor.electron.config.ts` and delete the data folders you created. After Part P and Part N, restore the backed-up files, remove the lock file and uninstall the example apps and the demo from both devices.

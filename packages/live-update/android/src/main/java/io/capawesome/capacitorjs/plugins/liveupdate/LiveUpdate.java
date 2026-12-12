@@ -114,6 +114,10 @@ public class LiveUpdate {
 
     private final long autoUpdateIntervalMs = 15 * 60 * 1000; // 15 minutes
 
+    /** The state of one app in app mode, or {@code null} for the main web app. */
+    @Nullable
+    private final LiveUpdateAppPreferences appPreferences;
+
     @NonNull
     private final LiveUpdateConfig config;
 
@@ -134,6 +138,7 @@ public class LiveUpdate {
     @NonNull
     private final SharedPreferences.Editor webViewSettingsEditor;
 
+    private final String appsDirectory = "capawesome_capacitor_live_update_apps"; // NEVER CHANGE
     private final String bundlesDirectory = "_capacitor_live_update_bundles"; // DO NOT CHANGE!
     private final String downloadsDirectory = "capawesome_capacitor_live_update_downloads";
     private final Handler rollbackHandler = new Handler(Looper.getMainLooper());
@@ -155,7 +160,7 @@ public class LiveUpdate {
     private boolean syncInProgress = false;
 
     public LiveUpdate(@NonNull LiveUpdateConfig config, @NonNull LiveUpdatePlugin plugin) throws PackageManager.NameNotFoundException {
-        this(config, plugin.getContext(), plugin);
+        this(config, plugin.getContext(), plugin, null);
     }
 
     /**
@@ -164,11 +169,25 @@ public class LiveUpdate {
      * changes, reload) and plugin events are skipped in this mode.
      */
     public LiveUpdate(@NonNull LiveUpdateConfig config, @NonNull Context context) throws PackageManager.NameNotFoundException {
-        this(config, context, null);
+        this(config, context, null, null);
     }
 
-    private LiveUpdate(@NonNull LiveUpdateConfig config, @NonNull Context context, @Nullable LiveUpdatePlugin plugin)
+    /**
+     * Creates an instance in app mode for one {@link LiveUpdateApp}. It keeps its bundles and its state apart
+     * and never touches the state of the main web app.
+     */
+    LiveUpdate(@NonNull LiveUpdateConfig config, @NonNull Context context, @NonNull LiveUpdateAppPreferences appPreferences)
         throws PackageManager.NameNotFoundException {
+        this(config, context, null, appPreferences);
+    }
+
+    private LiveUpdate(
+        @NonNull LiveUpdateConfig config,
+        @NonNull Context context,
+        @Nullable LiveUpdatePlugin plugin,
+        @Nullable LiveUpdateAppPreferences appPreferences
+    ) throws PackageManager.NameNotFoundException {
+        this.appPreferences = appPreferences;
         this.config = config;
         this.context = context;
         this.httpClient = new LiveUpdateHttpClient(config);
@@ -177,7 +196,9 @@ public class LiveUpdate {
         this.webViewSettingsEditor = context.getSharedPreferences(WebView.WEBVIEW_PREFS_NAME, Activity.MODE_PRIVATE).edit();
 
         // Check version and reset config if version changed
-        checkAndResetConfigIfVersionChanged();
+        if (appPreferences == null) {
+            checkAndResetConfigIfVersionChanged();
+        }
 
         // Set the device ID on the HTTP client (after any potential config reset)
         this.httpClient.setDeviceId(getDeviceId());
@@ -190,7 +211,9 @@ public class LiveUpdate {
 
         // Start the rollback timer to rollback to the default bundle
         // if the app is not ready after a certain time
-        startRollbackTimer();
+        if (appPreferences == null) {
+            startRollbackTimer();
+        }
     }
 
     public void clearBlockedBundles() {
@@ -367,6 +390,9 @@ public class LiveUpdate {
 
     @Nullable
     public String getChannel() {
+        if (appPreferences != null) {
+            return config.getDefaultChannel();
+        }
         String channel = null;
         if (config.getDefaultChannel() != null) {
             channel = config.getDefaultChannel();
@@ -386,6 +412,11 @@ public class LiveUpdate {
         String autoUpdateStrategy = config.getAutoUpdateStrategy();
         GetConfigResult result = new GetConfigResult(appId, autoUpdateStrategy);
         callback.success(result);
+    }
+
+    @NonNull
+    public LiveUpdateConfig getConfig() {
+        return config;
     }
 
     public void getCurrentBundle(@NonNull NonEmptyCallback<GetCurrentBundleResult> callback) {
@@ -626,11 +657,14 @@ public class LiveUpdate {
     }
 
     private File buildBundlesDirectory() {
-        return new File(context.getFilesDir(), bundlesDirectory);
+        if (appPreferences == null) {
+            return new File(context.getFilesDir(), bundlesDirectory);
+        }
+        return new File(new File(context.getFilesDir(), appsDirectory), appPreferences.getAppId());
     }
 
     private File buildBundleDirectoryFor(@NonNull String bundleId) {
-        return new File(context.getFilesDir(), bundlesDirectory + "/" + bundleId);
+        return new File(buildBundlesDirectory(), bundleId);
     }
 
     /**
@@ -652,7 +686,11 @@ public class LiveUpdate {
                         startCheckWait(appId, retryAfterMs);
                     }
                     if (pendingFailure != null && response.code() == 200) {
-                        preferences.removeReportedFailure(pendingFailure);
+                        if (appPreferences == null) {
+                            preferences.removeReportedFailure(pendingFailure);
+                        } else {
+                            appPreferences.removeReportedFailure(pendingFailure);
+                        }
                     }
                     callback.success(checkResponse);
                 } catch (IOException e) {
@@ -688,9 +726,10 @@ public class LiveUpdate {
         throws PackageManager.NameNotFoundException {
         String bundleId = options.getBundleId() == null ? getCurrentBundleId() : options.getBundleId();
         String channel = options.getChannel() == null ? getChannel() : options.getChannel();
+        String versionName = config.getVersionName() == null ? getVersionName() : config.getVersionName();
         return new CreateCheckRequest()
             .setAppVersionCode(getVersionCodeAsString())
-            .setAppVersionName(getVersionName())
+            .setAppVersionName(versionName)
             .setBundleId(bundleId)
             .setChannelName(channel)
             .setCustomId(preferences.getCustomId())
@@ -822,7 +861,7 @@ public class LiveUpdate {
     private void createBundlesDirectory() {
         File file = buildBundlesDirectory();
         if (!file.exists()) {
-            file.mkdir();
+            file.mkdirs();
         }
     }
 
@@ -885,7 +924,7 @@ public class LiveUpdate {
         };
     }
 
-    private void deleteUnusedBundles() {
+    void deleteUnusedBundles() {
         String[] bundleIds = getDownloadedBundleIds();
         for (String bundleId : bundleIds) {
             if (!isBundleInUse(bundleId)) {
@@ -946,9 +985,12 @@ public class LiveUpdate {
                 String appId = options.getAppId() == null ? getAppId() : options.getAppId();
                 FailureReason reason = FailureReason.fromException(exception);
                 if (appId != null && reason != null) {
-                    preferences.trySetPendingFailure(
-                        new UpdateFailure().setAppId(appId).setBundleId(options.getBundleId()).setReason(reason)
-                    );
+                    UpdateFailure failure = new UpdateFailure().setAppId(appId).setBundleId(options.getBundleId()).setReason(reason);
+                    if (appPreferences == null) {
+                        preferences.trySetPendingFailure(failure);
+                    } else {
+                        appPreferences.trySetPendingFailure(failure);
+                    }
                 }
                 callback.error(exception);
             }
@@ -1273,10 +1315,15 @@ public class LiveUpdate {
     }
 
     /**
-     * @return The current bundle ID or `null` if the default bundle is in use.
+     * @return The current bundle ID or `null` if the default bundle is in use. In app mode, the bundle ID of the app,
+     * or `null` if it has none or its folder is not on disk.
      */
     @Nullable
-    private String getCurrentBundleId() {
+    String getCurrentBundleId() {
+        if (appPreferences != null) {
+            String bundleId = appPreferences.getBundleId();
+            return bundleId != null && hasBundleById(bundleId) ? bundleId : null;
+        }
         String currentPath = getCurrentCapacitorServerPath();
         if (currentPath.equals(defaultWebAssetDir)) {
             return null;
@@ -1314,6 +1361,10 @@ public class LiveUpdate {
      */
     @Nullable
     private String getNextBundleId() {
+        // An app has no next bundle. A synced bundle is its current bundle at once.
+        if (appPreferences != null) {
+            return getCurrentBundleId();
+        }
         String nextPath = getNextCapacitorServerPath();
         if (nextPath.equals(defaultWebAssetDir)) {
             return null;
@@ -1338,7 +1389,7 @@ public class LiveUpdate {
 
     @Nullable
     private UpdateFailure getPendingFailure(@NonNull String appId) {
-        UpdateFailure failure = preferences.getPendingFailure();
+        UpdateFailure failure = appPreferences == null ? preferences.getPendingFailure() : appPreferences.getPendingFailure();
         if (failure == null || !appId.equals(failure.getAppId())) {
             return null;
         }
@@ -1358,7 +1409,7 @@ public class LiveUpdate {
     }
 
     @NonNull
-    private String getVersionName() throws PackageManager.NameNotFoundException {
+    String getVersionName() throws PackageManager.NameNotFoundException {
         String versionName = getPackageInfo().versionName;
         return versionName == null ? "" : versionName;
     }
@@ -1489,6 +1540,10 @@ public class LiveUpdate {
     private Manifest loadCurrentManifest() throws IOException {
         String currentBundleId = getCurrentBundleId();
         if (currentBundleId == null) {
+            // The assets of the host app are not the default bundle of an app.
+            if (appPreferences != null) {
+                return null;
+            }
             AssetManager assets = context.getAssets();
             boolean manifestFileExists = Arrays.asList(assets.list(defaultWebAssetDir)).contains(manifestFileName);
             if (!manifestFileExists) {

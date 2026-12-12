@@ -2,11 +2,11 @@ import Foundation
 import Capacitor
 
 @objc public class FetchLatestBundleResult: NSObject, Result {
+    public let bundleId: String?
+    public let customProperties: [String: Any]?
     private let artifactType: ArtifactType?
-    private let bundleId: String?
     private let channel: String?
     private let checksum: String?
-    private let customProperties: [String: Any]?
     private let downloadUrl: String?
     private let signature: String?
 

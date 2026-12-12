@@ -184,9 +184,13 @@ export default defineConfig({
 });
 ```
 
+## Native API
+
+The JavaScript API updates the main web app of your Capacitor app. With the native class `LiveUpdateApp` on Android and iOS, you can also update other web apps in the same native app, for example a web app that another Capacitor plugin shows in its own web view. Each web app is its own app in Capawesome Cloud, with its own bundles, its own channel and its own state on the device. See [the native API guide](https://github.com/capawesome-team/capacitor-plugins/blob/main/packages/live-update/docs/native-api.md) for details.
+
 ## Ionic Live Update Provider SDK Integration
 
-This plugin implements the [Ionic Live Update Provider SDK](https://github.com/ionic-team/live-update-provider-sdk) contract, so that **Ionic Portals** and **Federated Capacitor** apps can use Capawesome Cloud to deliver live updates. Federated Capacitor resolves the provider by the plugin name `LiveUpdate`. The manager configuration accepts the keys `appId`, `channel`, `publicKey`, `serverDomain` and `httpTimeout`; we recommend enabling code signing via `publicKey` in production. See [the full setup guide](https://github.com/capawesome-team/capacitor-plugins/blob/main/packages/live-update/docs/ionic-live-update-provider-sdk-integration.md) for details.
+This plugin implements the [Ionic Live Update Provider SDK](https://github.com/ionic-team/live-update-provider-sdk) contract, so that **Ionic Portals** and **Federated Capacitor** apps can use Capawesome Cloud to deliver live updates. Federated Capacitor resolves the provider by the plugin name `LiveUpdate`. The manager configuration accepts the keys `appId`, `channel`, `publicKey`, `serverDomain`, `httpTimeout` and `versionName`. We recommend enabling code signing via `publicKey` in production. See [the full setup guide](https://github.com/capawesome-team/capacitor-plugins/blob/main/packages/live-update/docs/ionic-live-update-provider-sdk-integration.md) for details.
 
 ## Configuration
 
