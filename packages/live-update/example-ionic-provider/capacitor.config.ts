@@ -12,6 +12,16 @@ const config: CapacitorConfig = {
       appId: '46d641f5-2703-4e99-b498-006192c70484',
     },
   },
+  experimental: {
+    ios: {
+      spm: {
+        swiftToolsVersion: '6.1',
+        packageTraits: {
+          '@capawesome/capacitor-live-update': ['IonicProvider'],
+        },
+      },
+    },
+  },
 };
 
 export default config;

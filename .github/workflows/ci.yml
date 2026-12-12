@@ -282,7 +282,7 @@ jobs:
               npm run build
               npx cap sync ios
               cd ios/App
-              xcodebuild -workspace App.xcworkspace -scheme App -configuration Debug \
+              xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
                 -sdk iphonesimulator -destination "id=$SIM_UDID" -derivedDataPath build
               xcrun simctl install "$SIM_UDID" build/Build/Products/Debug-iphonesimulator/App.app
             )
