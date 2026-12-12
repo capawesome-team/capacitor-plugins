@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Capacitor Age Signals</title>
+    <meta
+      name="viewport"
+      content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="msapplication-tap-highlight" content="no" />
+
+    <script
+      type="module"
+      src="https://cdn.jsdelivr.net/npm/@ionic/core/dist/ionic/ionic.esm.js"
+    ></script>
+    <script
+      nomodule
+      src="https://cdn.jsdelivr.net/npm/@ionic/core/dist/ionic/ionic.js"
+    ></script>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@ionic/core/css/ionic.bundle.css"
+    />
+
+    <script type="module" src="./js/script.js"></script>
+  </head>
+  <body>
+    <ion-app>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Age Signals</ion-title>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <ion-button id="isAvailable" expand="block">Is Available</ion-button>
+        <ion-button id="requestAgeRange" expand="block"
+          >Request Age Range</ion-button
+        >
+        <ion-button id="getAgeRange" expand="block">Get Age Range</ion-button>
+        <ion-button id="getRegulatoryRequirements" expand="block"
+          >Get Regulatory Requirements</ion-button
+        >
+        <ion-button id="showSignificantUpdateAcknowledgment" expand="block"
+          >Show Significant Update Acknowledgment</ion-button
+        >
+        <ion-item>
+          <ion-toggle id="useFake" checked="true">Use fake manager</ion-toggle>
+        </ion-item>
+        <ion-button id="setUseFakeManager" expand="block"
+          >Set Use Fake Manager</ion-button
+        >
+        <ion-button id="setNextAgeSignalsAccessResult" expand="block"
+          >Set Next Age Signals Access Result</ion-button
+        >
+        <ion-button id="setNextAgeSignalsException" expand="block"
+          >Set Next Age Signals Exception</ion-button
+        >
+        <ion-button id="setNextAgeSignalsResult" expand="block"
+          >Set Next Age Signals Result</ion-button
+        >
+        <ion-button id="setNextApplicableAgeFeaturesException" expand="block"
+          >Set Next Applicable Age Features Exception</ion-button
+        >
+        <ion-button id="setNextApplicableAgeFeaturesResult" expand="block"
+          >Set Next Applicable Age Features Result</ion-button
+        >
+        <ion-button id="setNextRequestAgeSignalsAccessException" expand="block"
+          >Set Next Request Age Signals Access Exception</ion-button
+        >
+        <pre id="output" class="ion-text-wrap"></pre>
+      </ion-content>
+    </ion-app>
+  </body>
+</html>

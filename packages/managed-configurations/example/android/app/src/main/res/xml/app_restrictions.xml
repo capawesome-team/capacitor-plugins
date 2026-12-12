@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<restrictions xmlns:android="http://schemas.android.com/apk/res/android">
+    <restriction
+        android:key="server_url"
+        android:restrictionType="string"
+        android:title="Server URL" />
+    <restriction
+        android:key="server_port"
+        android:restrictionType="integer"
+        android:title="Server port" />
+    <restriction
+        android:key="download_on_cellular"
+        android:restrictionType="bool"
+        android:title="Download on cellular" />
+</restrictions>

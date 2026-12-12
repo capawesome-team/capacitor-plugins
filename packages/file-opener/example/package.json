@@ -13,9 +13,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@capacitor/android": "^9.0.0",
     "@capacitor/core": "^9.0.0",
+    "@capacitor/ios": "^9.0.0",
     "@capawesome-team/capacitor-file-opener": "file:..",
-    "@capawesome/capacitor-file-picker": "7.2.0"
+    "@capawesome/capacitor-file-picker": "file:../../file-picker"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.0.0",
