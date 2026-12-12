@@ -3,9 +3,6 @@
   "appName": "example",
   "webDir": "dist",
   "plugins": {
-    "SplashScreen": {
-      "launchAutoHide": false
-    },
     "Pixlive": {
       "licenseKey": "DUMMY_LICENSE_KEY",
       "apiUrl": "https://ar.vidinoti.com/api/api.php",
