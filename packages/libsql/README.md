@@ -131,7 +131,6 @@ const performTransaction = async () => {
       connectionId: 'my-connection-id',
       statement: 'UPDATE my_table SET column1 = ? WHERE column2 = ?',
       values: ['new_value', 'value2'],
-      transactionId,
     });
     await Libsql.commitTransaction({
       connectionId: 'my-connection-id',
@@ -147,6 +146,8 @@ const performTransaction = async () => {
   }
 };
 ```
+
+Every statement that runs on the connection between `beginTransaction(...)` and the commit or rollback is part of the transaction.
 
 ### Synchronize with a remote server
 
@@ -396,12 +397,11 @@ Only available on Android and iOS.
 
 #### ExecuteOptions
 
-| Prop                | Type                 | Description                                                                         | Since |
-| ------------------- | -------------------- | ----------------------------------------------------------------------------------- | ----- |
-| **`connectionId`**  | <code>string</code>  | The ID of the connection to execute the SQL statement on.                           | 0.0.0 |
-| **`statement`**     | <code>string</code>  | The SQL statement to execute.                                                       | 0.0.0 |
-| **`transactionId`** | <code>string</code>  | The transaction ID to use for the SQL statement. Only available on Android and iOS. | 0.0.0 |
-| **`values`**        | <code>Value[]</code> | The values to bind to the SQL statement.                                            | 0.0.0 |
+| Prop               | Type                 | Description                                               | Since |
+| ------------------ | -------------------- | --------------------------------------------------------- | ----- |
+| **`connectionId`** | <code>string</code>  | The ID of the connection to execute the SQL statement on. | 0.0.0 |
+| **`statement`**    | <code>string</code>  | The SQL statement to execute.                             | 0.0.0 |
+| **`values`**       | <code>Value[]</code> | The values to bind to the SQL statement.                  | 0.0.0 |
 
 
 #### ExecuteBatchOptions
@@ -422,12 +422,11 @@ Only available on Android and iOS.
 
 #### QueryOptions
 
-| Prop                | Type                 | Description                                                                 | Since |
-| ------------------- | -------------------- | --------------------------------------------------------------------------- | ----- |
-| **`connectionId`**  | <code>string</code>  | The ID of the connection to query.                                          | 0.0.0 |
-| **`statement`**     | <code>string</code>  | The SQL statement to execute.                                               | 0.0.0 |
-| **`transactionId`** | <code>string</code>  | The transaction ID to use for the query. Only available on Android and iOS. | 0.0.0 |
-| **`values`**        | <code>Value[]</code> | The values to bind to the SQL statement.                                    | 0.0.0 |
+| Prop               | Type                 | Description                              | Since |
+| ------------------ | -------------------- | ---------------------------------------- | ----- |
+| **`connectionId`** | <code>string</code>  | The ID of the connection to query.       | 0.0.0 |
+| **`statement`**    | <code>string</code>  | The SQL statement to execute.            | 0.0.0 |
+| **`values`**       | <code>Value[]</code> | The values to bind to the SQL statement. | 0.0.0 |
 
 
 #### RollbackTransactionOptions

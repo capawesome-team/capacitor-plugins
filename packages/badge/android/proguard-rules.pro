@@ -19,3 +19,6 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# ShortcutBadger creates its launcher badgers by reflection, and its own rules do not name all of them.
+-keep class * implements me.leolin.shortcutbadger.Badger { <init>(); }

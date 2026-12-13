@@ -189,14 +189,6 @@ export interface ExecuteOptions {
    */
   statement: string;
   /**
-   * The transaction ID to use for the SQL statement.
-   *
-   * Only available on Android and iOS.
-   *
-   * @since 0.0.0
-   */
-  transactionId?: string;
-  /**
    * The values to bind to the SQL statement.
    *
    * @since 0.0.0
@@ -250,14 +242,6 @@ export interface QueryOptions {
    * @example 'SELECT name, age FROM users WHERE age > ?'
    */
   statement: string;
-  /**
-   * The transaction ID to use for the query.
-   *
-   * Only available on Android and iOS.
-   *
-   * @since 0.0.0
-   */
-  transactionId?: string;
   /**
    * The values to bind to the SQL statement.
    *
