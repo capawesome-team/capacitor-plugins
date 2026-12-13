@@ -14,7 +14,7 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 
 ### CocoaPods
 
-This plugin no longer supports CocoaPods on iOS. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate your app from CocoaPods.
+This plugin no longer supports CocoaPods on iOS, because new versions of its native SDK are no longer published to CocoaPods. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate your app from CocoaPods.
 
 ### Google Play Billing Library
 
@@ -25,6 +25,8 @@ On Android, the Superwall SDK has been updated to version `2.11.0`. Since versio
 Since version `2.9.0`, the Superwall Android SDK collects the public IP address of the device for apps that use the Superwall MMP or set an AppsFlyer ID. Check whether this changes the data safety form of your app.
 
 ### Android variables
+
+The `kotlin_version` variable is no longer used, because the Android Gradle Plugin now compiles Kotlin itself. The plugin ignores the variable if your app still sets it.
 
 The `androidxCoreKtxVersion` variable is replaced by `androidxCoreVersion`, because the plugin now depends on `androidx.core:core` and no longer on `androidx.core:core-ktx`. If your app sets `androidxCoreKtxVersion` in its `variables.gradle` file, rename it.
 
