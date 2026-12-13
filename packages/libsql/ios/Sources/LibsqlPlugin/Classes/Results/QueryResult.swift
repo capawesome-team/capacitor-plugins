@@ -39,7 +39,8 @@ import Libsql
         }
     }
 
-    /// libsql-swift 0.3.2 keeps the column count of `Rows` internal, so it is read from the C handle of `Rows`.
+    /// libsql-swift keeps the column count of `Rows` internal, so it is read from the private C handle of `Rows`.
+    /// `Package.swift` pins libsql-swift to exactly 0.3.2 so that this private field cannot change.
     private static func getColumnCount(_ rows: Rows) throws -> Int32 {
         guard let handle = Mirror(reflecting: rows).descendant("inner") as? libsql_rows_t else {
             throw LibsqlError.columnCountNotFound
