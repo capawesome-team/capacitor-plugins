@@ -7,7 +7,7 @@ declare module '@capacitor/cli' {
        * The API key of your PostHog project.
        *
        * @since 7.1.0
-       * @example 'phc_g8wMenebiIQ1pYd5v9Vy7oakn6MczVKIsNG5ZHCspdy'
+       * @example "YOUR_API_KEY"
        */
       apiKey?: string;
       /**
@@ -15,7 +15,7 @@ declare module '@capacitor/cli' {
        *
        * @since 8.3.0
        * @default 'https://us.i.posthog.com'
-       * @example 'https://eu.i.posthog.com'
+       * @example "https://eu.i.posthog.com"
        */
       apiHost?: string;
       /**
@@ -25,7 +25,7 @@ declare module '@capacitor/cli' {
        *
        * @since 7.1.0
        * @default 'https://us.i.posthog.com'
-       * @example 'https://eu.i.posthog.com'
+       * @example "https://eu.i.posthog.com"
        * @deprecated Use `apiHost` instead.
        */
       host?: string;
@@ -35,7 +35,7 @@ declare module '@capacitor/cli' {
        * Only available on Web.
        *
        * @since 8.3.0
-       * @example 'https://eu.posthog.com'
+       * @example "https://eu.posthog.com"
        */
       uiHost?: string;
       /**
@@ -43,12 +43,14 @@ declare module '@capacitor/cli' {
        *
        * @since 7.3.0
        * @default false
+       * @example false
        */
       enableSessionReplay?: boolean;
       /**
        * Session recording configuration options.
        *
        * @since 7.3.0
+       * @example { "maskAllTextInputs": true, "maskAllImages": true }
        */
       sessionReplayConfig?: SessionReplayOptions;
       /**
@@ -56,6 +58,7 @@ declare module '@capacitor/cli' {
        *
        * @since 8.3.0
        * @default true
+       * @example true
        */
       captureApplicationLifecycleEvents?: boolean;
       /**
@@ -63,6 +66,7 @@ declare module '@capacitor/cli' {
        *
        * @since 8.5.0
        * @default false
+       * @example false
        */
       autoCaptureExceptions?: boolean;
     };
@@ -529,7 +533,7 @@ export interface SetupOptions {
    * The API key of your PostHog project.
    *
    * @since 6.0.0
-   * @example 'phc_g8wMenebiIQ1pYd5v9Vy7oakn6MczVKIsNG5ZHCspdy'
+   * @example 'YOUR_API_KEY'
    */
   apiKey: string;
   /**
