@@ -1,4 +1,5 @@
 import Foundation
+import Capacitor
 import Libsql
 
 @objc public class Libsql: NSObject {
@@ -54,11 +55,7 @@ import Libsql
             }
 
             if let values = options.values, !values.isEmpty {
-                guard let valueRepresentables = values as? [ValueRepresentable] else {
-                    completion(LibsqlError.invalidValues)
-                    return
-                }
-                try connection.execute(options.statement, valueRepresentables)
+                try connection.execute(options.statement, values.map(convertValue))
             } else {
                 try connection.execute(options.statement)
             }
@@ -80,11 +77,7 @@ import Libsql
                 let values = options.values?[safe: index]
 
                 if let values = values, !values.isEmpty {
-                    guard let valueRepresentables = values as? [ValueRepresentable] else {
-                        completion(LibsqlError.invalidValues)
-                        return
-                    }
-                    try connection.execute(statement, valueRepresentables)
+                    try connection.execute(statement, values.map(convertValue))
                 } else {
                     try connection.execute(statement)
                 }
@@ -105,11 +98,7 @@ import Libsql
 
             let rows: Rows
             if let values = options.values, !values.isEmpty {
-                guard let valueRepresentables = values as? [ValueRepresentable] else {
-                    completion(nil, LibsqlError.invalidValues)
-                    return
-                }
-                rows = try connection.query(options.statement, valueRepresentables)
+                rows = try connection.query(options.statement, values.map(convertValue))
             } else {
                 rows = try connection.query(options.statement)
             }
@@ -191,6 +180,24 @@ import Libsql
             completion(nil)
         } catch {
             completion(error)
+        }
+    }
+
+    private func convertValue(_ value: JSValue) throws -> Value {
+        switch value {
+        case let text as String:
+            return .text(text)
+        // A JavaScript boolean also arrives as NSNumber.
+        case let number as NSNumber where CFGetTypeID(number) != CFBooleanGetTypeID():
+            // JavaScript has one number type. A whole number is bound as an integer, as on Android.
+            if let integer = Int64(exactly: number.doubleValue) {
+                return .integer(integer)
+            }
+            return .real(number.doubleValue)
+        case is NSNull:
+            return .null
+        default:
+            throw LibsqlError.invalidValues
         }
     }
 }

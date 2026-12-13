@@ -4,7 +4,7 @@ import Capacitor
 @objc public class ExecuteBatchOptions: NSObject {
     let connectionId: String
     let statement: [String]
-    let values: [[Any]]?
+    let values: [JSArray]?
 
     init(_ call: CAPPluginCall) throws {
         guard let connectionId = call.getString("connectionId") else {
@@ -26,9 +26,9 @@ import Capacitor
         self.statement = statements
 
         if let valuesArray = call.getArray("values") {
-            var allValues: [[Any]] = []
+            var allValues: [JSArray] = []
             for item in valuesArray.capacitor.replacingNullValues() {
-                guard let subArray = item as? [Any] else {
+                guard let subArray = item as? JSArray else {
                     throw LibsqlError.invalidValues
                 }
                 allValues.append(subArray)
