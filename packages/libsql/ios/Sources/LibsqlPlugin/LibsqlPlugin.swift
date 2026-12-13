@@ -147,9 +147,16 @@ public class LibsqlPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    /// libsql-swift throws an internal error type without a description.
+    /// So the message of libsql is read from the payload of its `runtimeError` case.
+    private func getErrorMessage(_ error: Error) -> String {
+        let libsqlMessage = Mirror(reflecting: error).descendant("runtimeError") as? String
+        return libsqlMessage ?? error.localizedDescription
+    }
+
     private func rejectCall(_ call: CAPPluginCall, _ error: Error) {
         CAPLog.print("[", LibsqlPlugin.tag, "] ", error)
-        call.reject(error.localizedDescription)
+        call.reject(getErrorMessage(error))
     }
 
     private func resolveCall(_ call: CAPPluginCall) {
