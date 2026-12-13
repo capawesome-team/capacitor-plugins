@@ -1,5 +1,7 @@
 package io.capawesome.capacitorjs.plugins.liveupdate
 
+import io.capawesome.capacitorjs.plugins.liveupdate.classes.UpdateFailure
+import io.capawesome.capacitorjs.plugins.liveupdate.enums.FailureReason
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -14,6 +16,8 @@ class LiveUpdateAppPreferencesTest {
     fun resetBundleIdIfNativeVersionChanged_removesBundleIdOnlyIfNativeVersionChanged() {
         preferences.resetBundleIdIfNativeVersionChanged("1.0.0 (1)")
         preferences.setBundleId("bundle-1")
+        preferences.trySetPendingFailure(UpdateFailure().setAppId(appId).setBundleId("bundle-2").setReason(FailureReason.READINESS_TIMED_OUT))
+        assertEquals("bundle-1", preferences.getBundleId())
 
         preferences.resetBundleIdIfNativeVersionChanged("1.0.0 (1)")
         assertEquals("bundle-1", preferences.getBundleId())

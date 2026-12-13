@@ -7,12 +7,13 @@ import LiveUpdateProvider
 ///
 /// The state of a manager is kept per app ID in its own bundle folder, so that multiple shells
 /// (Portals or Federated Capacitor apps) of different apps never collide with each other or with the
-/// standalone plugin's `currentBundleId` / `nextBundleId` state. Managers of the same app ID share one state.
+/// main web app. Managers of the same app ID share one state.
 ///
 /// Provider configuration keys (V1):
-/// - `appId` (optional): Capawesome Cloud app UUID. Falls back to the plugin config, required in either.
-/// - `channel` (optional): Channel to sync. Falls back to the plugin config.
-/// - `publicKey`, `serverDomain`, `httpTimeout` (optional): Same as in the plugin config, and fall back to it.
+/// - `appId`: Capawesome Cloud app UUID. A manager of the plugin falls back to the plugin config.
+/// - `channel` (optional): Channel to sync. A manager of the plugin falls back to the channel of the plugin,
+///   a manager without the plugin to the native channel.
+/// - `publicKey`, `serverDomain`, `httpTimeout` (optional): Same as in the plugin config. A manager of the plugin falls back to it.
 /// - `versionName` (optional): The version name that checks send instead of the one of the native app.
 ///   Bundles synced on another version name are no longer used.
 public final class LiveUpdateIonicManager: ProviderManager {
@@ -22,28 +23,41 @@ public final class LiveUpdateIonicManager: ProviderManager {
 
     private let app: LiveUpdateApp
     private let channel: String?
-    private let liveUpdate: LiveUpdate
     private let preferences: LiveUpdateIonicPreferences
 
     /// Creates a manager without a running Capacitor plugin, e.g. for Ionic Portals hosts
     /// that construct the manager directly and attach it to a Portal via
-    /// `liveUpdateSource: .provider(manager:)`. Uses a headless `LiveUpdate` instance with
-    /// the default configuration. The configuration dictionary applies to the app of the manager.
+    /// `liveUpdateSource: .provider(manager:)`.
     public convenience init(configuration: [String: Any]) throws {
-        try self.init(configuration: configuration, liveUpdate: LiveUpdate(config: LiveUpdateConfig()))
+        let appConfig = try Self.buildAppConfig(
+            configuration: configuration,
+            appId: configuration["appId"] as? String,
+            channel: configuration["channel"] as? String ?? LiveUpdate.getNativeChannel(),
+            fallbackConfig: LiveUpdateConfig()
+        )
+        try self.init(appConfig: appConfig)
+        tryDeleteLegacyBundles(tryDeleteUnusedBundle: LiveUpdateApp.tryDeleteUnusedMainBundle)
     }
 
-    init(configuration: [String: Any], liveUpdate: LiveUpdate) throws {
-        let appConfig = try Self.buildAppConfig(configuration: configuration, liveUpdate: liveUpdate)
+    convenience init(configuration: [String: Any], liveUpdate: LiveUpdate) throws {
+        let appConfig = try Self.buildAppConfig(
+            configuration: configuration,
+            appId: configuration["appId"] as? String ?? liveUpdate.getAppId(),
+            channel: configuration["channel"] as? String ?? liveUpdate.getChannel(),
+            fallbackConfig: liveUpdate.config
+        )
+        try self.init(appConfig: appConfig)
+        tryDeleteLegacyBundles(tryDeleteUnusedBundle: liveUpdate.tryDeleteUnusedBundle)
+    }
+
+    private init(appConfig: LiveUpdateAppConfig) throws {
         do {
             self.app = try LiveUpdateApp(config: appConfig)
         } catch {
             throw ProviderError.invalidConfiguration(message: error.localizedDescription)
         }
         self.channel = appConfig.channel
-        self.liveUpdate = liveUpdate
         self.preferences = LiveUpdateIonicPreferences(appId: appConfig.appId)
-        tryDeleteLegacyBundles()
     }
 
     public func sync() async throws -> (any ProviderSyncResult)? {
@@ -59,12 +73,12 @@ public final class LiveUpdateIonicManager: ProviderManager {
         }
     }
 
-    /// Every value of the configuration falls back to the plugin, except `versionName`.
-    private static func buildAppConfig(configuration: [String: Any], liveUpdate: LiveUpdate) throws -> LiveUpdateAppConfig {
-        guard let appId = configuration["appId"] as? String ?? liveUpdate.getAppId(), !appId.isEmpty else {
+    /// A value that the configuration does not set falls back to `fallbackConfig`, except `versionName`.
+    private static func buildAppConfig(configuration: [String: Any], appId: String?, channel: String?,
+                                       fallbackConfig: LiveUpdateConfig) throws -> LiveUpdateAppConfig {
+        guard let appId = appId, !appId.isEmpty else {
             throw ProviderError.invalidConfiguration(message: CustomError.appIdMissing.localizedDescription)
         }
-        let channel = configuration["channel"] as? String ?? liveUpdate.getChannel()
         let httpTimeout = try optionalValue(configuration, key: "httpTimeout", type: NSNumber.self)?.intValue
         let publicKey = try optionalValue(configuration, key: "publicKey", type: String.self)
         let serverDomain = try optionalValue(configuration, key: "serverDomain", type: String.self)
@@ -72,9 +86,9 @@ public final class LiveUpdateIonicManager: ProviderManager {
         return LiveUpdateAppConfig(
             appId: appId,
             channel: channel,
-            httpTimeout: httpTimeout ?? liveUpdate.config.httpTimeout,
-            publicKey: publicKey ?? liveUpdate.config.publicKey,
-            serverDomain: serverDomain ?? liveUpdate.config.serverDomain,
+            httpTimeout: httpTimeout ?? fallbackConfig.httpTimeout,
+            publicKey: publicKey ?? fallbackConfig.publicKey,
+            serverDomain: serverDomain ?? fallbackConfig.serverDomain,
             versionName: versionName
         )
     }
@@ -101,10 +115,10 @@ public final class LiveUpdateIonicManager: ProviderManager {
         return metadata
     }
 
-    /// Deletes the bundles that older versions synced for this app into the bundles folder of the plugin.
-    private func tryDeleteLegacyBundles() {
+    /// Deletes the bundles that older versions synced for this app into the bundles folder of the main web app.
+    private func tryDeleteLegacyBundles(tryDeleteUnusedBundle: (String) -> Bool) {
         for bundleId in preferences.getLegacyBundleIds() {
-            liveUpdate.tryDeleteUnusedBundle(bundleId: bundleId)
+            _ = tryDeleteUnusedBundle(bundleId)
         }
         preferences.removeLegacyBundleIds()
     }

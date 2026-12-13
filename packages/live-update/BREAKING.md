@@ -21,6 +21,7 @@ This plugin no longer reads the following variables from your app's `variables.g
 - `okhttp3Version` (`com.squareup.okhttp3:okhttp`, `com.squareup.okhttp3:okhttp-brotli`)
 - `zip4jVersion` (`net.lingala.zip4j:zip4j`)
 - `ionicLiveUpdateProviderVersion` (`io.ionic:liveupdateprovider`)
+- `kotlinxCoroutinesVersion` (`org.jetbrains.kotlinx:kotlinx-coroutines-android`). The plugin no longer uses this library.
 
 If you never set these variables, nothing changes for you. If you did, the plugin now ignores them and you can remove them, unless something else in your app still uses them.
 
@@ -89,6 +90,8 @@ This section only applies to you if you use the plugin as a live update provider
 - **Configuration keys**: Under Federated Capacitor, the keys `publicKey`, `serverDomain` and `httpTimeout` of the manager configuration are no longer ignored. A key with the wrong type now fails the manager construction there too. A key that is not set falls back to the configuration of the plugin as before.
 - **Download progress**: Under Federated Capacitor, the download of a manager no longer sends `downloadBundleProgress` events to the JavaScript API.
 - **App ID**: The manager construction now fails with `appId must be a UUID.` if the app ID is not a UUID.
+- **Manager that you construct yourself**: A manager that you construct yourself, without `createManager(...)`, no longer uses the values set via `setConfig()` and `setChannel()`. Set `appId` in the manager configuration. Without `channel`, the manager still uses the native channel configuration.
+- **Android**: The constructor `LiveUpdate(LiveUpdateConfig, Context)` was removed. Use the native [`LiveUpdateApp`](https://github.com/capawesome-team/capacitor-plugins/blob/main/packages/live-update/docs/native-api.md) class to update a web app without the plugin.
 
 See the [setup guide](https://github.com/capawesome-team/capacitor-plugins/blob/main/packages/live-update/docs/ionic-live-update-provider-sdk-integration.md) for details.
 

@@ -11,7 +11,7 @@ class LiveUpdateAppPreferencesTests: XCTestCase {
         super.setUp()
         UserDefaults().removePersistentDomain(forName: suiteName)
         userDefaults = UserDefaults(suiteName: suiteName)
-        preferences = LiveUpdateAppPreferences(userDefaults: userDefaults, appId: appId)
+        preferences = LiveUpdateAppPreferences(userDefaults: userDefaults, name: appId)
     }
 
     override func tearDown() {
@@ -32,6 +32,8 @@ class LiveUpdateAppPreferencesTests: XCTestCase {
     func testResetBundleIdIfNativeVersionChangedRemovesBundleOnlyIfVersionChanged() {
         preferences.resetBundleIdIfNativeVersionChanged(nativeVersion: "1.0.0 (1)")
         preferences.setBundleId("bundle-1")
+        preferences.trySetPendingFailure(UpdateFailure(appId: appId, bundleId: "bundle-2", reason: .readinessTimedOut))
+        XCTAssertEqual(preferences.getBundleId(), "bundle-1")
 
         preferences.resetBundleIdIfNativeVersionChanged(nativeVersion: "1.0.0 (1)")
         XCTAssertEqual(preferences.getBundleId(), "bundle-1")

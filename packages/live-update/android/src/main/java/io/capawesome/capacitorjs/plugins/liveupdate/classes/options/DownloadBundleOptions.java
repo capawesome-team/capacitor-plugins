@@ -8,9 +8,6 @@ import io.capawesome.capacitorjs.plugins.liveupdate.enums.ArtifactType;
 
 public class DownloadBundleOptions {
 
-    @Nullable
-    private final String appId;
-
     @NonNull
     private ArtifactType artifactType;
 
@@ -46,7 +43,6 @@ public class DownloadBundleOptions {
         @Nullable String signature,
         @NonNull String url
     ) {
-        this.appId = null;
         this.artifactType = artifactType;
         this.bundleId = bundleId;
         this.checksum = checksum;
@@ -57,25 +53,14 @@ public class DownloadBundleOptions {
 
     /**
      * The plain address of the download is `url`, or else `legacyUrl`.
-     *
-     * @param appId The app ID under which a failure of the download is recorded.
      */
-    public DownloadBundleOptions(@NonNull CreateCheckResponseBundle bundle, @NonNull String appId) {
-        this.appId = appId;
+    public DownloadBundleOptions(@NonNull CreateCheckResponseBundle bundle) {
         this.artifactType = bundle.getArtifactType();
         this.bundleId = bundle.getId();
         this.checksum = bundle.getChecksum();
         this.signature = bundle.getSignature();
         this.url = bundle.getUrl() == null ? bundle.getLegacyUrl() : bundle.getUrl();
         this.urlTemplate = bundle.getUrlTemplate();
-    }
-
-    /**
-     * @return The app ID under which a failure of the download is recorded, or `null` for the configured app ID.
-     */
-    @Nullable
-    public String getAppId() {
-        return appId;
     }
 
     @NonNull

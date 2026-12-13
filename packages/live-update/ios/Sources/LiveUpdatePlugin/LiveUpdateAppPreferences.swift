@@ -1,19 +1,38 @@
 import Foundation
 import Capacitor
 
-/// The record of one Capawesome Cloud app on the device, keyed by its app ID.
-/// All `LiveUpdateApp` objects of the same app ID share it.
-final class LiveUpdateAppPreferences {
+/// The record of one web app on the device, stored under its name.
+/// All objects of the same name share it.
+class LiveUpdateAppPreferences {
     private static let keyPrefix = "capawesome_capacitor_live_update_apps_" // NEVER CHANGE! Records on devices are stored under this key.
 
-    let appId: String
     private let key: String
     private let userDefaults: UserDefaults
 
-    init(userDefaults: UserDefaults, appId: String) {
-        self.appId = appId
-        self.key = Self.keyPrefix + appId
+    init(userDefaults: UserDefaults, name: String) {
+        self.key = Self.keyPrefix + name
         self.userDefaults = userDefaults
+    }
+
+    /// Keeps at most 100 blocked bundles. The oldest goes first.
+    func addBlockedBundleId(_ bundleId: String) {
+        var blockedBundleIds = getBlockedBundleIds()
+        if blockedBundleIds.contains(bundleId) {
+            return
+        }
+        if blockedBundleIds.count >= 100 {
+            blockedBundleIds.removeFirst()
+        }
+        blockedBundleIds.append(bundleId)
+        setBlockedBundleIds(blockedBundleIds)
+    }
+
+    func clearBlockedBundleIds() {
+        setBlockedBundleIds([])
+    }
+
+    func getBlockedBundleIds() -> [String] {
+        return getRecord().blockedBundleIds ?? []
     }
 
     func getBundleId() -> String? {
@@ -22,6 +41,10 @@ final class LiveUpdateAppPreferences {
 
     func getPendingFailure() -> UpdateFailure? {
         return getRecord().pendingFailure
+    }
+
+    func getPreviousBundleId() -> String? {
+        return getRecord().previousBundleId
     }
 
     /// Removes the pending failure only if it is still the given one. A failure that was recorded since then is kept.
@@ -45,9 +68,21 @@ final class LiveUpdateAppPreferences {
         trySetRecord(record)
     }
 
-    func setBundleId(_ bundleId: String) {
+    func setBlockedBundleIds(_ bundleIds: [String]) {
+        var record = getRecord()
+        record.blockedBundleIds = bundleIds
+        trySetRecord(record)
+    }
+
+    func setBundleId(_ bundleId: String?) {
         var record = getRecord()
         record.bundleId = bundleId
+        trySetRecord(record)
+    }
+
+    func setPreviousBundleId(_ bundleId: String?) {
+        var record = getRecord()
+        record.previousBundleId = bundleId
         trySetRecord(record)
     }
 
@@ -78,9 +113,24 @@ final class LiveUpdateAppPreferences {
     private struct Record: Codable {
         static let currentVersion = 1
 
+        var blockedBundleIds: [String]?
         var bundleId: String?
         var nativeVersion: String?
         var pendingFailure: UpdateFailure?
+        var previousBundleId: String?
         var version = Record.currentVersion
+
+        init() {}
+
+        /// Reads each field on its own, so that one unreadable field never drops the others.
+        init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            blockedBundleIds = try? container.decodeIfPresent([String].self, forKey: .blockedBundleIds)
+            bundleId = try? container.decodeIfPresent(String.self, forKey: .bundleId)
+            nativeVersion = try? container.decodeIfPresent(String.self, forKey: .nativeVersion)
+            pendingFailure = try? container.decodeIfPresent(UpdateFailure.self, forKey: .pendingFailure)
+            previousBundleId = try? container.decodeIfPresent(String.self, forKey: .previousBundleId)
+            version = try container.decode(Int.self, forKey: .version)
+        }
     }
 }

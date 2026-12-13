@@ -44,7 +44,7 @@ class ProtocolTestCasesTests: XCTestCase {
                                                          body: try readBody(testCase))
             let bundle = try XCTUnwrap(response.bundle, name(of: testCase))
 
-            let options = DownloadBundleOptions(bundle: bundle, appId: "test-app")
+            let options = DownloadBundleOptions(bundle: bundle)
 
             let expectedUrl = expectedBundle["url"] as? String ?? expectedBundle["legacyUrl"] as? String
             XCTAssertEqual(options.getUrl(), expectedUrl, name(of: testCase))

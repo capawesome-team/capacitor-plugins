@@ -28,7 +28,7 @@ The following test cases should be covered when testing the plugin:
 - [ ] Verify that a self-hosted bundle is installed from its registered address.
 - [ ] Verify that a manifest with a file path outside of the bundle is rejected.
 - [ ] Verify that `downloadBundle()`, `setNextBundle()` and `sync()` reject with the error codes `BUNDLE_ALREADY_EXISTS`, `BUNDLE_NOT_FOUND` and `SYNC_IN_PROGRESS`, and that `downloadLatestBundle()` rejects with `SYNC_IN_PROGRESS` while a sync is in progress.
-- [ ] Verify that an app that is updated from the last release keeps its device ID, its current bundle, its channel and its custom ID.
+- [ ] Verify that an app that is updated from the last release keeps its device ID, its current bundle, its next bundle, its blocked bundles, its channel and its custom ID.
 
 ## Electron
 
@@ -61,6 +61,7 @@ In provider mode, an Ionic Portals host constructs `LiveUpdateIonicManager` dire
 - [ ] Verify that `sync()` fails with an error when the device is offline.
 - [ ] Verify that `sync()` fails with an error for an unknown app ID.
 - [ ] Verify that `sync()` installs a bundle whose check answer has no URL template.
+- [ ] Verify that a manager without `channel` that the host constructs itself uses the native channel configuration, and that a value set via `setChannel()` has no effect on it.
 - [ ] Verify that `getBundles()`, `deleteBundle()` and `ready()` with `autoDeleteBundles` do not reach the bundles of a manager.
 - [ ] Verify that a host that is updated from the last release of the plugin still compiles, keeps its latest app directory and reports no update on the next `sync()`. This holds from version 9 on.
 - [ ] Verify that a host that is updated from version 8 of the plugin still compiles, serves the seed content once, downloads its bundle again with the next `sync()`, and no longer holds the bundles that version 8 stored for the manager.
