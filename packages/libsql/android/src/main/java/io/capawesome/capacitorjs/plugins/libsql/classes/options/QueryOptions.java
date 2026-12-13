@@ -16,15 +16,11 @@ public class QueryOptions {
     private final String statement;
 
     @Nullable
-    private final String transactionId;
-
-    @Nullable
     private final List<Object> values;
 
     public QueryOptions(@NonNull PluginCall call) throws Exception {
         this.connectionId = getConnectionIdFromCall(call);
         this.statement = getStatementFromCall(call);
-        this.transactionId = call.getString("transactionId");
         this.values = getValuesFromCall(call);
     }
 
@@ -36,11 +32,6 @@ public class QueryOptions {
     @NonNull
     public String getStatement() {
         return statement;
-    }
-
-    @Nullable
-    public String getTransactionId() {
-        return transactionId;
     }
 
     @Nullable

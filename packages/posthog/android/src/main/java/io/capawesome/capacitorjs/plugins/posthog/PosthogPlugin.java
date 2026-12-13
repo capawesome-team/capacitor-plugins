@@ -256,11 +256,11 @@ public class PosthogPlugin extends Plugin {
                 call.reject(ERROR_KEY_MISSING);
                 return;
             }
-            Object value = call.getData().get("value");
-            if (value == null) {
+            if (call.getData().isNull("value")) {
                 call.reject(ERROR_VALUE_MISSING);
                 return;
             }
+            Object value = call.getData().get("value");
 
             RegisterOptions options = new RegisterOptions(key, value);
 
