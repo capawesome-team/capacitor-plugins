@@ -64,7 +64,7 @@ The `screenshotMode` property of the `SessionReplayOptions` interface has been r
 
 ### `register(...)` method
 
-The `register(...)` method now rejects with the message `value must be provided.` on all platforms if the `value` is `null` or missing. Before, iOS registered a `null` value and the Web registered any value. Use the `unregister(...)` method to remove a super property.
+The `register(...)` method now rejects with the message `value must be provided.` on all platforms if the `value` is `null` or missing. Before, iOS registered a `null` value and the Web registered a `null` or missing value. Use the `unregister(...)` method to remove a super property.
 
 ## Version 8.x.x
 
