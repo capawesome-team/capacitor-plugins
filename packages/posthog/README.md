@@ -86,7 +86,7 @@ In `capacitor.config.json`:
 {
   "plugins": {
     "Posthog": {
-      "apiKey": "YOUR_API_KEY",
+      "apiKey": "phc_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789AbCdEfG",
       "apiHost": "https://eu.i.posthog.com",
       "host": "https://eu.i.posthog.com",
       "uiHost": "https://eu.posthog.com",
@@ -109,7 +109,7 @@ import { CapacitorConfig } from '@capacitor/cli';
 const config: CapacitorConfig = {
   plugins: {
     Posthog: {
-      apiKey: "YOUR_API_KEY",
+      apiKey: "phc_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789AbCdEfG",
       apiHost: "https://eu.i.posthog.com",
       host: "https://eu.i.posthog.com",
       uiHost: "https://eu.posthog.com",

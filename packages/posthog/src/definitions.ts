@@ -7,7 +7,7 @@ declare module '@capacitor/cli' {
        * The API key of your PostHog project.
        *
        * @since 7.1.0
-       * @example "YOUR_API_KEY"
+       * @example "phc_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789AbCdEfG"
        */
       apiKey?: string;
       /**
@@ -533,7 +533,7 @@ export interface SetupOptions {
    * The API key of your PostHog project.
    *
    * @since 6.0.0
-   * @example 'YOUR_API_KEY'
+   * @example 'phc_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789AbCdEfG'
    */
   apiKey: string;
   /**
