@@ -11,7 +11,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/ionic-team/capacitor.git", from: "9.0.0"),
-        // NEVER change this version without checking the private names that QueryResult.swift (inner) and LibsqlPlugin.swift (runtimeError) read.
+        // NEVER change this version without checking the internal names that QueryResult.swift (inner) and LibsqlPlugin.swift (runtimeError) read.
         .package(url: "https://github.com/tursodatabase/libsql-swift", exact: "0.3.2")
     ],
     targets: [

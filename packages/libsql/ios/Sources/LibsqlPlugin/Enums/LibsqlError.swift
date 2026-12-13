@@ -4,7 +4,7 @@ enum LibsqlError: Error {
     case connectionIdMissing
     case statementMissing
     case rowsHandleNotFound
-    case rowReadFailed(String)
+    case statementFailed(String)
     case transactionIdMissing
     case connectionNotFound
     case databaseNotFound
@@ -20,7 +20,7 @@ enum LibsqlError: Error {
             return nil
         case .rowsHandleNotFound:
             return nil
-        case .rowReadFailed:
+        case .statementFailed:
             return nil
         case .transactionIdMissing:
             return nil
@@ -47,7 +47,7 @@ extension LibsqlError: LocalizedError {
             return NSLocalizedString("statement must be provided.", comment: "statementMissing")
         case .rowsHandleNotFound:
             return NSLocalizedString("Rows handle not found.", comment: "rowsHandleNotFound")
-        case .rowReadFailed(let message):
+        case .statementFailed(let message):
             return message
         case .transactionIdMissing:
             return NSLocalizedString("transactionId must be provided.", comment: "transactionIdMissing")

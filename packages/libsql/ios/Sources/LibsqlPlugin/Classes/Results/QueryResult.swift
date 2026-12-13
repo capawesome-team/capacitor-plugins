@@ -28,7 +28,7 @@ import Libsql
         case LIBSQL_TYPE_TEXT:
             return String(cString: value.value.text.ptr.assumingMemoryBound(to: CChar.self))
         default:
-            // A blob has no JSON form. Null keeps the other values of the row at their columns.
+            // Null, a blob that has no JSON form and an unknown type all become null.
             return NSNull()
         }
     }
@@ -44,8 +44,8 @@ import Libsql
         }
     }
 
-    /// libsql-swift keeps the C handle of `Rows` private, so it is read with `Mirror`.
-    /// `Package.swift` pins libsql-swift to exactly 0.3.2 so that this private field cannot change.
+    /// libsql-swift keeps the C handle of `Rows` internal to its module, so it is read with `Mirror`.
+    /// `Package.swift` pins libsql-swift to exactly 0.3.2 so that this internal field cannot change.
     private static func getHandle(_ rows: Rows) throws -> libsql_rows_t {
         guard let handle = Mirror(reflecting: rows).descendant("inner") as? libsql_rows_t else {
             throw LibsqlError.rowsHandleNotFound
@@ -55,7 +55,7 @@ import Libsql
 
     /// Returns nil after the last row.
     private static func readNextRow(_ handle: libsql_rows_t) throws -> [JSValue]? {
-        let row = libsql_rows_next(handle)
+        let row = libsql_rows_next(handle) // `Rows.next()` of libsql-swift ends the app when a statement fails.
         try throwIfFailed(row.err)
         if libsql_row_empty(row) {
             return nil
@@ -66,7 +66,6 @@ import Libsql
         }
     }
 
-    /// `Rows.next()` of libsql-swift ends the app when a row fails, so the rows are read through its C library.
     private static func readRows(_ handle: libsql_rows_t) throws -> [[JSValue]] {
         var rows: [[JSValue]] = []
         while let row = try readNextRow(handle) {
@@ -87,6 +86,6 @@ import Libsql
             return
         }
         defer { libsql_error_deinit(error) }
-        throw LibsqlError.rowReadFailed(String(cString: libsql_error_message(error)))
+        throw LibsqlError.statementFailed(String(cString: libsql_error_message(error)))
     }
 }
