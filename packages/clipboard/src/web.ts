@@ -34,7 +34,7 @@ export class ClipboardWeb extends WebPlugin implements ClipboardPlugin {
             return { type: ClipboardContentType.Html, value };
           }
         }
-      } catch (error) {
+      } catch {
         throw ClipboardWeb.createException(
           ClipboardWeb.errorReadFailed,
           ErrorCode.ReadFailed,
@@ -44,7 +44,7 @@ export class ClipboardWeb extends WebPlugin implements ClipboardPlugin {
     let value: string;
     try {
       value = await navigator.clipboard.readText();
-    } catch (error) {
+    } catch {
       throw ClipboardWeb.createException(
         ClipboardWeb.errorReadFailed,
         ErrorCode.ReadFailed,
