@@ -1,4 +1,3 @@
-/* eslint-disable */
 import { readFile } from 'fs/promises';
 
 import { execute } from './lib/cli.mjs';

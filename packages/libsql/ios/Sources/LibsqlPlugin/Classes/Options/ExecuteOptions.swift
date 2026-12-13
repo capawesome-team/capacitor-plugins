@@ -4,7 +4,6 @@ import Capacitor
 @objc public class ExecuteOptions: NSObject {
     let connectionId: String
     let statement: String
-    let transactionId: String?
     let values: JSArray?
 
     init(_ call: CAPPluginCall) throws {
@@ -17,7 +16,6 @@ import Capacitor
 
         self.connectionId = connectionId
         self.statement = statement
-        self.transactionId = call.getString("transactionId")
         self.values = call.getArray("values")
     }
 }

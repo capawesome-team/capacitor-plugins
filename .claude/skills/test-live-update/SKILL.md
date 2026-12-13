@@ -14,7 +14,7 @@ Drive the example app on both platforms through the plugin's download paths and 
 ## Prerequisites
 
 - `maestro`, `adb`, `xcrun` and `npx @capawesome/cli` (logged in) available.
-- A booted iOS simulator. Ask the user to start the Android emulator from Android Studio; launching it from this session crashes. On a simulator that was just booted, the first Maestro run may fail with "iOS driver not ready in time". Set `MAESTRO_DRIVER_STARTUP_TIMEOUT=150000` then.
+- A booted iOS simulator. Ask the user to start the Android emulator from Android Studio; launching it from this session crashes. The commands below name `emulator-5554`. With another emulator, pass its serial everywhere: `--device` for Maestro, `--target` for `npx cap run`, `-s` for `adb`, `ANDROID_SERIAL` for `scripts/webview-eval.mjs` and the last argument of `scripts/device.sh`. On a simulator that was just booted, the first Maestro run may fail with "iOS driver not ready in time". Set `MAESTRO_DRIVER_STARTUP_TIMEOUT=150000` then.
 - A Capawesome Cloud organization the user names. Never hard-code ids in this repo.
 
 ---
@@ -96,7 +96,7 @@ Rows marked "config" need a change to `plugins.LiveUpdate` in the example config
 | Checksum mismatch | | `download` with a wrong `CHECKSUM` | "Checksum mismatch.", clean |
 | Nested ZIP | | `download` with the local nested ZIP and its real `CHECKSUM` and no `ERROR`, poll, `set-next-bundle`, `reload` | `files` shows `index.html` at the bundle root, clean |
 | Manifest, fresh | | `sync` on a manifest channel, poll, `reload` | `files` shows the manifest file next to `index.html`, clean |
-| Manifest, incremental | | second manifest bundle on the same channel, `sync-keep-state`, poll, `reload` | `files` shows every asset of the new bundle, clean |
+| Manifest, incremental | | second manifest bundle on the same channel or on a channel of its own, `sync-keep-state`, poll, `reload` | `files` shows every asset of the new bundle, clean |
 | Manifest, moved file | | a manifest bundle that holds one file of the current bundle under a new path, `sync-keep-state`, poll, `reload` | `files` shows the file under both paths with the same content, clean |
 | Manual flow, ZIP | | `Fetch Latest Bundle` on a ZIP channel, then `Download Latest Bundle`, `inspect`, `Set Next Bundle`, `reload` | the fetch result holds the bundle id and no `artifactType`, `checksum`, `downloadUrl` or `signature`. `Download Latest Bundle` returns the same bundle id, and `inspect` shows the bundle on the device with the next bundle unchanged. New title after `reload`, clean |
 | Manual flow, manifest | | the same on a manifest channel | `files` shows every asset, clean |
@@ -111,7 +111,7 @@ Rows marked "config" need a change to `plugins.LiveUpdate` in the example config
 | Bundle not found | | `Set Next Bundle` with an id that is not on the device | rejects with the code `BUNDLE_NOT_FOUND` |
 | Sync in progress | | two `sync` calls at the same time on a channel whose bundle is not on the device yet: on iOS `double-tap` on `Sync`, on Android `Promise.allSettled` of both calls through `webview-eval.mjs`. Two single taps are too far apart | one rejects with the code `SYNC_IN_PROGRESS`, one bundle installed |
 | Download in progress | | on a channel whose bundle is not on the device yet: on Android `Promise.allSettled` of one `sync` call and one `downloadLatestBundle` call through `webview-eval.mjs`, on iOS `double-tap` on `Download Latest Bundle` | one call rejects with the code `SYNC_IN_PROGRESS`, the bundle is on the device once |
-| Rate limit | | `tap-repeat` on `Fetch Latest Bundle` until the log shows an answer with status 429, then `sync` | no error, the log then says "No check was made because the server asked to wait." |
+| Rate limit | | `tap-repeat` on `Fetch Latest Bundle` until the log shows an answer with status 429, then `sync`. Stop after about 20 calls without a 429 and use a server of your own instead: set it as `serverDomain` and let it answer the check with status 429, once with the header `Retry-After: 3` and once without it | no error, the log then says "No check was made because the server asked to wait." With `Retry-After: 3` a call 4 seconds later reaches the server again. Without the header the plugin waits 15 minutes, until the app restarts |
 | Signature ok | `publicKey` = key A | `sync` on a channel signed with key A, `reload` | new title, clean |
 | Wrong public key | `publicKey` = key B | `sync` on the channel signed with key A | "Signature verification failed.", no bundle, clean |
 | Invalid signature | `publicKey` set | `download` of the nested ZIP with `SIGNATURE=AAAA`, `ERROR="Signature verification failed."` | toast, clean |
@@ -122,10 +122,10 @@ Rows marked "config" need a change to `plugins.LiveUpdate` in the example config
 | Failure reported | same deploy as the rollback row | read the log of the `sync` of the row above. iOS does not log the body of the check and the status of the answer, so add a temporary print of both for this row and remove it again | the check body holds `failure` with the bundle id and the reason `readiness_timed_out`, and the answer has status 200 |
 | Server error | `serverDomain: "example.com"` | `sync` | "The check failed with status 405.", no bundle |
 | Timeout error | `serverDomain: "10.255.255.1"`, `httpTimeout: 1000` | `sync` | "Request timed out." |
-| Background auto update | `autoUpdateStrategy: "background"` | `relaunch`, poll without tapping Sync. Then send the app to the background and back, once right away and once after more than 15 minutes | on start the bundle is downloaded and set as the next bundle. The first resume logs "Auto-update skipped. Last check was less than 15 minutes ago.", the second one makes a new check |
+| Background auto update | `autoUpdateStrategy: "background"` | `relaunch`, poll without tapping Sync. Then send the app to the background and back, once right away and once after more than 15 minutes. Upload a newer bundle to the channel between the two resumes | on start the bundle is downloaded and set as the next bundle. The first resume logs "Auto-update skipped. Last check was less than 15 minutes ago.", the second one makes a new check and downloads the newer bundle |
 | Startup sweep | | `scripts/device.sh <platform> plant-leftover`, `relaunch` | downloads folder gone |
 | Update in place | | install the build of the last release, `sync`, `reload`, `ready`, set a channel and a custom id, note the device id. Then install the new build over it without clearing the data (`adb install -r`, `xcrun simctl install`) and start it | same device id, same title and current bundle, channel and custom id kept, a `sync` on a channel with a newer bundle installs it |
-| Update in place with state | `readyTimeout: 10000`, `autoBlockRolledBackBundles: true` in both builds | on the build of the last release: `sync`, `reload`, `ready`. Then `sync` a second bundle, `reload` and let it roll back. Then `sync` a third bundle without `reload`. Install the new build over it without clearing the data and start it | the start shows the third bundle, `Get Blocked Bundles` lists the second one, `Ready` reports the previous bundle, and the prefs hold the record `main` with `blockedBundleIds` and `previousBundleId` |
+| Update in place with state | `readyTimeout: 10000`, `autoBlockRolledBackBundles: true` in both builds | on the build of the last release: `sync`, `reload`, `ready`. Then `sync` a second bundle, `reload` and let it roll back. Then `sync` a third bundle without `reload`. Install the new build over it without clearing the data and start it | the start shows the third bundle, `Get Blocked Bundles` lists the second one, `Ready` reports the previous bundle, and the prefs still hold `blockedBundleIds` and `previousBundleId` in the keys of the main app (`CapawesomeLiveUpdate.xml` on Android, the `CapawesomeLiveUpdate.*` user defaults on iOS) |
 
 A 500 response from the update server needs a server you control that answers over HTTPS; cover it when such a server is available.
 
@@ -142,6 +142,9 @@ A 500 response from the update server needs a server you control that answers ov
 - The background auto update row needs `defaultChannel` set to your channel, because the plugin otherwise syncs the Cloud `default` channel.
 - Run the rate limit row last. After an answer with status 429 the plugin makes no check for the time the server asks for.
 - A fresh install gives the app a new device id and a clean state.
+- A toast stays for 5 seconds and a new Maestro flow needs longer to start. Put the action and the check for its toast into one flow.
+- The plugin stores its records a moment after a call returns. If a read right after a call shows the old value, read again after a few seconds before you call it a failure.
+- The console of the iOS simulator cuts long log lines. A missing field in a cut line proves nothing. Read the full answer another way.
 - When a flow fails, stop the row. A `sync` after a failed `enter-channel` goes out without the channel.
 - On iOS the log line with the result of a call is cut off after about 250 characters. Read long results from the form fields with `maestro --device <id> hierarchy`, or add a temporary print and remove it again.
 
@@ -153,7 +156,7 @@ The Electron platform runs on the engine `@capawesome/electron-live-update`. It 
 
 ### Setup
 
-1. Check that the engine on disk is the version that `packages/live-update/package.json` asks for: `grep '"version"' node_modules/@capawesome/electron-live-update/package.json` in the repo root. A copy in `packages/live-update/node_modules` wins over it. If the engine is older, run `npm install` in the repo root first, or the run tests the wrong engine. The row "Check answered with an error" proves the engine at run time.
+1. Check that the engine on disk is the version that `packages/live-update/package.json` asks for: `grep '"version"' node_modules/@capawesome/electron-live-update/package.json` in the repo root. A copy in `packages/live-update/node_modules` wins over it. If the engine is older, run `npm install` in the repo root first, or the run tests the wrong engine. The row "Check answered with an error" only proves an engine that knows the error code. To tell two versions apart at run time, compare a result that changed between them, for example the keys that `fetchLatestBundle` returns for a Cloud bundle.
 2. In `packages/live-update`: `npm run build`. In `example`: set `plugins.LiveUpdate.appId` in `capacitor.config.ts`, then `npm run build`, `npx cap sync @capawesome/capacitor-electron` and `npx tsc -p electron/tsconfig.json`. Options that only Electron should get go into `electron/capacitor.electron.config.ts`.
 3. Start the app by hand with `npx electron electron` from `example`. The first start downloads the Electron binary when it is missing. The plugin and the engine log to the terminal with the prefix `[LiveUpdate]`.
 4. To call plugin methods from a script, reuse the helpers of the end-to-end tests in `example/test/electron/support/harness.mjs`: `launch(userDataDir)` starts the app with its own data folder, `callPlugin(page, method, options)` calls a method in the renderer and returns its result, and `writeLiveUpdateConfig({ appId, ... })` sets the options without `npx cap sync`. Write such a script outside the repo. Things to know:
@@ -174,7 +177,7 @@ The Electron platform runs on the engine `@capawesome/electron-live-update`. It 
 | Rollback at the next start | `readyTimeout: 10000` | `sync`, `reload`, close the app before the timeout, start it again | the default bundle is shown, `state.json` holds `pendingFailure` with the reason `app_crashed` |
 | No rollback with `ready()` | `readyTimeout: 10000` | `sync`, `reload`, `ready`, wait longer than the timeout | still on the new bundle |
 | Rolled-back bundle blocked | same run as the first rollback row | `sync` again | bundle not installed again, `getBlockedBundles` lists it |
-| Failure reported | after each of the two rollback rows and after the Wrong public key row | read `state.json`, `sync` again, read it once more. To see the body of the report, do not `sync` first: close the app, set `serverDomain` to a local server that records the body of each check and answers with the result `up_to_date`, start the app with the same data folder and `sync` twice | `pendingFailure` holds the bundle id and the reason before the `sync` and is `null` after it, and the `sync` gives no error. With the local server, the first recorded body holds `failure` with the bundle id and the reason, the second one holds none |
+| Failure reported | after each of the two rollback rows and after the Wrong public key row | read `state.json`, `sync` again, read it once more. To see the body of the report, do not `sync` first: close the app, set `serverDomain` to a local server that records the body of each check and answers with the result `up_to_date`, start the app with the same data folder and `sync` twice | `pendingFailure` holds the bundle id and the reason before the `sync` and is `null` after it, and the `sync` gives no error. After the Wrong public key row the `sync` fails again and stores the failure again, because the channel still offers the same bundle: use the local server for that row. With the local server, the first recorded body holds `failure` with the bundle id and the reason, the second one holds none |
 | Wait after a 429 | `serverDomain` = a local server that answers the first check with status 429 and `Retry-After: 3` | `sync`, then `sync` again as soon as the first one has returned, then once more after 4 s | the first two give no next bundle and the server sees one request, the third one reaches the server |
 | Signature ok | `publicKey` = key A, once with line breaks and once in one line | `sync` on a channel signed with key A, `reload` | new title both times |
 | Wrong public key | `publicKey` = key B | `sync` on the channel signed with key A | "Signature verification failed.", no bundle |
@@ -244,7 +247,7 @@ Run each row on both platforms. "Log" is `scripts/example-log.sh`, "prefs" is `s
 | New bundle | example | upload `Provider v3`, `Sync Manager`, `apps`, `force-stop`, `Get Latest App Directory` | new id; before the relaunch `apps` lists both bundles, after it only the new one |
 | Native update reset | example | bump the version code, reinstall, `Get Latest App Directory`. Repeat with the version name | log `null`, the record has no `bundleId` and the new `nativeVersion`, old bundle deleted. Only the app ID of the manager that is constructed is reset |
 | Version name | demo | add `"versionName": "1.0.0"` next to `"channel"` in both configuration maps, launch twice, bump the version code, install over it, launch once. Then set `"versionName": "2.0.0"`, install over it, launch twice | after the version code bump the first launch still shows the bundle. After the new version name the first launch shows the seed and the second one the bundle |
-| JavaScript API | example | after a sync install `example` over the provider example (the data stays), call `Get Bundles`, `Sync` and `Ready` with `autoDeleteBundles` there, install the provider example back, `Get Latest App Directory` | the JavaScript API lists none of the manager's bundles, `apps` is unchanged, same directory |
+| JavaScript API | example | after a sync install `example` over the provider example (the data stays), call `Get Bundles`, `Sync`, `Delete Bundle` with the id of the manager's bundle and `Ready` there. `autoDeleteBundles` is a config option, so `Ready` needs a build of `example` with `autoDeleteBundles: true`. Install the provider example back, `Get Latest App Directory` | the JavaScript API lists none of the manager's bundles and refuses to delete one as not found, `apps` is unchanged, same directory |
 | Concurrent sync | example | a channel whose bundle is not on the device yet, `Sync Manager` with `TWICE=yes` | no error, both results name the same directory, one bundle directory |
 | Offline | example | `serverDomain: "10.255.255.1"` and `httpTimeout: 1000` via config variant, `Sync Manager` | log shows an error, not `null` |
 | Unknown app ID | example | `Sync Manager` with a random UUID as `APPID` | log shows "The check failed with status 404." |
@@ -262,6 +265,8 @@ Run each row on both platforms. "Log" is `scripts/example-log.sh`, "prefs" is `s
 ### Pitfalls
 
 - iOS writes user defaults when the app terminates. Run `scripts/device.sh ios force-stop` before `prefs`, or the pointer looks stale.
+- After the JavaScript API row the provider example starts into the page of the bundle that `example` made current, because both apps share one bundle id. Tap `Reset` on that page and restart before you go on.
+- The demo hosts pin a Capacitor version through the Portals library. A host on an older Capacitor major does not build with the plugin, so the demo rows need a Portals version for the Capacitor version of the plugin.
 - Read the whole output of `prefs`. On a device that ran version 8, the ids of `supersededBundleIds` sit on their own lines on Android, so a filter for the key hides them.
 - The demo does not reload a portal after its sync. Count launches: launch one downloads, launch two shows the bundle. Stop the app before each counted launch, because a launch of a running app does not sync. The iOS featured portal is created on the Shop tab at startup and needs the second launch as well.
 - The demo's cart tab has no accessibility id on Android; `demo-markers-android.yaml` taps it by position.
@@ -315,7 +320,7 @@ Run each row on both platforms. "Log" is `scripts/example-log.sh`.
 | New bundle | `Sync`, `apps`, `force-stop`, `Get Bundle ID` with `RELAUNCH=yes` | new id. Before the relaunch `apps` lists both bundles, after it only the new one |
 | Two apps | `Sync` with the second app ID | `apps` lists two folders, each with its own bundle. prefs hold two records |
 | Concurrent sync | a channel whose bundle is not on the device yet, `Sync` with `TWICE=yes` | no error, both results name the same bundle, one bundle directory |
-| JavaScript API | after a sync install `example` over this example (the data stays), call `Sync`, `Get Bundles` and `Ready` with `autoDeleteBundles` there, install this example back, `Get Bundle Directory` | the JavaScript API lists only its own bundle, `apps` is unchanged, same directory |
+| JavaScript API | after a sync install `example` over this example (the data stays), call `Sync`, `Get Bundles` and `Ready` there. `autoDeleteBundles` is a config option, so `Ready` needs a build of `example` with `autoDeleteBundles: true`. Install this example back, `Get Bundle Directory` | the JavaScript API lists only its own bundle, `apps` is unchanged, same directory |
 | Native update reset | bump the version code, reinstall, `Get Bundle ID`. Repeat with the version name | `null`, the record has no `bundleId` and the new `nativeVersion`, old bundle deleted |
 | Version name | `Sync` with `VERSIONNAME=1.0.0`, bump the version code, reinstall, `Get Bundle ID` with `VERSIONNAME=1.0.0`, then with `VERSIONNAME=2.0.0` | first the same id, then `null`. The device of the app in Capawesome Cloud shows `1.0.0` as its app version name |
 | Version code | `Sync` with `VERSIONCODE=7`, prefs, then `Get Bundle ID` with `VERSIONCODE=8` | the record holds `nativeVersion` `(7)` and the bundle, then `null`. The device of the app in Capawesome Cloud shows `7` as its app version code |
@@ -329,6 +334,7 @@ Run each row on both platforms. "Log" is `scripts/example-log.sh`.
 - A tap on `Get Bundle Directory` or `Get Bundle ID` with a new `versionName` or `versionCode` already forgets the bundle, because every tap creates a `LiveUpdateApp`.
 - iOS writes user defaults when the app terminates. Run `scripts/device.sh ios force-stop` before `prefs`.
 - The old bundle of the row "New bundle" is deleted at the first tap after the relaunch, not at the launch itself.
+- After the JavaScript API row this example starts into the page of the bundle that `example` made current. Tap `Reset` on that page and restart before you go on.
 
 ---
 

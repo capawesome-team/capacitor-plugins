@@ -112,7 +112,6 @@ export class GoogleSignInWeb extends WebPlugin implements GoogleSignInPlugin {
     window.location.href = `${AUTHORIZATION_ENDPOINT}?${params.toString()}`;
 
     // This promise never resolves because the page redirects
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
     return new Promise<SignInResult>(() => {});
   }
 
