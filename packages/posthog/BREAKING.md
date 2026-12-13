@@ -16,6 +16,8 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 
 ### Android variables
 
+The `kotlin_version` variable is no longer used, because the Android Gradle Plugin now compiles Kotlin itself. The plugin ignores the variable if your app still sets it.
+
 The `androidxCoreKtxVersion` variable is replaced by `androidxCoreVersion`, because the plugin now depends on `androidx.core:core` and no longer on `androidx.core:core-ktx`. If your app sets `androidxCoreKtxVersion` in its `variables.gradle` file, rename it.
 
 This plugin no longer reads the following variable from your app's `variables.gradle` file:
@@ -40,7 +42,7 @@ dependencies {
 
 ### CocoaPods
 
-This plugin no longer supports CocoaPods on iOS. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate your app from CocoaPods.
+This plugin no longer supports CocoaPods on iOS, because new versions of its native SDK are no longer published to CocoaPods. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate your app from CocoaPods.
 
 ### PostHog SDK 4
 

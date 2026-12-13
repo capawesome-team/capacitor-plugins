@@ -15,6 +15,8 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 
 ### Android Gradle variables
 
+The `kotlin_version` variable is no longer used, because the Android Gradle Plugin now compiles Kotlin itself. The plugin ignores the variable if your app still sets it.
+
 This plugin no longer reads the following variable from your app's `variables.gradle` file:
 
 - `libsqlVersion` (`tech.turso.libsql:libsql`)

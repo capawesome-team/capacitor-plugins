@@ -16,6 +16,8 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 
 ### Android Gradle variables
 
+The `kotlin_version` variable is no longer used, because the Android Gradle Plugin now compiles Kotlin itself. The plugin ignores the variable if your app still sets it.
+
 This plugin no longer reads the following variables from your app's `variables.gradle` file:
 
 - `okhttp3Version` (`com.squareup.okhttp3:okhttp`, `com.squareup.okhttp3:okhttp-brotli`)
