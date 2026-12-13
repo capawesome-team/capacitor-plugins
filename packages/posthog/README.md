@@ -139,7 +139,7 @@ import { Posthog } from '@capawesome/capacitor-posthog';
 
 const setup = async () => {
   await Posthog.setup({
-    apiKey: 'YOUR_API_KEY',
+    apiKey: 'phc_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789AbCdEfG',
     apiHost: 'https://eu.i.posthog.com',
   });
 };
