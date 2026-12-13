@@ -65,7 +65,7 @@
     "@capacitor/core": "9.0.0",
     "@capacitor/docgen": "0.3.1",
     "prettier-plugin-java": "2.9.7",
-    "rimraf": "6.1.2",
+    "rimraf": "6.1.4",
     "rollup": "4.62.3",
     "typescript": "5.9.3"
   },
