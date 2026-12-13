@@ -269,10 +269,6 @@ public class LiveUpdate implements LiveUpdateAppDelegate {
 
     @Override
     public void handleDownloadBundleProgress(@NonNull DownloadBundleProgressEvent event) {
-        // The progress cannot be computed without a positive total
-        if (event.getTotalBytes() <= 0) {
-            return;
-        }
         plugin.notifyDownloadBundleProgressListeners(event);
     }
 
@@ -463,12 +459,13 @@ public class LiveUpdate implements LiveUpdateAppDelegate {
     }
 
     private void rollback() {
-        if (getCurrentBundleId() == null) {
+        String currentBundleId = getCurrentBundleId();
+        if (currentBundleId == null) {
             Logger.debug(LiveUpdatePlugin.TAG, "App is not ready. Default bundle is already in use.");
             return;
         }
         Logger.debug(LiveUpdatePlugin.TAG, "App is not ready. Rolling back to default bundle.");
-        app.rollback();
+        app.rollback(currentBundleId);
         setCurrentCapacitorServerPath(defaultWebAssetDir);
     }
 

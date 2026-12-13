@@ -2,6 +2,7 @@ package com.example.plugin;
 
 import androidx.annotation.NonNull;
 import com.getcapacitor.JSObject;
+import com.getcapacitor.Logger;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -19,6 +20,8 @@ import org.json.JSONObject;
  */
 @CapacitorPlugin(name = "LiveUpdateAppTest")
 public class LiveUpdateAppTestPlugin extends Plugin {
+
+    private static final String TAG = "LiveUpdateAppTest";
 
     @PluginMethod
     public void fetchLatestBundle(PluginCall call) {
@@ -72,9 +75,29 @@ public class LiveUpdateAppTestPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void rollback(PluginCall call) {
+        try {
+            LiveUpdateApp app = createLiveUpdateApp(call);
+            String bundleId = call.getString("bundleId", app.getBundleId());
+            if (bundleId == null) {
+                call.reject("The app has no bundle.");
+                return;
+            }
+            app.rollback(bundleId);
+            call.resolve();
+        } catch (Exception exception) {
+            call.reject(exception.getMessage());
+        }
+    }
+
+    @PluginMethod
     public void sync(PluginCall call) {
         try {
-            createLiveUpdateApp(call).sync(
+            LiveUpdateApp app = createLiveUpdateApp(call);
+            app.setDownloadBundleProgressListener((downloadedBytes, totalBytes) ->
+                Logger.info(TAG, "Download progress: " + downloadedBytes + "/" + totalBytes)
+            );
+            app.sync(
                 new NonEmptyCallback<SyncResult>() {
                     @Override
                     public void success(@NonNull SyncResult result) {
@@ -104,6 +127,10 @@ public class LiveUpdateAppTestPlugin extends Plugin {
         String channel = call.getString("channel");
         if (channel != null) {
             config.setChannel(channel);
+        }
+        String versionCode = call.getString("versionCode");
+        if (versionCode != null) {
+            config.setVersionCode(versionCode);
         }
         String versionName = call.getString("versionName");
         if (versionName != null) {

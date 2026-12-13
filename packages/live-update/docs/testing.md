@@ -56,7 +56,7 @@ In provider mode, an Ionic Portals host constructs `LiveUpdateIonicManager` dire
 - [ ] Verify that the latest app directory is restored after a restart without a sync.
 - [ ] Verify that a newer bundle replaces the current one and the old bundle is deleted at the next start of the app.
 - [ ] Verify that a native app update (new version code or new version name) forgets the latest app directory and deletes the old bundle.
-- [ ] Verify that a manager with `versionName` keeps its bundle after a native app update and forgets it when `versionName` changes.
+- [ ] Verify that a manager with `versionName` or `versionCode` keeps its bundle after a native app update and forgets it when the value changes.
 - [ ] Verify that two concurrent syncs for the same app ID download the bundle once and do not fail.
 - [ ] Verify that `sync()` fails with an error when the device is offline.
 - [ ] Verify that `sync()` fails with an error for an unknown app ID.
@@ -90,11 +90,16 @@ The native class `LiveUpdateApp` updates another web app in the same native app.
 - [ ] Verify that two app IDs side by side keep their own bundle and their own state.
 - [ ] Verify that the JavaScript API keeps its own current bundle next to a `LiveUpdateApp`, and that `getBundles()`, `deleteBundle()` and `ready()` with `autoDeleteBundles` do not reach the bundles of a `LiveUpdateApp`.
 - [ ] Verify that a native app update (new version code or new version name) forgets the bundle and deletes it.
-- [ ] Verify that with `versionName` the update check sends this value as the version name, the bundle survives a native app update, and the bundle is forgotten when `versionName` changes.
+- [ ] Verify that with `versionName` or `versionCode` the update check sends this value in place of the value of the native app, the bundle survives a native app update, and the bundle is forgotten when the value changes.
 - [ ] Verify that `sync()` works in an app that has no `LiveUpdate` configuration, and that the plugin does nothing else in such an app.
 - [ ] Verify that an app ID that is not a UUID is rejected.
 - [ ] Verify that a failed download is reported with the next update check of the same app ID.
+- [ ] Verify that `rollback(...)` blocks the given bundle and leaves the app without a bundle, that a later `sync()` does not install this bundle again, and that the next update check reports it as failed.
+- [ ] Verify that `rollback(...)` with the ID of another bundle than the one in use does not block the bundle in use, and that the next `sync()` uses that bundle again without a download.
+- [ ] Verify that the download progress listener is called during a `sync()` that downloads a bundle, and not for a bundle that is already on the device.
+- [ ] Verify that `fetchLatestBundle()` and `sync()` return the custom properties of the bundle.
+- [ ] Verify that another Capacitor plugin can use `LiveUpdateApp` with the setup of the [guide](./native-api.md#use-it-in-your-own-plugin).
 
-The `example-native-api` app covers these cases. It is a plain Capacitor app with a small test plugin. Its form takes an app ID, a channel and a version name and offers one button per function of `LiveUpdateApp`. Bundles and state live in the same places as in provider mode.
+The `example-native-api` app covers these cases. It is a plain Capacitor app with a small test plugin. Its form takes an app ID, a channel, a version name and a version code and offers one button per function of `LiveUpdateApp`. Bundles and state live in the same places as in provider mode.
 
 The `test-live-update` skill in `.claude/skills/test-live-update` runs these cases with Maestro on the iOS simulator and the Android emulator. Electron is Part E of the skill and runs without Maestro. Provider mode is Part P. The native API is Part N.

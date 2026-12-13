@@ -128,6 +128,9 @@ public class LiveUpdateApp {
     @Nullable
     private final LiveUpdateAppDelegate delegate;
 
+    @Nullable
+    private volatile DownloadProgressCallback downloadBundleProgressListener = null;
+
     private final String downloadsDirectory = "capawesome_capacitor_live_update_downloads";
 
     @NonNull
@@ -201,6 +204,38 @@ public class LiveUpdateApp {
     public String getBundleId() {
         String bundleId = preferences.getBundleId();
         return bundleId != null && hasBundleById(bundleId) ? bundleId : null;
+    }
+
+    /**
+     * Blocks the given bundle, reports it as a failed update with the next check and sets the app back to the built-in web app.
+     * A newer bundle that is forgotten by this is installed again by the next sync.
+     */
+    public void rollback(@NonNull String bundleId) {
+        // Set the rollback flag
+        rollbackPerformed = true;
+        // Set the new previous bundle ID
+        preferences.setPreviousBundleId(bundleId);
+        String appId = getAppId();
+        if (appId != null) {
+            preferences.trySetPendingFailure(
+                new UpdateFailure().setAppId(appId).setBundleId(bundleId).setReason(FailureReason.READINESS_TIMED_OUT)
+            );
+        }
+        // Block the rolled back bundle if enabled
+        if (config.getAutoBlockRolledBackBundles()) {
+            preferences.addBlockedBundleId(bundleId);
+            Logger.debug(LiveUpdatePlugin.TAG, "Bundle blocked: " + bundleId);
+        }
+        // Rollback to the default bundle
+        saveBundleId(null);
+    }
+
+    /**
+     * The listener gets the downloaded bytes and the total bytes of a download that this object started.
+     * It can be called on a background thread. `null` removes it.
+     */
+    public void setDownloadBundleProgressListener(@Nullable DownloadProgressCallback listener) {
+        this.downloadBundleProgressListener = listener;
     }
 
     /**
@@ -407,33 +442,6 @@ public class LiveUpdateApp {
     }
 
     /**
-     * Resets the bundle of the app to the built-in bundle and records the current bundle as failed.
-     */
-    void rollback() {
-        String currentBundleId = getCurrentBundleId();
-        if (currentBundleId == null) {
-            return;
-        }
-        // Set the rollback flag
-        rollbackPerformed = true;
-        // Set the new previous bundle ID
-        preferences.setPreviousBundleId(currentBundleId);
-        String appId = getAppId();
-        if (appId != null) {
-            preferences.trySetPendingFailure(
-                new UpdateFailure().setAppId(appId).setBundleId(currentBundleId).setReason(FailureReason.READINESS_TIMED_OUT)
-            );
-        }
-        // Block the rolled back bundle if enabled
-        if (config.getAutoBlockRolledBackBundles()) {
-            preferences.addBlockedBundleId(currentBundleId);
-            Logger.debug(LiveUpdatePlugin.TAG, "Bundle blocked: " + currentBundleId);
-        }
-        // Rollback to the default bundle
-        saveBundleId(null);
-    }
-
-    /**
      * @param bundleId The bundle ID to set as the bundle of the app. If `null`, the built-in bundle will be used.
      */
     void setBundleId(@Nullable String bundleId) throws Exception {
@@ -578,9 +586,10 @@ public class LiveUpdateApp {
     private CreateCheckRequest buildCreateCheckRequest(@NonNull FetchLatestBundleOptions options, @Nullable UpdateFailure pendingFailure)
         throws PackageManager.NameNotFoundException {
         String channel = options.getChannel() == null ? getChannel() : options.getChannel();
+        String versionCode = config.getVersionCode() == null ? getVersionCode() : config.getVersionCode();
         String versionName = config.getVersionName() == null ? getVersionName() : config.getVersionName();
         return new CreateCheckRequest()
-            .setAppVersionCode(getVersionCode())
+            .setAppVersionCode(versionCode)
             .setAppVersionName(versionName)
             .setBundleId(getCurrentBundleId())
             .setChannelName(channel)
@@ -596,9 +605,16 @@ public class LiveUpdateApp {
     @NonNull
     private DownloadProgressCallback buildDownloadProgressCallback(@NonNull String bundleId) {
         return (downloadedBytes, totalBytes) -> {
-            DownloadBundleProgressEvent event = new DownloadBundleProgressEvent(bundleId, downloadedBytes, totalBytes);
+            // The progress cannot be computed without a positive total
+            if (totalBytes <= 0) {
+                return;
+            }
+            DownloadProgressCallback listener = downloadBundleProgressListener;
+            if (listener != null) {
+                listener.onProgress(downloadedBytes, totalBytes);
+            }
             if (delegate != null) {
-                delegate.handleDownloadBundleProgress(event);
+                delegate.handleDownloadBundleProgress(new DownloadBundleProgressEvent(bundleId, downloadedBytes, totalBytes));
             }
         };
     }
@@ -648,6 +664,8 @@ public class LiveUpdateApp {
     private static LiveUpdateConfig buildLiveUpdateConfig(@NonNull LiveUpdateAppConfig appConfig) {
         LiveUpdateConfig config = new LiveUpdateConfig();
         config.setAppId(appConfig.getAppId());
+        // ALWAYS block, because a rolled back bundle stays on disk until the next start and the next sync would select it again.
+        config.setAutoBlockRolledBackBundles(true);
         config.setDefaultChannel(appConfig.getChannel());
         if (appConfig.getHttpTimeout() != null) {
             config.setHttpTimeout(appConfig.getHttpTimeout());
@@ -656,6 +674,7 @@ public class LiveUpdateApp {
         if (appConfig.getServerDomain() != null) {
             config.setServerDomain(appConfig.getServerDomain());
         }
+        config.setVersionCode(appConfig.getVersionCode());
         config.setVersionName(appConfig.getVersionName());
         return config;
     }
@@ -666,15 +685,23 @@ public class LiveUpdateApp {
     }
 
     /**
-     * @return The configured version name, or else the version name and the version code of the host app.
+     * @return The configured version name and version code, as far as they are set, such as `1.2.0 (12)`, `1.2.0` or `(12)`.
+     * If neither is set, the version name and the version code of the host app.
      */
     @NonNull
     private String buildNativeVersion() throws PackageManager.NameNotFoundException {
         String versionName = config.getVersionName();
-        if (versionName != null) {
+        String versionCode = config.getVersionCode();
+        if (versionName == null && versionCode == null) {
+            return getVersionName() + " (" + getVersionCode() + ")";
+        }
+        if (versionCode == null) {
             return versionName;
         }
-        return getVersionName() + " (" + getVersionCode() + ")";
+        if (versionName == null) {
+            return "(" + versionCode + ")";
+        }
+        return versionName + " (" + versionCode + ")";
     }
 
     private void copyCurrentBundleFile(@NonNull String sourceHref, @NonNull File destination) throws IOException {

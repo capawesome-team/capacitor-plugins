@@ -66,6 +66,14 @@
               placeholder="(optional, defaults to the app version)"
             ></ion-input>
           </ion-item>
+          <ion-item>
+            <ion-input
+              id="version-code-input"
+              label="versionCode"
+              label-placement="stacked"
+              placeholder="(defaults to the app build number)"
+            ></ion-input>
+          </ion-item>
         </ion-list>
 
         <ion-button
@@ -76,6 +84,9 @@
         >
         <ion-button id="sync-button" expand="block" color="primary"
           >Sync</ion-button
+        >
+        <ion-button id="rollback-button" expand="block" color="medium"
+          >Rollback</ion-button
         >
         <ion-button
           id="get-bundle-directory-button"

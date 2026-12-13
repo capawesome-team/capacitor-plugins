@@ -33,6 +33,7 @@ Each of these buttons creates a `LiveUpdateApp` from the values of the form and 
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Fetch Latest Bundle`  | Returns the latest bundle of the channel with its custom properties. Downloads nothing.                                                                   |
 | `Sync`                 | Downloads the latest bundle if needed and makes it the bundle in use. Returns its ID as `nextBundleId`, or `null` if the bundle in use did not change.     |
+| `Rollback`             | Forgets the bundle in use and blocks it, so the next sync does not install it again.                                                                      |
 | `Get Bundle Directory` | Returns the folder of the bundle in use, or `null` without a bundle.                                                                                      |
 | `Get Bundle ID`        | Returns the ID of the bundle in use, or `null` without a bundle.                                                                                          |
 
@@ -42,13 +43,16 @@ The form fields fill the configuration:
 | ------------- | -------- | ------------------------------------------------------------------------ |
 | `appId`       | yes      | The ID of your app in Capawesome Cloud.                                  |
 | `channel`     | no       | The channel to get bundles from.                                         |
-| `versionName` | no       | The native version of the web app. Default: the version of this app.     |
+| `versionName` | no       | The version name of the web app. Default: the version name of this app.  |
+| `versionCode` | no       | The version code of the web app. Default: the version code of this app.  |
 
 ## Things worth checking
 
 - **Restart**: sync, stop the app, start it again, enter the same values and tap `Get Bundle Directory`. The folder is still there without a sync.
 - **Two apps**: sync with two different `appId` values. Each app ID has its own folder and its own bundle.
-- **Native version**: sync with a `versionName`, then change the value. The folder is `null` until the next sync.
+- **Native version**: sync with a `versionName` or a `versionCode`, then change the value. The folder is `null` until the next sync.
+- **Rollback**: sync, tap `Rollback` and sync again. The folder stays `null`, because the bundle is blocked.
+- **Download progress**: watch the native log during a sync that downloads a bundle. It shows one line per progress value.
 
 ## Notes
 

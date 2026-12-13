@@ -32,6 +32,8 @@ import org.json.JSONObject
  *   the native channel of the host app.
  * - `publicKey`, `serverDomain`, `httpTimeout` (optional): same as the plugin config. Fall back to the
  *   config of the given [LiveUpdate].
+ * - `versionCode` (optional): replaces the version code of the host app in every check. A new value
+ *   resets the bundle of the app.
  * - `versionName` (optional): replaces the version name of the host app in every check. A new value
  *   resets the bundle of the app.
  */
@@ -118,7 +120,8 @@ class LiveUpdateIonicManager : ProviderManager {
     }
 
     /**
-     * A value that the configuration map does not set falls back to the given config.
+     * A value that the configuration map does not set falls back to the given config. Only `versionCode`
+     * and `versionName` come from the map alone.
      */
     @Throws(ProviderError.InvalidConfiguration::class)
     private fun buildAppConfig(configuration: Map<String, *>, appId: String, channel: String?, fallbackConfig: LiveUpdateConfig): LiveUpdateAppConfig {
@@ -127,6 +130,7 @@ class LiveUpdateIonicManager : ProviderManager {
         (getOptionalValue<String>(configuration, "publicKey") ?: fallbackConfig.publicKey)?.let { config.setPublicKey(it) }
         (getOptionalValue<String>(configuration, "serverDomain") ?: fallbackConfig.serverDomain)?.let { config.setServerDomain(it) }
         config.setHttpTimeout(getOptionalValue<Number>(configuration, "httpTimeout")?.toInt() ?: fallbackConfig.httpTimeout)
+        getOptionalValue<String>(configuration, "versionCode")?.let { config.setVersionCode(it) }
         getOptionalValue<String>(configuration, "versionName")?.let { config.setVersionName(it) }
         return config
     }

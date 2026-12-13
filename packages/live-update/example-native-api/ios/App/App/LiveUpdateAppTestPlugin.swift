@@ -11,6 +11,7 @@ public class LiveUpdateAppTestPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "fetchLatestBundle", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "getBundleDirectory", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "getBundleId", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "rollback", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "sync", returnType: CAPPluginReturnPromise)
     ]
 
@@ -46,10 +47,28 @@ public class LiveUpdateAppTestPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    @objc func rollback(_ call: CAPPluginCall) {
+        do {
+            let app = try createLiveUpdateApp(call)
+            guard let bundleId = call.getString("bundleId") ?? app.bundleId else {
+                call.reject("The app has no bundle.")
+                return
+            }
+            app.rollback(bundleId: bundleId)
+            call.resolve()
+        } catch {
+            call.reject(error.localizedDescription)
+        }
+    }
+
     @objc func sync(_ call: CAPPluginCall) {
         Task {
             do {
-                let result = try await createLiveUpdateApp(call).sync()
+                let app = try createLiveUpdateApp(call)
+                app.downloadBundleProgressListener = { downloadedBytes, totalBytes in
+                    CAPLog.print("Download progress: \(downloadedBytes)/\(totalBytes)")
+                }
+                let result = try await app.sync()
                 call.resolve([
                     "nextBundleId": result.nextBundleId ?? NSNull(),
                     "customProperties": result.customProperties ?? NSNull()
@@ -62,7 +81,7 @@ public class LiveUpdateAppTestPlugin: CAPPlugin, CAPBridgedPlugin {
 
     private func createLiveUpdateApp(_ call: CAPPluginCall) throws -> LiveUpdateApp {
         let config = LiveUpdateAppConfig(appId: call.getString("appId", ""), channel: call.getString("channel"),
-                                         versionName: call.getString("versionName"))
+                                         versionCode: call.getString("versionCode"), versionName: call.getString("versionName"))
         return try LiveUpdateApp(config: config)
     }
 }

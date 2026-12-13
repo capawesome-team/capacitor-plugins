@@ -8,5 +8,6 @@ public struct LiveUpdateConfig {
     var publicKey: String?
     var readyTimeout = 0
     var serverDomain = "api.cloud.capawesome.io"
+    var versionCode: String?
     var versionName: String?
 }

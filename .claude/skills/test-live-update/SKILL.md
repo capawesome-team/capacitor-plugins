@@ -275,7 +275,7 @@ Run each row on both platforms. "Log" is `scripts/example-log.sh`, "prefs" is `s
 
 The native class `LiveUpdateApp` updates another web app in the same native app, with its own bundles and its own state per app ID. `packages/live-update/docs/testing.md` lists the cases. One app covers them:
 
-- `packages/live-update/example-native-api`: a plain Capacitor app (bundle id `com.example.plugin`) without a `LiveUpdate` configuration. Its form takes `appId`, `channel` and `versionName` and offers the buttons `Fetch Latest Bundle`, `Sync`, `Get Bundle Directory` and `Get Bundle ID`. Each tap creates a new `LiveUpdateApp` from the form.
+- `packages/live-update/example-native-api`: a plain Capacitor app (bundle id `com.example.plugin`) without a `LiveUpdate` configuration. Its form takes `appId`, `channel`, `versionName` and `versionCode` and offers the buttons `Fetch Latest Bundle`, `Sync`, `Rollback`, `Get Bundle Directory` and `Get Bundle ID`. Each tap creates a new `LiveUpdateApp` from the form.
 
 ### Rules
 
@@ -291,13 +291,13 @@ The rules of Part P hold here too: one chain per device with the lock file, back
 ### Flows
 
 ```
-maestro --device <id> test -e BUTTON="Sync" -e APPID=<app id> -e CHANNEL=<channel> -e VERSIONNAME= -e RELAUNCH=yes -e TWICE=no flows/app-action.yaml
+maestro --device <id> test -e BUTTON="Sync" -e APPID=<app id> -e CHANNEL=<channel> -e VERSIONNAME= -e VERSIONCODE= -e RELAUNCH=yes -e TWICE=no flows/app-action.yaml
 scripts/example-log.sh <id>                  # prints the entries of the example's log output
 scripts/device.sh <ios|android> apps         # bundle folders per app ID
 scripts/device.sh <ios|android> prefs        # state records per app ID, after force-stop on iOS
 ```
 
-`BUTTON` takes the visible button label. Leave `APPID`, `CHANNEL` or `VERSIONNAME` empty to keep the form value, and pass `RELAUNCH=yes` when you change one of them. On Android the test plugin can be called through the WebView DevTools socket as well: `node scripts/webview-eval.mjs 'Capacitor.Plugins.LiveUpdateAppTest.sync({ appId: "<app id>", channel: "<channel>" })'`.
+`BUTTON` takes the visible button label. Leave `APPID`, `CHANNEL`, `VERSIONNAME` or `VERSIONCODE` empty to keep the form value, and pass `RELAUNCH=yes` when you change one of them. The test plugin writes the download progress of a `Sync` to the native log, one line `Download progress: <bytes>/<total>` per value. On Android the test plugin can be called through the WebView DevTools socket as well: `node scripts/webview-eval.mjs 'Capacitor.Plugins.LiveUpdateAppTest.sync({ appId: "<app id>", channel: "<channel>" })'`.
 
 ### Matrix
 
@@ -318,11 +318,15 @@ Run each row on both platforms. "Log" is `scripts/example-log.sh`.
 | JavaScript API | after a sync install `example` over this example (the data stays), call `Sync`, `Get Bundles` and `Ready` with `autoDeleteBundles` there, install this example back, `Get Bundle Directory` | the JavaScript API lists only its own bundle, `apps` is unchanged, same directory |
 | Native update reset | bump the version code, reinstall, `Get Bundle ID`. Repeat with the version name | `null`, the record has no `bundleId` and the new `nativeVersion`, old bundle deleted |
 | Version name | `Sync` with `VERSIONNAME=1.0.0`, bump the version code, reinstall, `Get Bundle ID` with `VERSIONNAME=1.0.0`, then with `VERSIONNAME=2.0.0` | first the same id, then `null`. The device of the app in Capawesome Cloud shows `1.0.0` as its app version name |
+| Version code | `Sync` with `VERSIONCODE=7`, prefs, then `Get Bundle ID` with `VERSIONCODE=8` | the record holds `nativeVersion` `(7)` and the bundle, then `null`. The device of the app in Capawesome Cloud shows `7` as its app version code |
 | Failed download | a channel whose bundle cannot be installed, `Sync`, prefs, `Fetch Latest Bundle`, prefs | `Sync` shows an error. The record holds `pendingFailure` after it and no longer after the next check |
+| Rollback | after a sync: `Rollback` (the page passes the bundle in use), `Get Bundle ID`, prefs, `Sync`, `Fetch Latest Bundle`, prefs | `null` after the rollback. The record holds `blockedBundleIds` and `pendingFailure`. The `Sync` installs nothing and the device log says "Bundle is blocked and will not be downloaded.". The record no longer holds `pendingFailure` after the next check |
+| Rollback of another bundle | Android only, through `webview-eval.mjs`: after a sync call `LiveUpdateAppTest.rollback({ appId, bundleId: "<another id>" })`, then `getBundleId`, then `sync` | `null` after the rollback, the record blocks only the given id. The `sync` returns the bundle from before and the native log shows no download progress line |
+| Download progress | a channel whose bundle is not on the device yet, `Sync`, read the native log, then `Sync` once more | the log shows lines `Download progress:` that end at the total. The second `Sync` adds no such line |
 
 ### Pitfalls
 
-- A tap on `Get Bundle Directory` or `Get Bundle ID` with a new `versionName` already forgets the bundle, because every tap creates a `LiveUpdateApp`.
+- A tap on `Get Bundle Directory` or `Get Bundle ID` with a new `versionName` or `versionCode` already forgets the bundle, because every tap creates a `LiveUpdateApp`.
 - iOS writes user defaults when the app terminates. Run `scripts/device.sh ios force-stop` before `prefs`.
 - The old bundle of the row "New bundle" is deleted at the first tap after the relaunch, not at the launch itself.
 

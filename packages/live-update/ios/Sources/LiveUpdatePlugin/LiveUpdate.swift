@@ -276,10 +276,6 @@ import Capacitor
     }
 
     func handleDownloadBundleProgress(_ event: DownloadBundleProgressEvent) {
-        // The progress cannot be computed without a positive total
-        guard event.totalBytes > 0 else {
-            return
-        }
         plugin.notifyDownloadBundleProgressListeners(event)
     }
 
@@ -385,12 +381,12 @@ import Capacitor
     }
 
     private func rollback() {
-        guard getCurrentBundleId() != nil else {
+        guard let currentBundleId = getCurrentBundleId() else {
             CAPLog.print("[", LiveUpdatePlugin.tag, "] ", "App is not ready. Default bundle is already in use.")
             return
         }
         CAPLog.print("[", LiveUpdatePlugin.tag, "] ", "App is not ready. Rolling back to default bundle.")
-        app.rollback()
+        app.rollback(bundleId: currentBundleId)
         setCurrentCapacitorServerPath(path: buildDefaultCapacitorServerPath())
     }
 

@@ -28,6 +28,9 @@ public class LiveUpdateConfig {
     private String serverDomain = "api.cloud.capawesome.io";
 
     @Nullable
+    private String versionCode = null;
+
+    @Nullable
     private String versionName = null;
 
     @Nullable
@@ -71,6 +74,11 @@ public class LiveUpdateConfig {
     }
 
     @Nullable
+    public String getVersionCode() {
+        return versionCode;
+    }
+
+    @Nullable
     public String getVersionName() {
         return versionName;
     }
@@ -109,6 +117,10 @@ public class LiveUpdateConfig {
 
     public void setServerDomain(String serverDomain) {
         this.serverDomain = serverDomain;
+    }
+
+    public void setVersionCode(@Nullable String versionCode) {
+        this.versionCode = versionCode;
     }
 
     public void setVersionName(@Nullable String versionName) {

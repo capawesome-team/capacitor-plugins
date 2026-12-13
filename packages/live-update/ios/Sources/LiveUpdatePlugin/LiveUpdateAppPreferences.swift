@@ -6,7 +6,7 @@ import Capacitor
 class LiveUpdateAppPreferences {
     private static let keyPrefix = "capawesome_capacitor_live_update_apps_" // NEVER CHANGE! Records on devices are stored under this key.
     /// Guards every change of a record: apps of the same name can change their record on several threads at the same time.
-    private static let lock = NSLock()
+    private static let lock = NSRecursiveLock()
 
     private let key: String
     private let userDefaults: UserDefaults
@@ -18,6 +18,8 @@ class LiveUpdateAppPreferences {
 
     /// Keeps at most 100 blocked bundles. The oldest goes first.
     func addBlockedBundleId(_ bundleId: String) {
+        Self.lock.lock()
+        defer { Self.lock.unlock() }
         var blockedBundleIds = getBlockedBundleIds()
         if blockedBundleIds.contains(bundleId) {
             return
@@ -113,7 +115,7 @@ class LiveUpdateAppPreferences {
     }
 
     /// Reads, changes and writes the record in one step. It writes nothing if the change left the record as it was.
-    /// NEVER call a function that changes the record inside `change`, because the lock is not reentrant.
+    /// NEVER call a function that changes the record inside `change`, because the write of this step would overwrite its change.
     private func updateRecord(_ change: (inout Record) -> Void) {
         Self.lock.lock()
         defer { Self.lock.unlock() }

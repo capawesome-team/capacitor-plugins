@@ -14,6 +14,8 @@ import LiveUpdateProvider
 /// - `channel` (optional): Channel to sync. A manager of the plugin falls back to the channel of the plugin,
 ///   a manager without the plugin to the native channel.
 /// - `publicKey`, `serverDomain`, `httpTimeout` (optional): Same as in the plugin config. A manager of the plugin falls back to it.
+/// - `versionCode` (optional): The version code that checks send instead of the one of the native app.
+///   Bundles synced on another version code are no longer used.
 /// - `versionName` (optional): The version name that checks send instead of the one of the native app.
 ///   Bundles synced on another version name are no longer used.
 public final class LiveUpdateIonicManager: ProviderManager {
@@ -73,7 +75,7 @@ public final class LiveUpdateIonicManager: ProviderManager {
         }
     }
 
-    /// A value that the configuration does not set falls back to `fallbackConfig`, except `versionName`.
+    /// A value that the configuration does not set falls back to `fallbackConfig`, except `versionCode` and `versionName`.
     private static func buildAppConfig(configuration: [String: Any], appId: String?, channel: String?,
                                        fallbackConfig: LiveUpdateConfig) throws -> LiveUpdateAppConfig {
         guard let appId = appId, !appId.isEmpty else {
@@ -82,6 +84,7 @@ public final class LiveUpdateIonicManager: ProviderManager {
         let httpTimeout = try optionalValue(configuration, key: "httpTimeout", type: NSNumber.self)?.intValue
         let publicKey = try optionalValue(configuration, key: "publicKey", type: String.self)
         let serverDomain = try optionalValue(configuration, key: "serverDomain", type: String.self)
+        let versionCode = try optionalValue(configuration, key: "versionCode", type: String.self)
         let versionName = try optionalValue(configuration, key: "versionName", type: String.self)
         return LiveUpdateAppConfig(
             appId: appId,
@@ -89,6 +92,7 @@ public final class LiveUpdateIonicManager: ProviderManager {
             httpTimeout: httpTimeout ?? fallbackConfig.httpTimeout,
             publicKey: publicKey ?? fallbackConfig.publicKey,
             serverDomain: serverDomain ?? fallbackConfig.serverDomain,
+            versionCode: versionCode,
             versionName: versionName
         )
     }

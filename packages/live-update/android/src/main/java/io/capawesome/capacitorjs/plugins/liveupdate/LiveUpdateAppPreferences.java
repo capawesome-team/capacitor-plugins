@@ -48,15 +48,17 @@ class LiveUpdateAppPreferences {
      * Skips a bundle that is blocked already. The oldest bundle goes first when the limit is reached.
      */
     void addBlockedBundleId(@NonNull String bundleId) {
-        List<String> bundleIds = getBlockedBundleIds();
-        if (bundleIds.contains(bundleId)) {
-            return;
+        synchronized (lock) {
+            List<String> bundleIds = getBlockedBundleIds();
+            if (bundleIds.contains(bundleId)) {
+                return;
+            }
+            if (bundleIds.size() >= blockedBundleIdsLimit) {
+                bundleIds.remove(0);
+            }
+            bundleIds.add(bundleId);
+            setBlockedBundleIds(bundleIds);
         }
-        if (bundleIds.size() >= blockedBundleIdsLimit) {
-            bundleIds.remove(0);
-        }
-        bundleIds.add(bundleId);
-        setBlockedBundleIds(bundleIds);
     }
 
     void clearBlockedBundleIds() {

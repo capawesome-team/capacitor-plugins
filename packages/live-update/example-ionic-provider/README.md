@@ -66,7 +66,7 @@ The form fields populate the provider configuration map:
 | `appId`   | no       | Capawesome Cloud app UUID; falls back to `capacitor.config.ts`.                                            |
 | `channel` | no       | Channel name; falls back to the plugin's channel (`setChannel()`, native resource, then `defaultChannel`). |
 
-The manager state is scoped by the resolved app ID, so managers with the same app ID share one bundle. `publicKey`, `serverDomain`, `httpTimeout` and `versionName` are not exposed here. Without them, a manager uses the plugin config.
+The manager state is scoped by the resolved app ID, so managers with the same app ID share one bundle. `publicKey`, `serverDomain`, `httpTimeout`, `versionCode` and `versionName` are not exposed here. Without them, a manager uses the plugin config.
 
 ## Things worth checking
 

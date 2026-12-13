@@ -7,17 +7,21 @@ public struct LiveUpdateAppConfig {
     let httpTimeout: Int?
     let publicKey: String?
     let serverDomain: String?
+    /// The version code that checks send instead of the version code of the native app.
+    /// Bundles synced on another version code are no longer used.
+    let versionCode: String?
     /// The version name that checks send instead of the version name of the native app.
     /// Bundles synced on another version name are no longer used.
     let versionName: String?
 
     public init(appId: String, channel: String? = nil, httpTimeout: Int? = nil,
-                publicKey: String? = nil, serverDomain: String? = nil, versionName: String? = nil) {
+                publicKey: String? = nil, serverDomain: String? = nil, versionCode: String? = nil, versionName: String? = nil) {
         self.appId = appId
         self.channel = channel
         self.httpTimeout = httpTimeout
         self.publicKey = publicKey
         self.serverDomain = serverDomain
+        self.versionCode = versionCode
         self.versionName = versionName
     }
 }

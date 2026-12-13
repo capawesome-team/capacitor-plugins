@@ -24,6 +24,9 @@ public class LiveUpdateAppConfig {
     private String serverDomain = null;
 
     @Nullable
+    private String versionCode = null;
+
+    @Nullable
     private String versionName = null;
 
     public LiveUpdateAppConfig(@NonNull String appId) {
@@ -51,6 +54,15 @@ public class LiveUpdateAppConfig {
     @NonNull
     public LiveUpdateAppConfig setServerDomain(@NonNull String serverDomain) {
         this.serverDomain = serverDomain;
+        return this;
+    }
+
+    /**
+     * Replaces the version code of the host app in every check, and a change of it resets the bundle of the app.
+     */
+    @NonNull
+    public LiveUpdateAppConfig setVersionCode(@NonNull String versionCode) {
+        this.versionCode = versionCode;
         return this;
     }
 
@@ -86,6 +98,11 @@ public class LiveUpdateAppConfig {
     @Nullable
     String getServerDomain() {
         return serverDomain;
+    }
+
+    @Nullable
+    String getVersionCode() {
+        return versionCode;
     }
 
     @Nullable

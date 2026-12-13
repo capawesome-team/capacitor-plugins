@@ -8,6 +8,7 @@ const LiveUpdateAppTest = registerPlugin('LiveUpdateAppTest');
 const methodsByButtonId = {
   'fetch-latest-bundle-button': 'fetchLatestBundle',
   'sync-button': 'sync',
+  'rollback-button': 'rollback',
   'get-bundle-directory-button': 'getBundleDirectory',
   'get-bundle-id-button': 'getBundleId',
 };
@@ -28,10 +29,14 @@ const readConfig = () => {
   const versionName = document
     .querySelector('#version-name-input')
     .value?.trim();
+  const versionCode = document
+    .querySelector('#version-code-input')
+    .value?.trim();
   return {
     ...(appId ? { appId } : {}),
     ...(channel ? { channel } : {}),
     ...(versionName ? { versionName } : {}),
+    ...(versionCode ? { versionCode } : {}),
   };
 };
 

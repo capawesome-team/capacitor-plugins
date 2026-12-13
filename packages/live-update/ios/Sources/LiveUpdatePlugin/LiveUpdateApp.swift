@@ -52,9 +52,26 @@ public final class LiveUpdateApp {
         return bundleId
     }
 
+    /// Gets the downloaded bytes and the total bytes of a download that this object started.
+    /// It can be called on a background thread. `nil` removes it.
+    public var downloadBundleProgressListener: ((_ downloadedBytes: Int64, _ totalBytes: Int64) -> Void)? {
+        get {
+            downloadBundleProgressListenerLock.lock()
+            defer { downloadBundleProgressListenerLock.unlock() }
+            return storedDownloadBundleProgressListener
+        }
+        set {
+            downloadBundleProgressListenerLock.lock()
+            defer { downloadBundleProgressListenerLock.unlock() }
+            storedDownloadBundleProgressListener = newValue
+        }
+    }
+
     private let bundlesDirectoryUrl: URL
     private let config: LiveUpdateConfig
     private weak var delegate: LiveUpdateAppDelegate?
+    /// Guards `storedDownloadBundleProgressListener`: it is set on one thread and read on the download threads.
+    private let downloadBundleProgressListenerLock = NSLock()
     /// The app bundle whose folder `public` holds the default bundle, or `nil` for an app without a default bundle.
     private let hostAppBundle: Bundle?
     private let httpClient: LiveUpdateHttpClient
@@ -62,6 +79,7 @@ public final class LiveUpdateApp {
     private let pluginPreferences = LiveUpdatePreferences()
     private let preferences: LiveUpdateAppPreferences
     private var rollbackPerformed = false
+    private var storedDownloadBundleProgressListener: ((_ downloadedBytes: Int64, _ totalBytes: Int64) -> Void)?
 
     public init(config: LiveUpdateAppConfig) throws {
         try Self.requireValidAppId(config.appId)
@@ -94,6 +112,21 @@ public final class LiveUpdateApp {
 
     public func fetchLatestBundle() async throws -> FetchLatestBundleResult {
         return try await fetchLatestBundle(FetchLatestBundleOptions(channel: nil))
+    }
+
+    /// Blocks the given bundle, reports it as a failed update with the next check and sets the app back to the built-in web app.
+    /// A newer bundle that is forgotten by this is installed again by the next sync.
+    public func rollback(bundleId: String) {
+        rollbackPerformed = true
+        preferences.setPreviousBundleId(bundleId)
+        if let appId = getAppId() {
+            preferences.trySetPendingFailure(UpdateFailure(appId: appId, bundleId: bundleId, reason: .readinessTimedOut))
+        }
+        if config.autoBlockRolledBackBundles {
+            preferences.addBlockedBundleId(bundleId)
+            CAPLog.print("[", LiveUpdatePlugin.tag, "] ", "Bundle blocked: ", bundleId)
+        }
+        saveBundleId(nil)
     }
 
     /// Downloads the latest bundle if needed and makes it the bundle in use.
@@ -254,23 +287,6 @@ public final class LiveUpdateApp {
         return result
     }
 
-    /// Resets the bundle of the app to the default bundle, unless the default bundle is in use.
-    func rollback() {
-        guard let currentBundleId = getCurrentBundleId() else {
-            return
-        }
-        rollbackPerformed = true
-        preferences.setPreviousBundleId(currentBundleId)
-        if let appId = getAppId() {
-            preferences.trySetPendingFailure(UpdateFailure(appId: appId, bundleId: currentBundleId, reason: .readinessTimedOut))
-        }
-        if config.autoBlockRolledBackBundles {
-            preferences.addBlockedBundleId(currentBundleId)
-            CAPLog.print("[", LiveUpdatePlugin.tag, "] ", "Bundle blocked: ", currentBundleId)
-        }
-        saveBundleId(nil)
-    }
-
     /// - Parameter bundleId: The bundle to use, which must be on disk. If `nil`, the default bundle will be used.
     func setBundleId(_ bundleId: String?) throws {
         if let bundleId = bundleId, !hasBundleById(bundleId) {
@@ -309,6 +325,8 @@ public final class LiveUpdateApp {
     private static func buildLiveUpdateConfig(from appConfig: LiveUpdateAppConfig) -> LiveUpdateConfig {
         var config = LiveUpdateConfig()
         config.appId = appConfig.appId
+        // ALWAYS block, because a rolled back bundle stays on disk until the next start and the next sync would use it again
+        config.autoBlockRolledBackBundles = true
         config.defaultChannel = appConfig.channel
         if let httpTimeout = appConfig.httpTimeout {
             config.httpTimeout = httpTimeout
@@ -317,6 +335,7 @@ public final class LiveUpdateApp {
         if let serverDomain = appConfig.serverDomain {
             config.serverDomain = serverDomain
         }
+        config.versionCode = appConfig.versionCode
         config.versionName = appConfig.versionName
         return config
     }
@@ -367,7 +386,7 @@ public final class LiveUpdateApp {
     private func buildCreateCheckRequest(_ options: FetchLatestBundleOptions, pendingFailure: UpdateFailure?) async -> CreateCheckRequest {
         let osVersion = await UIDevice.current.systemVersion
         return CreateCheckRequest(
-            appVersionCode: getVersionCode(),
+            appVersionCode: config.versionCode ?? getVersionCode(),
             appVersionName: config.versionName ?? getVersionName(),
             bundleId: getCurrentBundleId(),
             channelName: options.getChannel() ?? getChannel(),
@@ -390,7 +409,14 @@ public final class LiveUpdateApp {
 
     private func buildDownloadProgressCallback(bundleId: String) -> (Progress) -> Void {
         return { progress in
-            let event = DownloadBundleProgressEvent(bundleId: bundleId, downloadedBytes: progress.completedUnitCount, totalBytes: progress.totalUnitCount)
+            let downloadedBytes = progress.completedUnitCount
+            let totalBytes = progress.totalUnitCount
+            // The progress cannot be computed without a positive total
+            guard totalBytes > 0 else {
+                return
+            }
+            self.downloadBundleProgressListener?(downloadedBytes, totalBytes)
+            let event = DownloadBundleProgressEvent(bundleId: bundleId, downloadedBytes: downloadedBytes, totalBytes: totalBytes)
             self.delegate?.handleDownloadBundleProgress(event)
         }
     }
@@ -399,12 +425,19 @@ public final class LiveUpdateApp {
         return Self.downloadsDirectoryUrl
     }
 
-    /// - Returns: The configured version name, or else the version name and version code of the native app.
+    /// - Returns: The configured version name and version code, each only if it is set.
+    ///   If none is set, the version name and version code of the native app.
     private func buildNativeVersion() -> String {
-        if let versionName = config.versionName {
+        switch (config.versionName, config.versionCode) {
+        case (nil, nil):
+            return "\(getVersionName()) (\(getVersionCode()))"
+        case let (versionName?, nil):
             return versionName
+        case let (nil, versionCode?):
+            return "(\(versionCode))"
+        case let (versionName?, versionCode?):
+            return "\(versionName) (\(versionCode))"
         }
-        return "\(getVersionName()) (\(getVersionCode()))"
     }
 
     private func buildUrl(_ text: String) throws -> URL {
