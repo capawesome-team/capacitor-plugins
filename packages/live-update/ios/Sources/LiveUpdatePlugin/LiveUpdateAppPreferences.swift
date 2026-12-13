@@ -5,6 +5,8 @@ import Capacitor
 /// All objects of the same name share it.
 class LiveUpdateAppPreferences {
     private static let keyPrefix = "capawesome_capacitor_live_update_apps_" // NEVER CHANGE! Records on devices are stored under this key.
+    /// Guards every change of a record: apps of the same name can change their record on several threads at the same time.
+    private static let lock = NSLock()
 
     private let key: String
     private let userDefaults: UserDefaults
@@ -49,47 +51,47 @@ class LiveUpdateAppPreferences {
 
     /// Removes the pending failure only if it is still the given one. A failure that was recorded since then is kept.
     func removeReportedFailure(_ failure: UpdateFailure) {
-        var record = getRecord()
-        guard record.pendingFailure == failure else {
-            return
+        updateRecord { record in
+            guard record.pendingFailure == failure else {
+                return
+            }
+            record.pendingFailure = nil
         }
-        record.pendingFailure = nil
-        trySetRecord(record)
     }
 
     /// Forgets the bundle if it was synced on another native version, because the bundle was built for that version.
     func resetBundleIdIfNativeVersionChanged(nativeVersion: String) {
-        var record = getRecord()
-        guard record.nativeVersion != nativeVersion else {
-            return
+        updateRecord { record in
+            guard record.nativeVersion != nativeVersion else {
+                return
+            }
+            record.bundleId = nil
+            record.nativeVersion = nativeVersion
         }
-        record.bundleId = nil
-        record.nativeVersion = nativeVersion
-        trySetRecord(record)
     }
 
     func setBlockedBundleIds(_ bundleIds: [String]) {
-        var record = getRecord()
-        record.blockedBundleIds = bundleIds
-        trySetRecord(record)
+        updateRecord { record in
+            record.blockedBundleIds = bundleIds
+        }
     }
 
     func setBundleId(_ bundleId: String?) {
-        var record = getRecord()
-        record.bundleId = bundleId
-        trySetRecord(record)
+        updateRecord { record in
+            record.bundleId = bundleId
+        }
     }
 
     func setPreviousBundleId(_ bundleId: String?) {
-        var record = getRecord()
-        record.previousBundleId = bundleId
-        trySetRecord(record)
+        updateRecord { record in
+            record.previousBundleId = bundleId
+        }
     }
 
     func trySetPendingFailure(_ failure: UpdateFailure) {
-        var record = getRecord()
-        record.pendingFailure = failure
-        trySetRecord(record)
+        updateRecord { record in
+            record.pendingFailure = failure
+        }
     }
 
     /// - Returns: An empty record if none is stored or the stored one cannot be read.
@@ -110,7 +112,21 @@ class LiveUpdateAppPreferences {
         }
     }
 
-    private struct Record: Codable {
+    /// Reads, changes and writes the record in one step. It writes nothing if the change left the record as it was.
+    /// NEVER call a function that changes the record inside `change`, because the lock is not reentrant.
+    private func updateRecord(_ change: (inout Record) -> Void) {
+        Self.lock.lock()
+        defer { Self.lock.unlock() }
+        let storedRecord = getRecord()
+        var record = storedRecord
+        change(&record)
+        guard record != storedRecord else {
+            return
+        }
+        trySetRecord(record)
+    }
+
+    private struct Record: Codable, Equatable {
         static let currentVersion = 1
 
         var blockedBundleIds: [String]?

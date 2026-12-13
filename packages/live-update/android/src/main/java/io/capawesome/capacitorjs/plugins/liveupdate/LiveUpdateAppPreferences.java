@@ -21,6 +21,9 @@ class LiveUpdateAppPreferences {
 
     static final String SHARED_PREFERENCES_NAME = "capawesome_capacitor_live_update_apps"; // NEVER CHANGE
 
+    /** Makes every change of a record one step, also across objects with the same name on other threads. */
+    private static final Object lock = new Object();
+
     private final String blockedBundleIdsKey = "blockedBundleIds"; // NEVER CHANGE
     private final int blockedBundleIdsLimit = 100;
     private final String bundleIdKey = "bundleId"; // NEVER CHANGE
@@ -99,22 +102,26 @@ class LiveUpdateAppPreferences {
      * Removes the pending failure only if it is still the reported one, so a failure recorded in the meantime is kept.
      */
     void removeReportedFailure(@NonNull UpdateFailure failure) {
-        if (!failure.equals(getPendingFailure())) {
-            return;
+        synchronized (lock) {
+            if (!failure.equals(getPendingFailure())) {
+                return;
+            }
+            trySetField(pendingFailureKey, null);
         }
-        trySetField(pendingFailureKey, null);
     }
 
     /**
      * Forgets the bundle if it was synced on another native version, because the bundle was built for that version.
      */
     void resetBundleIdIfNativeVersionChanged(@NonNull String nativeVersion) {
-        if (nativeVersion.equals(getRecord().optString(nativeVersionKey, null))) {
-            return;
+        synchronized (lock) {
+            if (nativeVersion.equals(getRecord().optString(nativeVersionKey, null))) {
+                return;
+            }
+            // ALWAYS remove the bundle ID first, so an interrupted reset is done again at the next start.
+            setBundleId(null);
+            trySetField(nativeVersionKey, nativeVersion);
         }
-        // ALWAYS remove the bundle ID first, so an interrupted reset is done again at the next start.
-        setBundleId(null);
-        trySetField(nativeVersionKey, nativeVersion);
     }
 
     /**
@@ -161,14 +168,15 @@ class LiveUpdateAppPreferences {
      * Sets one field and keeps the other fields of the record. A `null` value removes the field.
      */
     private void trySetField(@NonNull String key, @Nullable Object value) {
-        JSONObject record = getRecord();
         try {
-            record.put(key, value);
-            record.put(versionKey, version);
+            synchronized (lock) {
+                JSONObject record = getRecord();
+                record.put(key, value);
+                record.put(versionKey, version);
+                sharedPreferences.edit().putString(name, record.toString()).apply();
+            }
         } catch (JSONException exception) {
             Logger.warn(LiveUpdatePlugin.TAG, "Failed to save the state of the app: " + exception.getMessage());
-            return;
         }
-        sharedPreferences.edit().putString(name, record.toString()).apply();
     }
 }
