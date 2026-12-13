@@ -3,7 +3,7 @@ import Foundation
 enum LibsqlError: Error {
     case connectionIdMissing
     case statementMissing
-    case tableNameNotRecognized
+    case columnCountNotFound
     case transactionIdMissing
     case connectionNotFound
     case databaseNotFound
@@ -17,7 +17,7 @@ enum LibsqlError: Error {
             return nil
         case .statementMissing:
             return nil
-        case .tableNameNotRecognized:
+        case .columnCountNotFound:
             return nil
         case .transactionIdMissing:
             return nil
@@ -42,8 +42,8 @@ extension LibsqlError: LocalizedError {
             return NSLocalizedString("connectionId must be provided.", comment: "connectionIdMissing")
         case .statementMissing:
             return NSLocalizedString("statement must be provided.", comment: "statementMissing")
-        case .tableNameNotRecognized:
-            return NSLocalizedString("Table name not recognized.", comment: "tableNameNotRecognized")
+        case .columnCountNotFound:
+            return NSLocalizedString("Column count not found.", comment: "columnCountNotFound")
         case .transactionIdMissing:
             return NSLocalizedString("transactionId must be provided.", comment: "transactionIdMissing")
         case .connectionNotFound:
