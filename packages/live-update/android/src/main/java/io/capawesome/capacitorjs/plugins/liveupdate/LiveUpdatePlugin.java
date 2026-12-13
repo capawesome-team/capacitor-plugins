@@ -46,8 +46,8 @@ public class LiveUpdatePlugin extends Plugin {
     public static final String TAG = "LiveUpdate";
     public static final String VERSION = "8.10.0";
     public static final String SHARED_PREFERENCES_NAME = "CapawesomeLiveUpdate"; // DO NOT CHANGE
+    public static final String ERROR_APP_ID_INVALID = "appId must be a UUID.";
     public static final String ERROR_APP_ID_MISSING = "appId must be configured.";
-    public static final String ERROR_BUNDLE_DIRECTORY_NOT_FOUND = "Bundle directory could not be resolved.";
     public static final String ERROR_BUNDLE_ID_MISSING = "bundleId must be provided.";
     public static final String ERROR_BUNDLE_INDEX_HTML_MISSING = "The bundle does not contain an index.html file.";
     public static final String ERROR_BUNDLE_MOVE_FAILED = "Bundle could not be moved.";

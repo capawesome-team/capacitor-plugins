@@ -1,9 +1,9 @@
 import Foundation
 
 public enum CustomError: Error {
+    case appIdInvalid
     case appIdMissing
     case bundleAlreadyExists
-    case bundleDirectoryNotFound
     case bundleIdMissing
     case bundleIndexHtmlMissing
     case bundleNotFound
@@ -43,12 +43,12 @@ public enum CustomError: Error {
 extension CustomError: LocalizedError {
     public var errorDescription: String? {
         switch self {
+        case .appIdInvalid:
+            return NSLocalizedString("appId must be a UUID.", comment: "appIdInvalid")
         case .appIdMissing:
             return NSLocalizedString("appId must be configured.", comment: "appIdMissing")
         case .bundleAlreadyExists:
             return NSLocalizedString("bundle already exists.", comment: "bundleAlreadyExists")
-        case .bundleDirectoryNotFound:
-            return NSLocalizedString("Bundle directory could not be resolved.", comment: "bundleDirectoryNotFound")
         case .bundleIdMissing:
             return NSLocalizedString("bundleId must be provided.", comment: "bundleIdMissing")
         case .bundleIndexHtmlMissing:

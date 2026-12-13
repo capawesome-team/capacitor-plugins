@@ -76,7 +76,7 @@ class ProtocolTestCasesTest {
             val body = if (case.has("rawBody")) case.getString("rawBody") else case.get("body").toString()
             val bundle = CreateCheckResponse.parse(case.getInt("statusCode"), case.optStringOrNull("retryAfter"), body).bundle!!
 
-            val options = DownloadBundleOptions(bundle, "test-app")
+            val options = DownloadBundleOptions(bundle)
 
             assertEquals(expectedBundle.optStringOrNull("url") ?: expectedBundle.optStringOrNull("legacyUrl"), options.url)
         }

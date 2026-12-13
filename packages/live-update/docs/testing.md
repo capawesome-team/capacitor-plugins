@@ -28,7 +28,7 @@ The following test cases should be covered when testing the plugin:
 - [ ] Verify that a self-hosted bundle is installed from its registered address.
 - [ ] Verify that a manifest with a file path outside of the bundle is rejected.
 - [ ] Verify that `downloadBundle()`, `setNextBundle()` and `sync()` reject with the error codes `BUNDLE_ALREADY_EXISTS`, `BUNDLE_NOT_FOUND` and `SYNC_IN_PROGRESS`, and that `downloadLatestBundle()` rejects with `SYNC_IN_PROGRESS` while a sync is in progress.
-- [ ] Verify that an app that is updated from the last release keeps its device ID, its current bundle, its channel and its custom ID.
+- [ ] Verify that an app that is updated from the last release keeps its device ID, its current bundle, its next bundle, its blocked bundles, its channel and its custom ID.
 
 ## Electron
 
@@ -49,29 +49,57 @@ The Electron platform has its own engine, its own storage and its own rollback a
 
 ## Provider mode
 
-In provider mode, an Ionic Portals host constructs `LiveUpdateIonicManager` directly and calls `sync()` on it. There is no Capacitor bridge and no JavaScript API. The manager keeps its own state per app ID and channel, so these cases need their own run:
+In provider mode, an Ionic Portals host constructs `LiveUpdateIonicManager` directly and calls `sync()` on it. There is no Capacitor bridge and no JavaScript API. The manager is a thin layer on `LiveUpdateApp` and keeps its bundles and its state per app ID, so these cases need their own run:
 
 - [ ] Verify that `sync()` installs the bundle of the channel and returns its metadata.
 - [ ] Verify that a second `sync()` without a new bundle returns no update and no error.
 - [ ] Verify that the latest app directory is restored after a restart without a sync.
-- [ ] Verify that a newer bundle replaces the current one and the old bundle is deleted when the manager is constructed again.
-- [ ] Verify that a native app update (new version code) forgets the latest app directory and deletes the old bundle.
-- [ ] Verify that two concurrent syncs for the same app ID and channel download the bundle once and do not fail.
+- [ ] Verify that a newer bundle replaces the current one and the old bundle is deleted at the next start of the app.
+- [ ] Verify that a native app update (new version code or new version name) forgets the latest app directory and deletes the old bundle.
+- [ ] Verify that a manager with `versionName` or `versionCode` keeps its bundle after a native app update and forgets it when the value changes.
+- [ ] Verify that two concurrent syncs for the same app ID download the bundle once and do not fail.
 - [ ] Verify that `sync()` fails with an error when the device is offline.
 - [ ] Verify that `sync()` fails with an error for an unknown app ID.
 - [ ] Verify that `sync()` installs a bundle whose check answer has no URL template.
-- [ ] Verify that a host that is updated from the last release of the plugin still compiles, keeps its latest app directory and reports no update on the next `sync()`.
+- [ ] Verify that a manager without `channel` that the host constructs itself uses the native channel configuration, and that a value set via `setChannel()` has no effect on it.
+- [ ] Verify that `getBundles()`, `deleteBundle()` and `ready()` with `autoDeleteBundles` do not reach the bundles of a manager.
+- [ ] Verify that a host that is updated from the last release of the plugin still compiles, keeps its latest app directory and reports no update on the next `sync()`. This holds from version 9 on.
+- [ ] Verify that a host that is updated from version 8 of the plugin still compiles, serves the seed content once, downloads its bundle again with the next `sync()`, and no longer holds the bundles that version 8 stored for the manager.
 - [ ] Verify that a signed bundle installs with the correct `publicKey`, and that an unsigned bundle or a wrong `publicKey` fails with a signature error and keeps the current bundle.
 
 Two apps cover these cases:
 
 - `example-ionic-provider` is a plain Capacitor app with a small test plugin. Its form takes an app ID and a channel and offers the buttons `Is Provider Available?`, `Get Latest App Directory` and `Sync Manager`. Use it for every case except code signing, because the form has no `publicKey` field.
-- The [`ionic-portals-ecommerce-demo`](https://github.com/capawesome-team/ionic-portals-ecommerce-demo) repository is a real Portals host. It syncs each portal on launch, so a bundle shows up on the second launch. Use it for code signing (set `publicKey` in the manager configuration) and for the shared bundle of portals with the same app ID and channel.
+- The [`ionic-portals-ecommerce-demo`](https://github.com/capawesome-team/ionic-portals-ecommerce-demo) repository is a real Portals host. It syncs each portal on launch, so a bundle shows up on the second launch. Use it for code signing (set `publicKey` in the manager configuration) and for the shared bundle of portals with the same app ID.
 
 Check the result on each platform:
 
-- iOS: launch with `xcrun simctl launch --console-pty <udid> <bundle id>` to see the sync result lines. Bundles live in `Library/NoCloud/ionic_built_snapshots` of the app container, the pointers in the app's user defaults under `CapawesomeLiveUpdateIonicProvider`.
-- Android: filter logcat with the tag `LiveUpdate`. Bundles live in `files/_capacitor_live_update_bundles`, the pointers in `shared_prefs/CapawesomeLiveUpdateIonicProvider.xml` (read both with `adb shell run-as <package>`).
+- iOS: launch with `xcrun simctl launch --console-pty <udid> <bundle id>` to see the sync result lines. Bundles live in `Library/NoCloud/capawesome_capacitor_live_update_apps/<app ID>` of the app container, the state in the app's user defaults under `capawesome_capacitor_live_update_apps_<app ID>`.
+- Android: filter logcat with the tag `LiveUpdate`. Bundles live in `files/capawesome_capacitor_live_update_apps/<app ID>`, the state in `shared_prefs/capawesome_capacitor_live_update_apps.xml` (read both with `adb shell run-as <package>`).
 - Take screenshots with Maestro to confirm which bundle a portal shows.
 
-The `test-live-update` skill in `.claude/skills/test-live-update` runs these cases with Maestro on the iOS simulator and the Android emulator. Electron is Part E of the skill and runs without Maestro. Provider mode is Part P.
+## Native API
+
+The native class `LiveUpdateApp` updates another web app in the same native app. It has its own bundles and its own state per app ID, next to the JavaScript API. These cases need their own run:
+
+- [ ] Verify that `sync()` installs the bundle of the channel into the folder of the app ID and returns its bundle ID and its custom properties.
+- [ ] Verify that a second `sync()` without a new bundle returns no bundle and no error.
+- [ ] Verify that the bundle directory is restored after a restart without a sync.
+- [ ] Verify that a newer bundle replaces the current one and the old bundle is deleted at the next start of the app.
+- [ ] Verify that `fetchLatestBundle()` returns the latest bundle with its custom properties and downloads nothing.
+- [ ] Verify that two app IDs side by side keep their own bundle and their own state.
+- [ ] Verify that the JavaScript API keeps its own current bundle next to a `LiveUpdateApp`, and that `getBundles()`, `deleteBundle()` and `ready()` with `autoDeleteBundles` do not reach the bundles of a `LiveUpdateApp`.
+- [ ] Verify that a native app update (new version code or new version name) forgets the bundle and deletes it.
+- [ ] Verify that with `versionName` or `versionCode` the update check sends this value in place of the value of the native app, the bundle survives a native app update, and the bundle is forgotten when the value changes.
+- [ ] Verify that `sync()` works in an app that has no `LiveUpdate` configuration, and that the plugin does nothing else in such an app.
+- [ ] Verify that an app ID that is not a UUID is rejected.
+- [ ] Verify that a failed download is reported with the next update check of the same app ID.
+- [ ] Verify that `rollback(...)` blocks the given bundle and leaves the app without a bundle, that a later `sync()` does not install this bundle again, and that the next update check reports it as failed.
+- [ ] Verify that `rollback(...)` with the ID of another bundle than the one in use does not block the bundle in use, and that the next `sync()` uses that bundle again without a download.
+- [ ] Verify that the download progress listener is called during a `sync()` that downloads a bundle, and not for a bundle that is already on the device.
+- [ ] Verify that `fetchLatestBundle()` and `sync()` return the custom properties of the bundle.
+- [ ] Verify that another Capacitor plugin can use `LiveUpdateApp` with the setup of the [guide](./native-api.md#use-it-in-your-own-plugin).
+
+The `example-native-api` app covers these cases. It is a plain Capacitor app with a small test plugin. Its form takes an app ID, a channel, a version name and a version code and offers one button per function of `LiveUpdateApp`. Bundles and state live in the same places as in provider mode.
+
+The `test-live-update` skill in `.claude/skills/test-live-update` runs these cases with Maestro on the iOS simulator and the Android emulator. Electron is Part E of the skill and runs without Maestro. Provider mode is Part P. The native API is Part N.

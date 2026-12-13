@@ -3,74 +3,50 @@ package io.capawesome.capacitorjs.plugins.liveupdate.providers.ionic
 import android.content.Context
 import com.getcapacitor.Logger
 import io.capawesome.capacitorjs.plugins.liveupdate.LiveUpdate
+import io.capawesome.capacitorjs.plugins.liveupdate.LiveUpdateApp
+import io.capawesome.capacitorjs.plugins.liveupdate.LiveUpdateAppConfig
 import io.capawesome.capacitorjs.plugins.liveupdate.LiveUpdateConfig
 import io.capawesome.capacitorjs.plugins.liveupdate.LiveUpdatePlugin
-import io.capawesome.capacitorjs.plugins.liveupdate.classes.api.CreateCheckResponse
-import io.capawesome.capacitorjs.plugins.liveupdate.classes.api.CreateCheckResponseBundle
-import io.capawesome.capacitorjs.plugins.liveupdate.classes.options.DownloadBundleOptions
-import io.capawesome.capacitorjs.plugins.liveupdate.classes.options.FetchLatestBundleOptions
-import io.capawesome.capacitorjs.plugins.liveupdate.enums.CheckResult
-import io.capawesome.capacitorjs.plugins.liveupdate.interfaces.EmptyCallback
+import io.capawesome.capacitorjs.plugins.liveupdate.classes.results.SyncResult
 import io.capawesome.capacitorjs.plugins.liveupdate.interfaces.NonEmptyCallback
 import io.ionic.liveupdateprovider.MetadataSyncResult
 import io.ionic.liveupdateprovider.ProviderError
 import io.ionic.liveupdateprovider.ProviderManager
 import io.ionic.liveupdateprovider.ProviderSyncResult
 import java.io.File
-import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.coroutines.suspendCoroutine
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Deferred
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.async
 import org.json.JSONObject
 
 /**
  * Ionic Live Update Provider manager backed by the Capawesome live update plugin.
  *
- * Each manager persists its active bundle scoped by its resolved app ID and channel, so that
- * multiple shells (Portals or Federated Capacitor apps) do not collide with each other or with
- * the standalone plugin's `currentBundleId` / `nextBundleId` state.
+ * The manager is a thin adapter around one [LiveUpdateApp]. The app keeps its bundles in its own folder
+ * and its state per app ID, so a portal never touches the state of the main web app. All managers with
+ * the same app ID share the same bundle.
  *
  * Provider configuration keys (V1):
- * - `appId` (optional) — Capawesome Cloud app UUID; falls back to plugin config, required in either
- * - `channel` (optional) — channel to sync; falls back to plugin config
- * - `publicKey`, `serverDomain`, `httpTimeout` (optional) — same as the plugin config; only
- *   applied by the headless constructor, otherwise the running plugin's config is used
+ * - `appId`: Capawesome Cloud app UUID. Falls back to the given [LiveUpdate]. Required in either.
+ * - `channel` (optional): channel to sync. Falls back to the channel of the given [LiveUpdate], or else to
+ *   the native channel of the host app.
+ * - `publicKey`, `serverDomain`, `httpTimeout` (optional): same as the plugin config. Fall back to the
+ *   config of the given [LiveUpdate].
+ * - `versionCode` (optional): replaces the version code of the host app in every check. A new value
+ *   resets the bundle of the app.
+ * - `versionName` (optional): replaces the version name of the host app in every check. A new value
+ *   resets the bundle of the app.
  */
-class LiveUpdateIonicManager
-@Throws(ProviderError.InvalidConfiguration::class)
-constructor(context: Context, configuration: Map<String, *>, private val liveUpdate: LiveUpdate) : ProviderManager {
-
-    /**
-     * Creates a manager without a running Capacitor plugin, e.g. for Ionic Portals hosts
-     * that construct the manager directly and attach it to a Portal via
-     * `setLiveUpdateProviderManager(...)`. Uses a headless [LiveUpdate] instance configured
-     * via the configuration map.
-     */
-    @Throws(ProviderError.InvalidConfiguration::class)
-    constructor(
-        context: Context,
-        configuration: Map<String, *>
-    ) : this(context, configuration, LiveUpdate(createLiveUpdateConfig(configuration), context.applicationContext))
+class LiveUpdateIonicManager : ProviderManager {
 
     companion object {
-        /**
-         * Downloads in flight per bundle ID, shared by all managers, so that concurrent syncs
-         * download the same bundle only once.
-         */
-        private val bundleDownloads = ConcurrentHashMap<String, Deferred<Unit>>()
-        private val bundleDownloadScope = CoroutineScope(SupervisorJob())
-
         @Throws(ProviderError.InvalidConfiguration::class)
-        private fun createLiveUpdateConfig(configuration: Map<String, *>): LiveUpdateConfig {
-            val config = LiveUpdateConfig()
-            getOptionalValue<String>(configuration, "publicKey")?.let { config.publicKey = it }
-            getOptionalValue<String>(configuration, "serverDomain")?.let { config.serverDomain = it }
-            getOptionalValue<Number>(configuration, "httpTimeout")?.let { config.httpTimeout = it.toInt() }
-            return config
+        private fun createLiveUpdateApp(context: Context, config: LiveUpdateAppConfig): LiveUpdateApp {
+            try {
+                return LiveUpdateApp(context.applicationContext, config)
+            } catch (exception: Exception) {
+                throw ProviderError.InvalidConfiguration(exception.message ?: LiveUpdatePlugin.ERROR_UNKNOWN_ERROR, exception)
+            }
         }
 
         @Throws(ProviderError.InvalidConfiguration::class)
@@ -78,61 +54,85 @@ constructor(context: Context, configuration: Map<String, *>, private val liveUpd
             val value = configuration[key] ?: return null
             return value as? T ?: throw ProviderError.InvalidConfiguration("$key has an invalid type.")
         }
+
+        @Throws(ProviderError.InvalidConfiguration::class)
+        private fun requireAppId(appId: String?): String {
+            if (appId.isNullOrEmpty()) {
+                throw ProviderError.InvalidConfiguration(LiveUpdatePlugin.ERROR_APP_ID_MISSING)
+            }
+            return appId
+        }
+
+        /**
+         * Deletes the bundles that older versions of this manager stored in the bundles folder of the main
+         * web app, unless the main web app uses them.
+         */
+        private fun tryDeleteLegacyBundles(context: Context, appId: String, tryDeleteUnusedBundle: (bundleId: String) -> Unit) {
+            val sharedPreferences =
+                context.applicationContext.getSharedPreferences(LiveUpdateIonicPreferences.SHARED_PREFERENCES_NAME, Context.MODE_PRIVATE)
+            val preferences = LiveUpdateIonicPreferences(sharedPreferences, appId)
+            try {
+                preferences.getLegacyBundleIds().forEach { tryDeleteUnusedBundle(it) }
+                preferences.removeLegacyBundleIds()
+            } catch (exception: Exception) {
+                Logger.warn(LiveUpdatePlugin.TAG, "Failed to delete the bundles of older versions: ${exception.message}")
+            }
+        }
     }
 
-    override var latestAppDirectory: File? = null
-        private set
+    override val latestAppDirectory: File?
+        get() = app.bundleDirectory
 
-    private val appId: String
+    private val app: LiveUpdateApp
     private val channel: String?
-    private val preferences: LiveUpdateIonicPreferences
-    private val versionCode: String = liveUpdate.versionCodeAsString
-    private var syncedBundleId: String? = null
 
-    init {
-        val resolvedAppId = configuration["appId"] as? String ?: liveUpdate.appId
-        if (resolvedAppId.isNullOrEmpty()) {
-            throw ProviderError.InvalidConfiguration(LiveUpdatePlugin.ERROR_APP_ID_MISSING)
-        }
-        appId = resolvedAppId
+    @Throws(ProviderError.InvalidConfiguration::class)
+    constructor(context: Context, configuration: Map<String, *>, liveUpdate: LiveUpdate) {
+        val appId = requireAppId(configuration["appId"] as? String ?: liveUpdate.appId)
         channel = configuration["channel"] as? String ?: liveUpdate.channel
-        val stateKey = if (channel.isNullOrEmpty()) appId else "$appId.$channel"
-        val sharedPreferences =
-            context.applicationContext.getSharedPreferences(LiveUpdateIonicPreferences.SHARED_PREFERENCES_NAME, Context.MODE_PRIVATE)
-        preferences = LiveUpdateIonicPreferences(sharedPreferences, stateKey)
-        preferences.resetLastSyncedBundleIdIfVersionChanged(versionCode)
-        restoreSyncedBundle()
-        deleteSupersededBundles()
+        app = createLiveUpdateApp(context, buildAppConfig(configuration = configuration, appId = appId, channel = channel, fallbackConfig = liveUpdate.config))
+        tryDeleteLegacyBundles(context, appId) { liveUpdate.tryDeleteUnusedBundle(it) }
+    }
+
+    /**
+     * Creates a manager without a running Capacitor plugin, e.g. for Ionic Portals hosts
+     * that construct the manager directly and attach it to a Portal via
+     * `setLiveUpdateProviderManager(...)`. All values come from the configuration map. Only the channel
+     * falls back to the native channel of the host app.
+     */
+    @Throws(ProviderError.InvalidConfiguration::class)
+    constructor(context: Context, configuration: Map<String, *>) {
+        val appId = requireAppId(configuration["appId"] as? String)
+        channel = configuration["channel"] as? String ?: LiveUpdate.getNativeChannel(context)
+        app = createLiveUpdateApp(context, buildAppConfig(configuration = configuration, appId = appId, channel = channel, fallbackConfig = LiveUpdateConfig()))
+        tryDeleteLegacyBundles(context, appId) { LiveUpdateApp.tryDeleteUnusedMainBundle(context, it) }
     }
 
     override suspend fun sync(): ProviderSyncResult? {
         try {
-            val response = fetchCheck()
-            val bundle = response.bundle
-
-            // No update available; nothing to report.
-            if (response.result != CheckResult.AVAILABLE || bundle == null || bundle.id == syncedBundleId) {
-                return null
-            }
-
-            // Use the bundle on disk, or download it (or wait for a running download of the same bundle).
-            val bundleId = bundle.id
-            val directory = liveUpdate.getBundleDirectory(bundleId) ?: run {
-                downloadBundleOnce(bundle)
-                liveUpdate.getBundleDirectory(bundleId) ?: throw Exception(LiveUpdatePlugin.ERROR_BUNDLE_DIRECTORY_NOT_FOUND)
-            }
-            applySyncedBundle(bundleId, directory)
-            return MetadataSyncResult(buildMetadata(bundleId, bundle.customProperties))
+            val result = syncApp()
+            val bundleId = result.nextBundleId ?: return null
+            return MetadataSyncResult(buildMetadata(bundleId, result.customProperties))
         } catch (exception: Exception) {
             Logger.error(LiveUpdatePlugin.TAG, "Ionic provider sync failed: ${exception.message}", exception)
             throw exception
         }
     }
 
-    private fun applySyncedBundle(bundleId: String, directory: File) {
-        syncedBundleId = bundleId
-        latestAppDirectory = directory
-        preferences.setLastSyncedBundleId(bundleId, versionCode)
+    /**
+     * A value that the configuration map does not set falls back to the given config. Only `versionCode`
+     * and `versionName` come from the map alone.
+     */
+    @Throws(ProviderError.InvalidConfiguration::class)
+    private fun buildAppConfig(configuration: Map<String, *>, appId: String, channel: String?, fallbackConfig: LiveUpdateConfig): LiveUpdateAppConfig {
+        val config = LiveUpdateAppConfig(appId)
+        channel?.let { config.setChannel(it) }
+        (getOptionalValue<String>(configuration, "publicKey") ?: fallbackConfig.publicKey)?.let { config.setPublicKey(it) }
+        (getOptionalValue<String>(configuration, "serverDomain") ?: fallbackConfig.serverDomain)?.let { config.setServerDomain(it) }
+        config.setHttpTimeout(getOptionalValue<Number>(configuration, "httpTimeout")?.toInt() ?: fallbackConfig.httpTimeout)
+        getOptionalValue<String>(configuration, "versionCode")?.let { config.setVersionCode(it) }
+        getOptionalValue<String>(configuration, "versionName")?.let { config.setVersionName(it) }
+        return config
     }
 
     private fun buildMetadata(bundleId: String, customProperties: JSONObject?): Map<String, Any> {
@@ -145,59 +145,6 @@ constructor(context: Context, configuration: Map<String, *>, private val liveUpd
             }
         }
         return metadata
-    }
-
-    /**
-     * Deletes the bundles this manager no longer points at, unless another manager or the
-     * plugin still uses them. Never runs right after a sync, because a visible portal may
-     * still serve the previous bundle.
-     */
-    private fun deleteSupersededBundles() {
-        val supersededBundleIds = preferences.getSupersededBundleIds()
-        if (supersededBundleIds.isEmpty()) {
-            return
-        }
-        val referencedBundleIds = preferences.getLastSyncedBundleIdsOfAllManagers()
-        val deletedBundleIds = supersededBundleIds
-            .filter { it !in referencedBundleIds && liveUpdate.tryDeleteUnusedBundle(it) }
-            .toSet()
-        preferences.removeSupersededBundleIds(deletedBundleIds)
-    }
-
-    private suspend fun downloadBundle(bundle: CreateCheckResponseBundle) {
-        val options = DownloadBundleOptions(bundle, appId)
-        suspendCoroutine { continuation ->
-            liveUpdate.downloadBundle(
-                options,
-                object : EmptyCallback {
-                    override fun success() = continuation.resume(Unit)
-
-                    override fun error(exception: Exception) = continuation.resumeWithException(exception)
-                }
-            )
-        }
-    }
-
-    private suspend fun downloadBundleOnce(bundle: CreateCheckResponseBundle) {
-        val download = bundleDownloads.computeIfAbsent(bundle.id) {
-            bundleDownloadScope.async { downloadBundle(bundle) }
-        }
-        try {
-            download.await()
-        } finally {
-            bundleDownloads.remove(bundle.id, download)
-        }
-    }
-
-    private suspend fun fetchCheck(): CreateCheckResponse = suspendCoroutine { continuation ->
-        liveUpdate.fetchCheck(
-            FetchLatestBundleOptions(appId, syncedBundleId, channel),
-            object : NonEmptyCallback<CreateCheckResponse> {
-                override fun success(result: CreateCheckResponse) = continuation.resume(result)
-
-                override fun error(exception: Exception) = continuation.resumeWithException(exception)
-            }
-        )
     }
 
     private fun jsonObjectToMap(jsonObject: JSONObject): Map<String, Any> {
@@ -213,14 +160,13 @@ constructor(context: Context, configuration: Map<String, *>, private val liveUpd
         return map
     }
 
-    /**
-     * Restores the last synced bundle, if it is still on disk, so the host can load it offline
-     * and the next sync reports it as the bundle in use.
-     */
-    private fun restoreSyncedBundle() {
-        val bundleId = preferences.getLastSyncedBundleId() ?: return
-        val directory = liveUpdate.getBundleDirectory(bundleId) ?: return
-        syncedBundleId = bundleId
-        latestAppDirectory = directory
+    private suspend fun syncApp(): SyncResult = suspendCoroutine { continuation ->
+        app.sync(
+            object : NonEmptyCallback<SyncResult> {
+                override fun success(result: SyncResult) = continuation.resume(result)
+
+                override fun error(exception: Exception) = continuation.resumeWithException(exception)
+            }
+        )
     }
 }

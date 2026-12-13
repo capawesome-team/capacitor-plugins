@@ -2,7 +2,6 @@ import Foundation
 import Capacitor
 
 @objc public class DownloadBundleOptions: NSObject {
-    private var appId: String?
     private var artifactType: ArtifactType
     private var bundleId: String
     private var checksum: String?
@@ -17,7 +16,6 @@ import Capacitor
     }
 
     init(artifactType: ArtifactType, bundleId: String, checksum: String?, signature: String?, url: String) {
-        self.appId = nil
         self.artifactType = artifactType
         self.bundleId = bundleId
         self.checksum = checksum
@@ -27,10 +25,7 @@ import Capacitor
     }
 
     /// The plain address of the download is `url`, or else `legacyUrl`.
-    ///
-    /// - Parameter appId: The app whose failure is recorded.
-    init(bundle: CreateCheckResponse.Bundle, appId: String) {
-        self.appId = appId
+    init(bundle: CreateCheckResponse.Bundle) {
         self.artifactType = bundle.artifactType
         self.bundleId = bundle.id
         self.checksum = bundle.checksum
@@ -38,11 +33,6 @@ import Capacitor
         // The parser keeps only a bundle with `url` or `legacyUrl`.
         self.url = bundle.url ?? bundle.legacyUrl ?? ""
         self.urlTemplate = bundle.urlTemplate
-    }
-
-    /// - Returns: The app whose failure is recorded, or `nil` for the app of the plugin.
-    func getAppId() -> String? {
-        return appId
     }
 
     func getArtifactType() -> ArtifactType {

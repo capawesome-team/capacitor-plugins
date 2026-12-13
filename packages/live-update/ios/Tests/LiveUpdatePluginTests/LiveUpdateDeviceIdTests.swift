@@ -15,26 +15,26 @@ class LiveUpdateDeviceIdTests: XCTestCase {
         let identifierForVendor = try XCTUnwrap(UIDevice.current.identifierForVendor?.uuidString.lowercased())
         preferences.setLastVersionCode("1")
 
-        XCTAssertEqual(getDeviceIdOfNewInstance(), identifierForVendor)
+        XCTAssertEqual(try getDeviceIdOfNewInstance(), identifierForVendor)
     }
 
     func testGetDeviceIdCreatesAndKeepsRandomIdOfNewInstallation() throws {
         let identifierForVendor = try XCTUnwrap(UIDevice.current.identifierForVendor?.uuidString.lowercased())
         preferences.setLastVersionCode(nil)
 
-        let deviceId = try XCTUnwrap(getDeviceIdOfNewInstance())
+        let deviceId = try getDeviceIdOfNewInstance()
 
         XCTAssertNotNil(UUID(uuidString: deviceId))
         XCTAssertEqual(deviceId, deviceId.lowercased())
         XCTAssertNotEqual(deviceId, identifierForVendor)
-        XCTAssertEqual(getDeviceIdOfNewInstance(), deviceId)
+        XCTAssertEqual(try getDeviceIdOfNewInstance(), deviceId)
     }
 
-    private func getDeviceIdOfNewInstance() -> String? {
+    private func getDeviceIdOfNewInstance() throws -> String {
         var deviceId: String?
-        LiveUpdate(config: LiveUpdateConfig()).getDeviceId { result, _ in
+        LiveUpdate(config: LiveUpdateConfig(), plugin: LiveUpdatePlugin()).getDeviceId { result, _ in
             deviceId = (result as? GetDeviceIdResult)?.deviceId
         }
-        return deviceId
+        return try XCTUnwrap(deviceId)
     }
 }

@@ -3,12 +3,10 @@ package io.capawesome.capacitorjs.plugins.liveupdate.providers.ionic
 import android.content.SharedPreferences
 
 /**
- * Persisted state of one provider manager, scoped by its state key (`<appId>` or `<appId>.<channel>`).
- *
- * All managers share the same [SharedPreferences] file, so a manager can see which bundles
- * the other managers still point at.
+ * The state that older versions stored per manager, under the state key `<appId>` or `<appId>.<channel>`.
+ * It is only read to delete the bundles of these versions.
  */
-class LiveUpdateIonicPreferences(private val sharedPreferences: SharedPreferences, stateKey: String) {
+class LiveUpdateIonicPreferences(private val sharedPreferences: SharedPreferences, private val appId: String) {
 
     companion object {
         const val SHARED_PREFERENCES_NAME = "CapawesomeLiveUpdateIonicProvider"
@@ -17,69 +15,28 @@ class LiveUpdateIonicPreferences(private val sharedPreferences: SharedPreference
         private const val SUPERSEDED_BUNDLE_IDS_PREFIX = "supersededBundleIds."
     }
 
-    private val lastSyncedBundleIdKey = LAST_SYNCED_BUNDLE_ID_PREFIX + stateKey
-    private val lastVersionCodeKey = LAST_VERSION_CODE_PREFIX + stateKey
-    private val supersededBundleIdsKey = SUPERSEDED_BUNDLE_IDS_PREFIX + stateKey
-
-    fun getLastSyncedBundleId(): String? = sharedPreferences.getString(lastSyncedBundleIdKey, null)
+    /**
+     * @return The last synced and the superseded bundle IDs of this app ID, with and without a channel.
+     */
+    fun getLegacyBundleIds(): Set<String> {
+        val lastSyncedBundleIds = getValuesOfAppId(LAST_SYNCED_BUNDLE_ID_PREFIX).filterIsInstance<String>()
+        val supersededBundleIds = getValuesOfAppId(SUPERSEDED_BUNDLE_IDS_PREFIX).filterIsInstance<Set<*>>().flatten().filterIsInstance<String>()
+        return (lastSyncedBundleIds + supersededBundleIds).toSet()
+    }
 
     /**
-     * @return The last synced bundle IDs of all managers.
+     * Removes every key of this app ID that older versions stored.
      */
-    fun getLastSyncedBundleIdsOfAllManagers(): Set<String> = sharedPreferences.all
-        .filterKeys { it.startsWith(LAST_SYNCED_BUNDLE_ID_PREFIX) }
-        .values
-        .filterIsInstance<String>()
-        .toSet()
-
-    /**
-     * @return The bundles this manager no longer points at and that may be deleted once unused.
-     */
-    fun getSupersededBundleIds(): Set<String> = sharedPreferences.getStringSet(supersededBundleIdsKey, null)?.toSet() ?: emptySet()
-
-    fun removeSupersededBundleIds(bundleIds: Set<String>) {
-        if (bundleIds.isEmpty()) {
-            return
-        }
-        val remainingBundleIds = getSupersededBundleIds() - bundleIds
+    fun removeLegacyBundleIds() {
+        val prefixes = listOf(LAST_SYNCED_BUNDLE_ID_PREFIX, LAST_VERSION_CODE_PREFIX, SUPERSEDED_BUNDLE_IDS_PREFIX)
         val editor = sharedPreferences.edit()
-        if (remainingBundleIds.isEmpty()) {
-            editor.remove(supersededBundleIdsKey)
-        } else {
-            editor.putStringSet(supersededBundleIdsKey, remainingBundleIds)
-        }
+        sharedPreferences.all.keys
+            .filter { key -> prefixes.any { prefix -> isKeyOfAppId(key = key, prefix = prefix) } }
+            .forEach { editor.remove(it) }
         editor.apply()
     }
 
-    /**
-     * Forgets the last synced bundle if it was synced on another app version code,
-     * because the bundle was built for that native version.
-     */
-    fun resetLastSyncedBundleIdIfVersionChanged(versionCode: String) {
-        val lastSyncedBundleId = getLastSyncedBundleId() ?: return
-        val lastVersionCode = sharedPreferences.getString(lastVersionCodeKey, null) ?: return
-        if (lastVersionCode == versionCode) {
-            return
-        }
-        sharedPreferences.edit()
-            .putStringSet(supersededBundleIdsKey, getSupersededBundleIds() + lastSyncedBundleId)
-            .remove(lastSyncedBundleIdKey)
-            .remove(lastVersionCodeKey)
-            .apply()
-    }
+    private fun getValuesOfAppId(prefix: String): Collection<Any?> = sharedPreferences.all.filterKeys { isKeyOfAppId(key = it, prefix = prefix) }.values
 
-    /**
-     * Points this manager at the given bundle, synced on the given app version code,
-     * and records the previous bundle as superseded.
-     */
-    fun setLastSyncedBundleId(bundleId: String, versionCode: String) {
-        val editor = sharedPreferences.edit()
-        val previousBundleId = getLastSyncedBundleId()
-        if (previousBundleId != null && previousBundleId != bundleId) {
-            editor.putStringSet(supersededBundleIdsKey, getSupersededBundleIds() + previousBundleId)
-        }
-        editor.putString(lastSyncedBundleIdKey, bundleId)
-            .putString(lastVersionCodeKey, versionCode)
-            .apply()
-    }
+    private fun isKeyOfAppId(key: String, prefix: String): Boolean = key == prefix + appId || key.startsWith("$prefix$appId.")
 }

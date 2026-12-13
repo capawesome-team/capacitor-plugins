@@ -2,10 +2,9 @@ import XCTest
 @testable import LiveUpdatePlugin
 
 class LiveUpdateIonicPreferencesTests: XCTestCase {
+    private let appId = "00000000-0000-0000-0000-000000000001"
+    private let otherAppId = "00000000-0000-0000-0000-000000000002"
     private let suiteName = "LiveUpdateIonicPreferencesTests"
-    private let lastSyncedBundleIdKey = "CapawesomeLiveUpdateIonicProvider.lastSyncedBundleId.app-1.production"
-    private let lastVersionCodeKey = "CapawesomeLiveUpdateIonicProvider.lastVersionCode.app-1.production"
-    private let supersededBundleIdsKey = "CapawesomeLiveUpdateIonicProvider.supersededBundleIds.app-1.production"
     private var userDefaults: UserDefaults!
     private var preferences: LiveUpdateIonicPreferences!
 
@@ -13,7 +12,7 @@ class LiveUpdateIonicPreferencesTests: XCTestCase {
         super.setUp()
         UserDefaults().removePersistentDomain(forName: suiteName)
         userDefaults = UserDefaults(suiteName: suiteName)
-        preferences = LiveUpdateIonicPreferences(userDefaults: userDefaults, stateKey: "app-1.production")
+        preferences = LiveUpdateIonicPreferences(userDefaults: userDefaults, appId: appId)
     }
 
     override func tearDown() {
@@ -21,66 +20,14 @@ class LiveUpdateIonicPreferencesTests: XCTestCase {
         super.tearDown()
     }
 
-    func testSetLastSyncedBundleIdRecordsPreviousBundleAsSuperseded() {
-        preferences.setLastSyncedBundleId("bundle-1", versionCode: "1")
-        preferences.setLastSyncedBundleId("bundle-2", versionCode: "1")
-        preferences.setLastSyncedBundleId("bundle-3", versionCode: "1")
+    func testGetLegacyBundleIdsReturnsBundlesOfOwnAppIdOnly() {
+        userDefaults.set("bundle-1", forKey: "CapawesomeLiveUpdateIonicProvider.lastSyncedBundleId.\(appId)")
+        userDefaults.set(["bundle-2"], forKey: "CapawesomeLiveUpdateIonicProvider.supersededBundleIds.\(appId)")
+        userDefaults.set("bundle-3", forKey: "CapawesomeLiveUpdateIonicProvider.lastSyncedBundleId.\(appId).production")
+        userDefaults.set(["bundle-4"], forKey: "CapawesomeLiveUpdateIonicProvider.supersededBundleIds.\(appId).production")
+        userDefaults.set("bundle-5", forKey: "CapawesomeLiveUpdateIonicProvider.lastSyncedBundleId.\(otherAppId)")
+        userDefaults.set(["bundle-6"], forKey: "CapawesomeLiveUpdateIonicProvider.supersededBundleIds.\(otherAppId).production")
 
-        XCTAssertEqual(preferences.getLastSyncedBundleId(), "bundle-3")
-        XCTAssertEqual(preferences.getSupersededBundleIds(), ["bundle-1", "bundle-2"])
-    }
-
-    func testSetLastSyncedBundleIdDoesNotSupersedeSameBundle() {
-        preferences.setLastSyncedBundleId("bundle-1", versionCode: "1")
-        preferences.setLastSyncedBundleId("bundle-1", versionCode: "1")
-
-        XCTAssertNil(userDefaults.object(forKey: supersededBundleIdsKey))
-    }
-
-    func testResetLastSyncedBundleIdIfVersionChangedKeepsBundleWithoutVersionCode() {
-        userDefaults.set("bundle-1", forKey: lastSyncedBundleIdKey)
-
-        preferences.resetLastSyncedBundleIdIfVersionChanged(versionCode: "1")
-
-        XCTAssertEqual(preferences.getLastSyncedBundleId(), "bundle-1")
-        XCTAssertNil(userDefaults.object(forKey: lastVersionCodeKey))
-    }
-
-    func testResetLastSyncedBundleIdIfVersionChangedKeepsBundleIfVersionIsUnchanged() {
-        preferences.setLastSyncedBundleId("bundle-1", versionCode: "1")
-
-        preferences.resetLastSyncedBundleIdIfVersionChanged(versionCode: "1")
-
-        XCTAssertEqual(preferences.getLastSyncedBundleId(), "bundle-1")
-        XCTAssertNil(userDefaults.object(forKey: supersededBundleIdsKey))
-    }
-
-    func testResetLastSyncedBundleIdIfVersionChangedForgetsAndSupersedesBundleIfVersionChanged() {
-        preferences.setLastSyncedBundleId("bundle-1", versionCode: "1")
-
-        preferences.resetLastSyncedBundleIdIfVersionChanged(versionCode: "2")
-
-        XCTAssertNil(preferences.getLastSyncedBundleId())
-        XCTAssertNil(userDefaults.object(forKey: lastVersionCodeKey))
-        XCTAssertEqual(preferences.getSupersededBundleIds(), ["bundle-1"])
-    }
-
-    func testGetLastSyncedBundleIdsOfAllManagersReturnsBundlesOfAllManagers() {
-        let otherPreferences = LiveUpdateIonicPreferences(userDefaults: userDefaults, stateKey: "app-2")
-        preferences.setLastSyncedBundleId("bundle-1", versionCode: "1")
-        preferences.setLastSyncedBundleId("bundle-2", versionCode: "1")
-        otherPreferences.setLastSyncedBundleId("bundle-1", versionCode: "1")
-
-        XCTAssertEqual(preferences.getLastSyncedBundleIdsOfAllManagers(), ["bundle-1", "bundle-2"])
-    }
-
-    func testRemoveSupersededBundleIdsKeepsOtherSupersededBundles() {
-        preferences.setLastSyncedBundleId("bundle-1", versionCode: "1")
-        preferences.setLastSyncedBundleId("bundle-2", versionCode: "1")
-        preferences.setLastSyncedBundleId("bundle-3", versionCode: "1")
-
-        preferences.removeSupersededBundleIds(["bundle-1"])
-
-        XCTAssertEqual(preferences.getSupersededBundleIds(), ["bundle-2"])
+        XCTAssertEqual(preferences.getLegacyBundleIds(), ["bundle-1", "bundle-2", "bundle-3", "bundle-4"])
     }
 }

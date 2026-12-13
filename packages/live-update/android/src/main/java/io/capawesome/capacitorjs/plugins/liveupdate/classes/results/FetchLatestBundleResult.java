@@ -44,6 +44,16 @@ public class FetchLatestBundleResult implements Result {
         this.signature = selfHostedBundle == null ? null : selfHostedBundle.getSignature();
     }
 
+    @Nullable
+    public String getBundleId() {
+        return bundleId;
+    }
+
+    @Nullable
+    public JSONObject getCustomProperties() {
+        return customProperties;
+    }
+
     @NonNull
     public JSObject toJSObject() {
         JSObject result = new JSObject();

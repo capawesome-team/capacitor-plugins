@@ -18,6 +18,16 @@ public class SyncResult implements Result {
         this.nextBundleId = nextBundleId;
     }
 
+    @Nullable
+    public JSONObject getCustomProperties() {
+        return customProperties;
+    }
+
+    @Nullable
+    public String getNextBundleId() {
+        return nextBundleId;
+    }
+
     public JSObject toJSObject() {
         JSObject result = new JSObject();
         if (customProperties != null) {
