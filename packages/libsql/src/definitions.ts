@@ -191,7 +191,7 @@ export interface ExecuteOptions {
   /**
    * The transaction ID to use for the SQL statement.
    *
-   * Only available on Android.
+   * Only available on Android and iOS.
    *
    * @since 0.0.0
    */
@@ -253,7 +253,7 @@ export interface QueryOptions {
   /**
    * The transaction ID to use for the query.
    *
-   * Only available on Android.
+   * Only available on Android and iOS.
    *
    * @since 0.0.0
    */

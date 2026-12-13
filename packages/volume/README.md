@@ -226,6 +226,9 @@ Set the volume level.
 
 On iOS, this always sets the media volume.
 
+On an Android device with a fixed volume, this method rejects with
+`UNAVAILABLE`.
+
 Only available on Android and iOS.
 
 | Param         | Type                                                          |

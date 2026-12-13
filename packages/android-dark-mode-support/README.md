@@ -79,7 +79,7 @@ No, this plugin only provides an Android implementation, as the name suggests. I
 
 ### Can I change the version of the `androidx.webkit` dependency?
 
-Yes, you can define the `$androidxWebkitVersion` project variable in your app's `variables.gradle` file to change the default version (`1.9.0`) of the `androidx.webkit:webkit` dependency. This can be useful if you encounter dependency conflicts with other plugins in your project.
+Yes, you can define the `$androidxWebkitVersion` project variable in your app's `variables.gradle` file to change the default version (`1.17.1`) of the `androidx.webkit:webkit` dependency. This can be useful if you encounter dependency conflicts with other plugins in your project.
 
 ### Can I use this plugin with Ionic, React, Vue or Angular?
 

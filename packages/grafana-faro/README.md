@@ -99,13 +99,13 @@ In `capacitor.config.json`:
 {
   "plugins": {
     "GrafanaFaro": {
-      "apiKey": undefined,
-      "appEnvironment": undefined,
-      "appName": undefined,
-      "appNamespace": undefined,
-      "appVersion": undefined,
-      "instrumentations": undefined,
-      "url": 'https://faro-collector-prod.grafana.net/collect/<token>'
+      "apiKey": "<api-key>",
+      "appEnvironment": "production",
+      "appName": "my-app",
+      "appNamespace": "my-namespace",
+      "appVersion": "1.0.0",
+      "instrumentations": { "anrTracking": false, "nativeCrashReporting": false },
+      "url": "https://faro-collector-prod.grafana.net/collect/<token>"
     }
   }
 }
@@ -121,13 +121,13 @@ import { CapacitorConfig } from '@capacitor/cli';
 const config: CapacitorConfig = {
   plugins: {
     GrafanaFaro: {
-      apiKey: undefined,
-      appEnvironment: undefined,
-      appName: undefined,
-      appNamespace: undefined,
-      appVersion: undefined,
-      instrumentations: undefined,
-      url: 'https://faro-collector-prod.grafana.net/collect/<token>',
+      apiKey: "<api-key>",
+      appEnvironment: "production",
+      appName: "my-app",
+      appNamespace: "my-namespace",
+      appVersion: "1.0.0",
+      instrumentations: { "anrTracking": false, "nativeCrashReporting": false },
+      url: "https://faro-collector-prod.grafana.net/collect/<token>",
     },
   },
 };
@@ -686,7 +686,7 @@ If you provide the `url` and `appName` options in the plugin [configuration](#co
 
 ### How does native crash reporting work?
 
-Native crashes are captured via [PLCrashReporter](https://github.com/microsoft/plcrashreporter) on iOS and [`ApplicationExitInfo`](https://developer.android.com/reference/android/app/ApplicationExitInfo) on Android and are reported on the next session. The `instrumentations.nativeCrashReporting` toggle is disabled by default, and on iOS your deployment target must be set to at least `15.0` (see [Installation](#installation)).
+Native crashes are captured via [PLCrashReporter](https://github.com/microsoft/plcrashreporter) on iOS and [`ApplicationExitInfo`](https://developer.android.com/reference/android/app/ApplicationExitInfo) on Android and are reported on the next session. The `instrumentations.nativeCrashReporting` toggle is disabled by default.
 
 ### How can I reduce the amount of telemetry that is sent?
 

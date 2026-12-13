@@ -61,6 +61,14 @@ npx cap sync
 
 ### Android
 
+#### Variables
+
+If needed, you can define the following project variable in your app's `variables.gradle` file to change the default version of the dependency:
+
+- `$androidxCoreVersion` version of `androidx.core:core` (default: `1.19.1`)
+
+This can be useful if you encounter dependency conflicts with other plugins in your project.
+
 #### Manifest
 
 Add the required activities to your `AndroidManifest.xml` file:

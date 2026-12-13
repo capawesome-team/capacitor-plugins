@@ -100,8 +100,8 @@ In `capacitor.config.json`:
 {
   "plugins": {
     "Nodejs": {
-      "nodeDir": 'custom-nodejs',
-      "startMode": 'manual'
+      "nodeDir": "custom-nodejs",
+      "startMode": "manual"
     }
   }
 }
@@ -117,8 +117,8 @@ import { CapacitorConfig } from '@capacitor/cli';
 const config: CapacitorConfig = {
   plugins: {
     Nodejs: {
-      nodeDir: 'custom-nodejs',
-      startMode: 'manual',
+      nodeDir: "custom-nodejs",
+      startMode: "manual",
     },
   },
 };

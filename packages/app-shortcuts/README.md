@@ -94,7 +94,7 @@ In `capacitor.config.json`:
 {
   "plugins": {
     "AppShortcuts": {
-      "shortcuts": [{ id: 'feedback', title: 'Feedback' }]
+      "shortcuts": [{ "id": "feedback", "title": "Feedback" }]
     }
   }
 }
@@ -110,7 +110,7 @@ import { CapacitorConfig } from '@capacitor/cli';
 const config: CapacitorConfig = {
   plugins: {
     AppShortcuts: {
-      shortcuts: [{ id: 'feedback', title: 'Feedback' }],
+      shortcuts: [{ "id": "feedback", "title": "Feedback" }],
     },
   },
 };

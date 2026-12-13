@@ -55,7 +55,7 @@ npm install @capawesome/capacitor-compass
 npx cap sync
 ```
 
-This plugin is only available on **Android** and **iOS**. On the Web, all methods reject as unimplemented.
+This plugin is only available on **Android** and **iOS**. On the Web, `isAvailable()` resolves with `false` and all other methods reject as unimplemented.
 
 ### iOS
 
@@ -307,7 +307,7 @@ On Android, the true heading is not supported and the value is always `null`. On
 
 ### Does this plugin work on the Web?
 
-No, this plugin is only available on Android and iOS. On the Web, all methods reject as unimplemented. You can use the `isAvailable()` method to check whether the compass sensor is available on the current device.
+No, this plugin is only available on Android and iOS. On the Web, `isAvailable()` resolves with `false` and all other methods reject as unimplemented. You can use the `isAvailable()` method to check whether the compass sensor is available on the current device.
 
 ### Do I need any permissions to read the compass heading?
 

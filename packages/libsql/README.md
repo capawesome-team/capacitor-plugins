@@ -117,7 +117,7 @@ const execute = async () => {
 
 ### Run multiple statements in a transaction
 
-Begin a transaction, execute statements as part of it, and either commit or roll back all changes. Transactions are only available on Android:
+Begin a transaction, execute statements as part of it, and either commit or roll back all changes. Transactions are only available on Android and iOS:
 
 ```typescript
 import { Libsql } from '@capawesome/capacitor-libsql';
@@ -396,12 +396,12 @@ Only available on Android and iOS.
 
 #### ExecuteOptions
 
-| Prop                | Type                 | Description                                                                 | Since |
-| ------------------- | -------------------- | --------------------------------------------------------------------------- | ----- |
-| **`connectionId`**  | <code>string</code>  | The ID of the connection to execute the SQL statement on.                   | 0.0.0 |
-| **`statement`**     | <code>string</code>  | The SQL statement to execute.                                               | 0.0.0 |
-| **`transactionId`** | <code>string</code>  | The transaction ID to use for the SQL statement. Only available on Android. | 0.0.0 |
-| **`values`**        | <code>Value[]</code> | The values to bind to the SQL statement.                                    | 0.0.0 |
+| Prop                | Type                 | Description                                                                         | Since |
+| ------------------- | -------------------- | ----------------------------------------------------------------------------------- | ----- |
+| **`connectionId`**  | <code>string</code>  | The ID of the connection to execute the SQL statement on.                           | 0.0.0 |
+| **`statement`**     | <code>string</code>  | The SQL statement to execute.                                                       | 0.0.0 |
+| **`transactionId`** | <code>string</code>  | The transaction ID to use for the SQL statement. Only available on Android and iOS. | 0.0.0 |
+| **`values`**        | <code>Value[]</code> | The values to bind to the SQL statement.                                            | 0.0.0 |
 
 
 #### ExecuteBatchOptions
@@ -422,12 +422,12 @@ Only available on Android and iOS.
 
 #### QueryOptions
 
-| Prop                | Type                 | Description                                                         | Since |
-| ------------------- | -------------------- | ------------------------------------------------------------------- | ----- |
-| **`connectionId`**  | <code>string</code>  | The ID of the connection to query.                                  | 0.0.0 |
-| **`statement`**     | <code>string</code>  | The SQL statement to execute.                                       | 0.0.0 |
-| **`transactionId`** | <code>string</code>  | The transaction ID to use for the query. Only available on Android. | 0.0.0 |
-| **`values`**        | <code>Value[]</code> | The values to bind to the SQL statement.                            | 0.0.0 |
+| Prop                | Type                 | Description                                                                 | Since |
+| ------------------- | -------------------- | --------------------------------------------------------------------------- | ----- |
+| **`connectionId`**  | <code>string</code>  | The ID of the connection to query.                                          | 0.0.0 |
+| **`statement`**     | <code>string</code>  | The SQL statement to execute.                                               | 0.0.0 |
+| **`transactionId`** | <code>string</code>  | The transaction ID to use for the query. Only available on Android and iOS. | 0.0.0 |
+| **`values`**        | <code>Value[]</code> | The values to bind to the SQL statement.                                    | 0.0.0 |
 
 
 #### RollbackTransactionOptions
@@ -466,7 +466,7 @@ No, the plugin also works with purely local databases. If you pass a `path` to t
 
 ### Are transactions supported?
 
-Yes, you can use the `beginTransaction(...)`, `commitTransaction(...)` and `rollbackTransaction(...)` methods to group multiple statements into a transaction. Note that transactions are only available on Android.
+Yes, you can use the `beginTransaction(...)`, `commitTransaction(...)` and `rollbackTransaction(...)` methods to group multiple statements into a transaction. Note that transactions are only available on Android and iOS.
 
 ### What is the difference between the `query` and `execute` methods?
 

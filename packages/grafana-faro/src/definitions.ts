@@ -20,30 +20,35 @@ declare module '@capacitor/cli' {
        * The API key sent as the `x-api-key` header.
        *
        * @since 0.1.0
+       * @example "<api-key>"
        */
       apiKey?: string;
       /**
        * The environment of the application (e.g. `production`, `staging`).
        *
        * @since 0.1.0
+       * @example "production"
        */
       appEnvironment?: string;
       /**
        * The name of the application.
        *
        * @since 0.1.0
+       * @example "my-app"
        */
       appName?: string;
       /**
        * The namespace of the application.
        *
        * @since 0.1.0
+       * @example "my-namespace"
        */
       appNamespace?: string;
       /**
        * The version of the application.
        *
        * @since 0.1.0
+       * @example "1.0.0"
        */
       appVersion?: string;
       /**
@@ -52,6 +57,7 @@ declare module '@capacitor/cli' {
        * Only the toggles that apply at build time on Android and iOS are honored.
        *
        * @since 0.1.0
+       * @example { "anrTracking": false, "nativeCrashReporting": false }
        */
       instrumentations?: {
         /**
@@ -77,7 +83,7 @@ declare module '@capacitor/cli' {
        * The Faro collector endpoint URL.
        *
        * @since 0.1.0
-       * @example 'https://faro-collector-prod.grafana.net/collect/<token>'
+       * @example "https://faro-collector-prod.grafana.net/collect/<token>"
        */
       url?: string;
     };
