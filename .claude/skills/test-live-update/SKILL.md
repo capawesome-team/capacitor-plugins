@@ -229,7 +229,7 @@ APP=io.ionic.portals.ecommerce scripts/device.sh ios prefs   # same for the demo
 
 On Android the provider example can be called through the WebView DevTools socket as well, which gives the exact result: `node scripts/webview-eval.mjs 'Capacitor.Plugins.IonicProviderTest.syncManager({ appId: "<app id>", channel: "<channel>" })'`. The test plugin of the example does not pass the error code on, so `code` is always `null` there.
 
-The state of a manager is the record of its app ID with `bundleId`, `nativeVersion` and `pendingFailure`. Its bundles live in the folder of its app ID, apart from the bundles of standalone mode, so use `apps` and not `bundles`. The keys `CapawesomeLiveUpdateIonicProvider.lastSyncedBundleId.<key>`, `...lastVersionCode.<key>` and `...supersededBundleIds.<key>` with `<key>` = `<appId>` or `<appId>.<channel>` only exist on a device that ran version 8 of the plugin. `prefs` prints them as well.
+The state of a manager is the record of its app ID with `bundleId`, `nativeVersion` and `pendingFailure`. Its bundles live in the folder of its app ID, apart from the bundles of standalone mode, so use `apps` and not `bundles`. The keys `lastSyncedBundleId.<key>`, `lastVersionCode.<key>` and `supersededBundleIds.<key>` with `<key>` = `<appId>` or `<appId>.<channel>` only exist on a device that ran version 8 of the plugin. On iOS they carry the prefix `CapawesomeLiveUpdateIonicProvider.` in the user defaults, on Android they sit without a prefix in `shared_prefs/CapawesomeLiveUpdateIonicProvider.xml`. `prefs` prints them as well, together with the plugin's own preferences of the main web app (`CapawesomeLiveUpdate`).
 
 ### Matrix
 

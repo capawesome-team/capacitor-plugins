@@ -32,6 +32,7 @@ if [ "$platform" = ios ]; then
       if [ -d "$cache/$downloads" ]; then echo "downloads dir: [$(ls "$cache/$downloads" | tr '\n' ' ')] (empty = clean)"; else echo "downloads dir: absent (clean)"; fi
       echo "stray zips in cache root: $(ls "$cache" | grep -c '\.zip$' || true)" ;;
     prefs)
+      plutil -p "$plist" | grep '"CapawesomeLiveUpdate\.' || echo "no plugin prefs"
       plutil -p "$plist" | grep CapawesomeLiveUpdateIonicProvider || echo "no provider prefs"
       # The app state is JSON stored as data, which plutil -p shows only as bytes.
       keys=$(plutil -p "$plist" 2>/dev/null | grep -o "\"${apps_name}_[^\"]*\"" | tr -d '"' || true)
@@ -62,6 +63,7 @@ else
       echo "cache root: $(ra ls cache | tr '\n' ' ')"
       echo "serverBasePath: $(ra cat shared_prefs/CapWebViewSettings.xml 2>/dev/null | grep -o 'serverBasePath[^<]*' | head -1 || true)" ;;
     prefs)
+      prefs_of CapawesomeLiveUpdate || echo "no plugin prefs"
       prefs_of CapawesomeLiveUpdateIonicProvider || echo "no provider prefs"
       prefs_of $apps_name | sed 's/&quot;/"/g' || echo "no app prefs" ;;
     plant-leftover) ra mkdir -p cache/$downloads/leftover; ra touch cache/$downloads/leftover/bundle.zip; echo planted ;;
