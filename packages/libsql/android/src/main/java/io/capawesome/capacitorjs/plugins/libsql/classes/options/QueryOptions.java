@@ -4,7 +4,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.PluginCall;
-import java.util.ArrayList;
+import io.capawesome.capacitorjs.plugins.libsql.LibsqlHelper;
 import java.util.List;
 
 public class QueryOptions {
@@ -72,11 +72,6 @@ public class QueryOptions {
         if (valuesArray == null) {
             return null;
         }
-
-        List<Object> values = new ArrayList<>();
-        for (int i = 0; i < valuesArray.length(); i++) {
-            values.add(valuesArray.get(i));
-        }
-        return values;
+        return LibsqlHelper.createValuesFromJSONArray(valuesArray);
     }
 }
