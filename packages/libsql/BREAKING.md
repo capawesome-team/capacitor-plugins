@@ -37,6 +37,10 @@ dependencies {
 }
 ```
 
+### `transactionId` option
+
+The `transactionId` option of `execute(...)` and `query(...)` was removed. The option never had an effect: every statement that runs on a connection with an open transaction is part of that transaction. Remove the option from your calls. `commitTransaction(...)` and `rollbackTransaction(...)` still need the `transactionId`.
+
 ## Version 0.2.x
 
 ### Capacitor 8

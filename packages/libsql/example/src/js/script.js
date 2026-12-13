@@ -30,12 +30,10 @@ document.addEventListener('DOMContentLoaded', () => {
         connectionId,
         statement:
           'CREATE TABLE IF NOT EXISTS test (key TEXT PRIMARY KEY, value TEXT)',
-        transactionId,
       });
       await Libsql.execute({
         connectionId,
         statement: 'INSERT OR REPLACE INTO test (key, value) VALUES (?, ?)',
-        transactionId,
         values: ['key1', 'value1'],
       });
     });
@@ -62,7 +60,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const result = await Libsql.query({
         connectionId,
         statement: 'SELECT * FROM test',
-        transactionId,
       });
       console.log('Query result:', result);
     });
