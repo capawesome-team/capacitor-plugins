@@ -4,6 +4,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.PluginCall;
+import io.capawesome.capacitorjs.plugins.libsql.LibsqlHelper;
 import java.util.ArrayList;
 import java.util.List;
 import org.json.JSONArray;
@@ -79,25 +80,11 @@ public class ExecuteBatchOptions {
         for (int i = 0; i < valuesArray.length(); i++) {
             Object item = valuesArray.get(i);
             if (item instanceof JSONArray) {
-                JSArray subArray = convertToJSArray((JSONArray) item);
-                List<Object> subValues = new ArrayList<>();
-                for (int j = 0; j < subArray.length(); j++) {
-                    subValues.add(subArray.get(j));
-                }
-                allValues.add(subValues);
+                allValues.add(LibsqlHelper.createValuesFromJSONArray((JSONArray) item));
             } else {
                 throw new Exception("All values must be arrays.");
             }
         }
         return allValues;
-    }
-
-    private JSArray convertToJSArray(JSONArray jsonArray) throws Exception {
-        JSArray jsArray = new JSArray();
-        for (int i = 0; i < jsonArray.length(); i++) {
-            Object item = jsonArray.get(i);
-            jsArray.put(item);
-        }
-        return jsArray;
     }
 }
