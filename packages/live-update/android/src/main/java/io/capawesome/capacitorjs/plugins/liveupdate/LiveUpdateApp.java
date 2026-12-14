@@ -17,6 +17,7 @@ import io.capawesome.capacitorjs.plugins.liveupdate.classes.CustomException;
 import io.capawesome.capacitorjs.plugins.liveupdate.classes.CustomExceptions;
 import io.capawesome.capacitorjs.plugins.liveupdate.classes.Manifest;
 import io.capawesome.capacitorjs.plugins.liveupdate.classes.ManifestItem;
+import io.capawesome.capacitorjs.plugins.liveupdate.classes.SignatureFailure;
 import io.capawesome.capacitorjs.plugins.liveupdate.classes.UpdateFailure;
 import io.capawesome.capacitorjs.plugins.liveupdate.classes.UrlTemplate;
 import io.capawesome.capacitorjs.plugins.liveupdate.classes.api.CreateCheckRequest;
@@ -63,6 +64,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -917,6 +919,12 @@ public class LiveUpdateApp {
                 callback.error(exception);
             }
         };
+        try {
+            verifySignatureCanBeChecked(options);
+        } catch (Exception exception) {
+            recordingCallback.error(exception);
+            return;
+        }
         if (options.getArtifactType() == ArtifactType.MANIFEST) {
             downloadBundleOfTypeManifest(options, recordingCallback);
         } else {
@@ -1319,6 +1327,14 @@ public class LiveUpdateApp {
             callback.success(new DownloadLatestBundleResult(bundle));
             return;
         }
+        if (isSignatureFailureRecorded(latestBundleId)) {
+            Logger.warn(
+                LiveUpdatePlugin.TAG,
+                "Bundle failed the signature verification with this public key before and will not be downloaded."
+            );
+            callback.error(new Exception(LiveUpdatePlugin.ERROR_SIGNATURE_VERIFICATION_FAILED));
+            return;
+        }
         downloadBundleOnce(
             bundle,
             new EmptyCallback() {
@@ -1329,6 +1345,13 @@ public class LiveUpdateApp {
 
                 @Override
                 public void error(@NonNull Exception exception) {
+                    // Only a bundle with a URL template is checked against its checksum before its signature. So only then the bytes cannot be the cause.
+                    if (
+                        bundle.getUrlTemplate() != null &&
+                        LiveUpdatePlugin.ERROR_SIGNATURE_VERIFICATION_FAILED.equals(exception.getMessage())
+                    ) {
+                        recordSignatureFailure(latestBundleId);
+                    }
                     callback.error(exception);
                 }
             }
@@ -1388,6 +1411,11 @@ public class LiveUpdateApp {
     private boolean isCheckWaiting(@NonNull String appId) {
         Long waitEndsAt = checkWaitEndsAt.get(appId);
         return waitEndsAt != null && SystemClock.elapsedRealtime() < waitEndsAt;
+    }
+
+    private boolean isSignatureFailureRecorded(@NonNull String bundleId) {
+        SignatureFailure failure = preferences.getSignatureFailure();
+        return failure != null && bundleId.equals(failure.getBundleId()) && Objects.equals(failure.getPublicKey(), config.getPublicKey());
     }
 
     private boolean isSignatureValid(@NonNull File file, @NonNull String signature, @NonNull String keyAsString) throws Exception {
@@ -1473,6 +1501,10 @@ public class LiveUpdateApp {
         try (source) {
             return source.readUtf8();
         }
+    }
+
+    private void recordSignatureFailure(@NonNull String bundleId) {
+        preferences.trySetSignatureFailure(new SignatureFailure().setBundleId(bundleId).setPublicKey(config.getPublicKey()));
     }
 
     /**
@@ -1637,5 +1669,17 @@ public class LiveUpdateApp {
         if (!verified) {
             throw new Exception(LiveUpdatePlugin.ERROR_SIGNATURE_VERIFICATION_FAILED);
         }
+    }
+
+    private void verifySignatureCanBeChecked(@NonNull DownloadBundleOptions options) throws Exception {
+        String publicKey = config.getPublicKey();
+        if (publicKey == null) {
+            return;
+        }
+        // Without a URL template, the signature can still come with the response of the download.
+        if (options.getUrlTemplate() != null && options.getSignature() == null) {
+            throw new Exception(LiveUpdatePlugin.ERROR_SIGNATURE_MISSING);
+        }
+        createPublicKeyFromString(publicKey);
     }
 }

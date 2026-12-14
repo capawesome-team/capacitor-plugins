@@ -1,5 +1,6 @@
 package io.capawesome.capacitorjs.plugins.liveupdate
 
+import io.capawesome.capacitorjs.plugins.liveupdate.classes.SignatureFailure
 import io.capawesome.capacitorjs.plugins.liveupdate.classes.UpdateFailure
 import io.capawesome.capacitorjs.plugins.liveupdate.enums.FailureReason
 import org.junit.Assert.assertEquals
@@ -33,5 +34,21 @@ class LiveUpdateAppPreferencesTest {
 
         sharedPreferences.edit().putString(appId, """{"version":2,"bundleId":"bundle-1"}""").apply()
         assertNull(preferences.getBundleId())
+    }
+
+    @Test
+    fun trySetSignatureFailure_replacesFailureAndKeepsOtherFieldsOfRecordWithoutIt() {
+        val recordOfVersion900 = """{"version":1,"blockedBundleIds":["bundle-0"],"bundleId":"bundle-1","pendingFailure":{"appId":"$appId","bundleId":"bundle-2","reason":"readiness_timed_out"},"previousBundleId":"bundle-2"}"""
+        sharedPreferences.edit().putString(appId, recordOfVersion900).apply()
+        assertNull(preferences.getSignatureFailure())
+
+        preferences.trySetSignatureFailure(SignatureFailure().setBundleId("bundle-3").setPublicKey("key-1"))
+        preferences.trySetSignatureFailure(SignatureFailure().setBundleId("bundle-4").setPublicKey("key-2"))
+        assertEquals("bundle-4", preferences.getSignatureFailure()?.bundleId)
+        assertEquals("key-2", preferences.getSignatureFailure()?.publicKey)
+        assertEquals(listOf("bundle-0"), preferences.getBlockedBundleIds())
+        assertEquals("bundle-1", preferences.getBundleId())
+        assertEquals(UpdateFailure().setAppId(appId).setBundleId("bundle-2").setReason(FailureReason.READINESS_TIMED_OUT), preferences.getPendingFailure())
+        assertEquals("bundle-2", preferences.getPreviousBundleId())
     }
 }
