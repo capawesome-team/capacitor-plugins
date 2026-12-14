@@ -371,6 +371,7 @@ Set `versionName`, `versionCode` or both if your web app depends on other native
 - A bundle that was replaced by a sync or rolled back is deleted at the next start of the native app, not right away, because a web view may still show it.
 - The device ID and the custom ID are the same as in the JavaScript API.
 - A failed download or a rollback is reported with the next update check of the same app ID. Only the latest one is kept until then.
+- A bundle with a URL template that failed the signature verification is not downloaded again with the same public key.
 
 ## Limitations
 
