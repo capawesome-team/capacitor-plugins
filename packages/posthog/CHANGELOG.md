@@ -1,5 +1,23 @@
 # Changelog
 
+## 9.0.0
+
+### Major Changes
+
+- [`d40e664647a4ae6acbe48af8cb83c5fbd2001082`](https://github.com/capawesome-team/capacitor-plugins/commit/d40e664647a4ae6acbe48af8cb83c5fbd2001082) ([#1283](https://github.com/capawesome-team/capacitor-plugins/pull/1283)): refactor(android)!: no longer read the Gradle version variables of the native SDKs (see `BREAKING.md`)
+
+- [`11a308bc790a031376a20648f9872108c6a86ae3`](https://github.com/capawesome-team/capacitor-plugins/commit/11a308bc790a031376a20648f9872108c6a86ae3) ([#1268](https://github.com/capawesome-team/capacitor-plugins/pull/1268)): feat!: update to Capacitor 9 (see `BREAKING.md`)
+
+- [`60a4f317ad7243849292f1b9c904cc8dc3f4a11b`](https://github.com/capawesome-team/capacitor-plugins/commit/60a4f317ad7243849292f1b9c904cc8dc3f4a11b) ([#1284](https://github.com/capawesome-team/capacitor-plugins/pull/1284)): feat!: update the PostHog SDKs to version 4 (see `BREAKING.md`)
+
+- [`8c278c392ada425814878a0df7db0ba12f146f52`](https://github.com/capawesome-team/capacitor-plugins/commit/8c278c392ada425814878a0df7db0ba12f146f52) ([#1355](https://github.com/capawesome-team/capacitor-plugins/pull/1355)): fix!: reject `register(...)` with "value must be provided." on all platforms if the value is `null` or missing (see `BREAKING.md`)
+
+### Patch Changes
+
+- [`f9a7c8dd562d1895683aaa0e6b350520bdf26b72`](https://github.com/capawesome-team/capacitor-plugins/commit/f9a7c8dd562d1895683aaa0e6b350520bdf26b72) ([#1352](https://github.com/capawesome-team/capacitor-plugins/pull/1352)): fix(android): keep the string "null" as a string in properties
+
+- [`55be5d4b1615692b1e59208d4f1de497d4eb9b58`](https://github.com/capawesome-team/capacitor-plugins/commit/55be5d4b1615692b1e59208d4f1de497d4eb9b58) ([#1353](https://github.com/capawesome-team/capacitor-plugins/pull/1353)): fix(android): reject `register(...)` with "value must be provided." if the value is missing
+
 ## 8.6.2
 
 ### Patch Changes

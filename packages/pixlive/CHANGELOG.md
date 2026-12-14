@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.0
+
+### Minor Changes
+
+- [`11a308bc790a031376a20648f9872108c6a86ae3`](https://github.com/capawesome-team/capacitor-plugins/commit/11a308bc790a031376a20648f9872108c6a86ae3) ([#1268](https://github.com/capawesome-team/capacitor-plugins/pull/1268)): feat!: update to Capacitor 9 (see `BREAKING.md`)
+
+- [`27b3f30c9f9cfec435882f4cee0c31d8d3c0cce0`](https://github.com/capawesome-team/capacitor-plugins/commit/27b3f30c9f9cfec435882f4cee0c31d8d3c0cce0) ([#1289](https://github.com/capawesome-team/capacitor-plugins/pull/1289)): feat(android)!: update the default of the `androidxMediaVersion` variable to `1.8.0` (see `BREAKING.md`)
+
+### Patch Changes
+
+- [`62c96c04410d7aca40aebf6a7d547524377db524`](https://github.com/capawesome-team/capacitor-plugins/commit/62c96c04410d7aca40aebf6a7d547524377db524) ([#1307](https://github.com/capawesome-team/capacitor-plugins/pull/1307)): docs: correct the platforms in the method descriptions
+
 ## 0.1.8
 
 ### Patch Changes

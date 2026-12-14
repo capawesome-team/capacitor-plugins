@@ -1,6 +1,6 @@
 {
   "name": "@capawesome/capacitor-android-sms-retriever",
-  "version": "8.0.0",
+  "version": "9.0.0",
   "description": "Capacitor plugin for OTP autofill on Android via the SMS User Consent and Phone Number Hint APIs.",
   "main": "dist/plugin.cjs.js",
   "module": "dist/esm/index.js",

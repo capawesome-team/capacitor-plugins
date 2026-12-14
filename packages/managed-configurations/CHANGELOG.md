@@ -1,5 +1,17 @@
 # Changelog
 
+## 9.0.0
+
+### Major Changes
+
+- [`11a308bc790a031376a20648f9872108c6a86ae3`](https://github.com/capawesome-team/capacitor-plugins/commit/11a308bc790a031376a20648f9872108c6a86ae3) ([#1268](https://github.com/capawesome-team/capacitor-plugins/pull/1268)): feat!: update to Capacitor 9 (see `BREAKING.md`)
+
+- [`9bc79782e69309d6aaa861d6ff542a180008172d`](https://github.com/capawesome-team/capacitor-plugins/commit/9bc79782e69309d6aaa861d6ff542a180008172d) ([#1314](https://github.com/capawesome-team/capacitor-plugins/pull/1314)): fix!: use the right error code for unavailable and unimplemented methods (see `BREAKING.md`)
+
+### Patch Changes
+
+- [`9d2bab859b9476423d3cb5eef1e15b022459917e`](https://github.com/capawesome-team/capacitor-plugins/commit/9d2bab859b9476423d3cb5eef1e15b022459917e) ([#1332](https://github.com/capawesome-team/capacitor-plugins/pull/1332)): fix(ios): add a privacy manifest
+
 ## 8.0.2
 
 ### Patch Changes

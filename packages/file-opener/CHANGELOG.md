@@ -1,5 +1,13 @@
 # Changelog
 
+## 9.0.0
+
+### Major Changes
+
+- [`11a308bc790a031376a20648f9872108c6a86ae3`](https://github.com/capawesome-team/capacitor-plugins/commit/11a308bc790a031376a20648f9872108c6a86ae3) ([#1268](https://github.com/capawesome-team/capacitor-plugins/pull/1268)): feat!: update to Capacitor 9 (see `BREAKING.md`)
+
+- [`0ae4c0192bcbd9bc5da7c022651bccb11a8de319`](https://github.com/capawesome-team/capacitor-plugins/commit/0ae4c0192bcbd9bc5da7c022651bccb11a8de319) ([#1330](https://github.com/capawesome-team/capacitor-plugins/pull/1330)): fix(web)!: reject `openFile(...)` with `OPEN_FAILED` if the browser does not open the new window (see `BREAKING.md`)
+
 ## 8.1.1
 
 ### Patch Changes
