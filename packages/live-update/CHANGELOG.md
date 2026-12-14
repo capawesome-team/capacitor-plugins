@@ -1,5 +1,13 @@
 # Changelog
 
+## 9.0.1
+
+### Patch Changes
+
+- [`1d6e27b9ae3c39389efc33d692d71bf8f4d7a6dd`](https://github.com/capawesome-team/capacitor-plugins/commit/1d6e27b9ae3c39389efc33d692d71bf8f4d7a6dd) ([#1361](https://github.com/capawesome-team/capacitor-plugins/pull/1361)): fix(ios): reject with `Invalid public key.` if the public key cannot be read
+
+- [`1d6e27b9ae3c39389efc33d692d71bf8f4d7a6dd`](https://github.com/capawesome-team/capacitor-plugins/commit/1d6e27b9ae3c39389efc33d692d71bf8f4d7a6dd) ([#1361](https://github.com/capawesome-team/capacitor-plugins/pull/1361)): fix: no longer download a bundle again that failed the signature verification with the same public key
+
 ## 9.0.0
 
 ### Major Changes
