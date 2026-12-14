@@ -216,7 +216,7 @@ There is no configuration key for the per-device `customId`. Under Federated Cap
 
 ### Code signing
 
-We recommend signing your bundles in production. A native Portals host passes the public key via the `publicKey` key of the manager configuration. Under Federated Capacitor, set `publicKey` in the plugin's Capacitor config instead. See [Code Signing](https://capawesome.io/docs/cloud/live-updates/code-signing/) for how to generate a key pair and upload signed bundles. Once a channel only receives signed bundles, you can mark it as [protected](https://capawesome.io/docs/cloud/live-updates/channels/#protected-channels) in Capawesome Cloud so that unsigned bundles cannot be distributed through it.
+We recommend signing your bundles in production. A native Portals host passes the public key via the `publicKey` key of the manager configuration. Under Federated Capacitor, a manager without this key uses the `publicKey` of the plugin's Capacitor config. See [Code Signing](https://capawesome.io/docs/cloud/live-updates/code-signing/) for how to generate a key pair and upload signed bundles. Once a channel only receives signed bundles, you can mark it as [protected](https://capawesome.io/docs/cloud/live-updates/channels/#protected-channels) in Capawesome Cloud so that unsigned bundles cannot be distributed through it.
 
 ## Federated Capacitor usage
 
@@ -287,7 +287,7 @@ PortalManager.newPortal("checkout")
 // or `portal.syncProviderAsync()` (CompletableFuture) from Java.
 ```
 
-The directly constructed manager runs headless: there is no Capacitor config, so pass `appId` (required), `channel` and, if needed, `publicKey`, `serverDomain` and `httpTimeout` via the configuration map. Without `channel`, the manager uses the native channel configuration of the host app, if there is one. A value set via `setChannel()` has no effect on it. Because there is no registration step, no retry logic is needed: construct and sync right away.
+The directly constructed manager runs headless: there is no Capacitor config, so pass `appId` (required), `channel` and, if needed, `publicKey`, `serverDomain`, `httpTimeout`, `versionCode` and `versionName` via the configuration map. Without `channel`, the manager uses the native channel configuration of the host app, if there is one. A value set via `setChannel()` has no effect on it. Because there is no registration step, no retry logic is needed: construct and sync right away.
 
 Bundle **seed content** at each Portal's `startDir` so the first Portal can render on a fresh, offline launch; Live Updates refresh it afterward.
 
