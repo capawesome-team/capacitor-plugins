@@ -11,7 +11,7 @@ declare module '@capacitor/cli' {
        * Only available on Android and iOS.
        *
        * @since 7.2.0
-       * @example [{ id: 'feedback', title: 'Feedback' }]
+       * @example [{ "id": "feedback", "title": "Feedback" }]
        */
       shortcuts?: Shortcut[];
     };

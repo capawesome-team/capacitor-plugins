@@ -94,7 +94,7 @@ In `capacitor.config.json`:
 {
   "plugins": {
     "AppShortcuts": {
-      "shortcuts": [{ id: 'feedback', title: 'Feedback' }]
+      "shortcuts": [{ "id": "feedback", "title": "Feedback" }]
     }
   }
 }
@@ -110,7 +110,7 @@ import { CapacitorConfig } from '@capacitor/cli';
 const config: CapacitorConfig = {
   plugins: {
     AppShortcuts: {
-      shortcuts: [{ id: 'feedback', title: 'Feedback' }],
+      shortcuts: [{ "id": "feedback", "title": "Feedback" }],
     },
   },
 };
@@ -363,7 +363,7 @@ Yes, the plugin is framework-agnostic. It works in any Capacitor app regardless 
 
 ## Newsletter
 
-Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://cloud.capawesome.io/newsletter/).
+Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://capawesome.io/newsletter/).
 
 ## Changelog
 

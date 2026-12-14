@@ -106,7 +106,7 @@ const uploadResource = async () => {
   await Cloudinary.uploadResource({
     path: 'file:///var/mobile/Containers/Data/Application/22A433FD-D82D-4989-8BE6-9FC49DEA20BB/Images/test.png',
     publicId: 'my_public_id',
-    resourceType: ResourceType.image,
+    resourceType: ResourceType.Image,
     uploadPreset: 'my_preset',
   });
 };
@@ -312,7 +312,7 @@ Yes, the plugin is framework-agnostic. It works in any Capacitor app regardless 
 
 ## Newsletter
 
-Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://cloud.capawesome.io/newsletter/).
+Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://capawesome.io/newsletter/).
 
 ## Changelog
 

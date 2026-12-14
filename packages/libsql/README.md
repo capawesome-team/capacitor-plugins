@@ -117,7 +117,7 @@ const execute = async () => {
 
 ### Run multiple statements in a transaction
 
-Begin a transaction, execute statements as part of it, and either commit or roll back all changes. Transactions are only available on Android:
+Begin a transaction, execute statements as part of it, and either commit or roll back all changes. Transactions are only available on Android and iOS:
 
 ```typescript
 import { Libsql } from '@capawesome/capacitor-libsql';
@@ -465,7 +465,7 @@ No, the plugin also works with purely local databases. If you pass a `path` to t
 
 ### Are transactions supported?
 
-Yes, you can use the `beginTransaction(...)`, `commitTransaction(...)` and `rollbackTransaction(...)` methods to group multiple statements into a transaction. Note that transactions are only available on Android.
+Yes, you can use the `beginTransaction(...)`, `commitTransaction(...)` and `rollbackTransaction(...)` methods to group multiple statements into a transaction. Note that transactions are only available on Android and iOS.
 
 ### What is the difference between the `query` and `execute` methods?
 
@@ -486,6 +486,6 @@ Yes, the plugin is framework-agnostic. It works in any Capacitor app regardless 
 
 ## Newsletter
 
-Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://cloud.capawesome.io/newsletter/).
+Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://capawesome.io/newsletter/).
 
 [^1]: This project is not affiliated with, endorsed by, sponsored by, or approved by CHISELSTRIKE INC. or any of their affiliates or subsidiaries.

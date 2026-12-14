@@ -226,6 +226,9 @@ Set the volume level.
 
 On iOS, this always sets the media volume.
 
+On an Android device with a fixed volume, this method rejects with
+`UNAVAILABLE`.
+
 Only available on Android and iOS.
 
 | Param         | Type                                                          |
@@ -511,7 +514,7 @@ Yes, the plugin is framework-agnostic. It works in any Capacitor app regardless 
 
 ## Newsletter
 
-Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://cloud.capawesome.io/newsletter/).
+Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://capawesome.io/newsletter/).
 
 ## Changelog
 

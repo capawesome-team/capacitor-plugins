@@ -86,14 +86,14 @@ In `capacitor.config.json`:
 {
   "plugins": {
     "Posthog": {
-      "apiKey": 'phc_g8wMenebiIQ1pYd5v9Vy7oakn6MczVKIsNG5ZHCspdy',
-      "apiHost": 'https://eu.i.posthog.com',
-      "host": 'https://eu.i.posthog.com',
-      "uiHost": 'https://eu.posthog.com',
-      "enableSessionReplay": undefined,
-      "sessionReplayConfig": undefined,
-      "captureApplicationLifecycleEvents": undefined,
-      "autoCaptureExceptions": undefined
+      "apiKey": "phc_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789AbCdEfG",
+      "apiHost": "https://eu.i.posthog.com",
+      "host": "https://eu.i.posthog.com",
+      "uiHost": "https://eu.posthog.com",
+      "enableSessionReplay": false,
+      "sessionReplayConfig": { "maskAllTextInputs": true, "maskAllImages": true },
+      "captureApplicationLifecycleEvents": true,
+      "autoCaptureExceptions": false
     }
   }
 }
@@ -109,14 +109,14 @@ import { CapacitorConfig } from '@capacitor/cli';
 const config: CapacitorConfig = {
   plugins: {
     Posthog: {
-      apiKey: 'phc_g8wMenebiIQ1pYd5v9Vy7oakn6MczVKIsNG5ZHCspdy',
-      apiHost: 'https://eu.i.posthog.com',
-      host: 'https://eu.i.posthog.com',
-      uiHost: 'https://eu.posthog.com',
-      enableSessionReplay: undefined,
-      sessionReplayConfig: undefined,
-      captureApplicationLifecycleEvents: undefined,
-      autoCaptureExceptions: undefined,
+      apiKey: "phc_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789AbCdEfG",
+      apiHost: "https://eu.i.posthog.com",
+      host: "https://eu.i.posthog.com",
+      uiHost: "https://eu.posthog.com",
+      enableSessionReplay: false,
+      sessionReplayConfig: { "maskAllTextInputs": true, "maskAllImages": true },
+      captureApplicationLifecycleEvents: true,
+      autoCaptureExceptions: false,
     },
   },
 };
@@ -139,7 +139,7 @@ import { Posthog } from '@capawesome/capacitor-posthog';
 
 const setup = async () => {
   await Posthog.setup({
-    apiKey: 'YOUR_API_KEY',
+    apiKey: 'phc_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789AbCdEfG',
     apiHost: 'https://eu.i.posthog.com',
   });
 };
@@ -904,7 +904,7 @@ Yes, the plugin is framework-agnostic. It works in any Capacitor app regardless 
 
 ## Newsletter
 
-Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://cloud.capawesome.io/newsletter/).
+Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://capawesome.io/newsletter/).
 
 ## Changelog
 

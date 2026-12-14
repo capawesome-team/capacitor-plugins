@@ -209,15 +209,15 @@ In `capacitor.config.json`:
 {
   "plugins": {
     "LiveUpdate": {
-      "appId": '6e351b4f-69a7-415e-a057-4567df7ffe94',
-      "autoBlockRolledBackBundles": undefined,
-      "autoDeleteBundles": undefined,
-      "autoUpdateStrategy": 'background',
-      "defaultChannel": 'production',
-      "httpTimeout": undefined,
-      "publicKey": '-----BEGIN PUBLIC KEY-----MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDDodf1SD0OOn6hIlDuKBza0Ed0OqtwyVJwiyjmE9BJaZ7y8ZUfcF+SKmd0l2cDPM45XIg2tAFux5n29uoKyHwSt+6tCi5CJA5Z1/1eZruRRqABLonV77KS3HUtvOgqRLDnKSV89dYZkM++NwmzOPgIF422mvc+VukcVOBfc8/AHQIDAQAB-----END PUBLIC KEY-----',
+      "appId": "6e351b4f-69a7-415e-a057-4567df7ffe94",
+      "autoBlockRolledBackBundles": false,
+      "autoDeleteBundles": false,
+      "autoUpdateStrategy": "background",
+      "defaultChannel": "production",
+      "httpTimeout": 60000,
+      "publicKey": "-----BEGIN PUBLIC KEY-----MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDDodf1SD0OOn6hIlDuKBza0Ed0OqtwyVJwiyjmE9BJaZ7y8ZUfcF+SKmd0l2cDPM45XIg2tAFux5n29uoKyHwSt+6tCi5CJA5Z1/1eZruRRqABLonV77KS3HUtvOgqRLDnKSV89dYZkM++NwmzOPgIF422mvc+VukcVOBfc8/AHQIDAQAB-----END PUBLIC KEY-----",
       "readyTimeout": 10000,
-      "serverDomain": 'api.example.com'
+      "serverDomain": "api.example.com"
     }
   }
 }
@@ -233,15 +233,15 @@ import { CapacitorConfig } from '@capacitor/cli';
 const config: CapacitorConfig = {
   plugins: {
     LiveUpdate: {
-      appId: '6e351b4f-69a7-415e-a057-4567df7ffe94',
-      autoBlockRolledBackBundles: undefined,
-      autoDeleteBundles: undefined,
-      autoUpdateStrategy: 'background',
-      defaultChannel: 'production',
-      httpTimeout: undefined,
-      publicKey: '-----BEGIN PUBLIC KEY-----MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDDodf1SD0OOn6hIlDuKBza0Ed0OqtwyVJwiyjmE9BJaZ7y8ZUfcF+SKmd0l2cDPM45XIg2tAFux5n29uoKyHwSt+6tCi5CJA5Z1/1eZruRRqABLonV77KS3HUtvOgqRLDnKSV89dYZkM++NwmzOPgIF422mvc+VukcVOBfc8/AHQIDAQAB-----END PUBLIC KEY-----',
+      appId: "6e351b4f-69a7-415e-a057-4567df7ffe94",
+      autoBlockRolledBackBundles: false,
+      autoDeleteBundles: false,
+      autoUpdateStrategy: "background",
+      defaultChannel: "production",
+      httpTimeout: 60000,
+      publicKey: "-----BEGIN PUBLIC KEY-----MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDDodf1SD0OOn6hIlDuKBza0Ed0OqtwyVJwiyjmE9BJaZ7y8ZUfcF+SKmd0l2cDPM45XIg2tAFux5n29uoKyHwSt+6tCi5CJA5Z1/1eZruRRqABLonV77KS3HUtvOgqRLDnKSV89dYZkM++NwmzOPgIF422mvc+VukcVOBfc8/AHQIDAQAB-----END PUBLIC KEY-----",
       readyTimeout: 10000,
-      serverDomain: 'api.example.com',
+      serverDomain: "api.example.com",
     },
   },
 };
@@ -1594,7 +1594,7 @@ Other candidates are WebSockets, Web Locks and service workers. If you cannot re
 
 ## Newsletter
 
-Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://cloud.capawesome.io/newsletter/).
+Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://capawesome.io/newsletter/).
 
 ## Changelog
 

@@ -61,6 +61,14 @@ npx cap sync
 
 ### Android
 
+#### Variables
+
+If needed, you can define the following project variable in your app's `variables.gradle` file to change the default version of the dependency:
+
+- `$androidxCoreVersion` version of `androidx.core:core` (default: `1.19.1`)
+
+This can be useful if you encounter dependency conflicts with other plugins in your project.
+
 #### Manifest
 
 Add the required activities to your `AndroidManifest.xml` file:
@@ -1006,7 +1014,7 @@ Yes, the plugin is framework-agnostic. It works in any Capacitor app regardless 
 
 ## Newsletter
 
-Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://cloud.capawesome.io/newsletter/).
+Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://capawesome.io/newsletter/).
 
 ## Changelog
 

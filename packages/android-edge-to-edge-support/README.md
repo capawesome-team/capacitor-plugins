@@ -177,12 +177,14 @@ import { SystemBars, SystemBarsStyle } from '@capacitor/core';
 
 const setDarkStyle = async () => {
   await SystemBars.setStyle({ style: SystemBarsStyle.Dark });
-  await EdgeToEdge.setBackgroundColor({ color: '#000000' });
+  await EdgeToEdge.setStatusBarColor({ color: '#000000' });
+  await EdgeToEdge.setNavigationBarColor({ color: '#000000' });
 };
 
 const setLightStyle = async () => {
   await SystemBars.setStyle({ style: SystemBarsStyle.Light });
-  await EdgeToEdge.setBackgroundColor({ color: '#FFFFFF' });
+  await EdgeToEdge.setStatusBarColor({ color: '#FFFFFF' });
+  await EdgeToEdge.setNavigationBarColor({ color: '#FFFFFF' });
 };
 ```
 
@@ -372,7 +374,7 @@ No, this plugin only provides an Android implementation, as the name suggests. A
 
 ## Newsletter
 
-Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://cloud.capawesome.io/newsletter/).
+Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://capawesome.io/newsletter/).
 
 ## Changelog
 

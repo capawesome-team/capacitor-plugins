@@ -12,7 +12,7 @@ declare module '@capacitor/cli' {
        *
        * @since 0.0.1
        * @default 'nodejs'
-       * @example 'custom-nodejs'
+       * @example "custom-nodejs"
        */
       nodeDir?: string;
       /**
@@ -25,7 +25,7 @@ declare module '@capacitor/cli' {
        *
        * @since 0.0.1
        * @default 'auto'
-       * @example 'manual'
+       * @example "manual"
        */
       startMode?: 'auto' | 'manual';
     };

@@ -17,6 +17,13 @@ The PixLive plugin is typically used to build augmented reality experiences with
 - **Location-based experiences**: Trigger content or local notifications when the user approaches GPS points or beacons.
 - **QR code interactions**: React to QR codes and barcodes scanned by the AR camera via the `codeRecognize` event.
 
+## Compatibility
+
+| Plugin Version | Capacitor Version | Status         |
+| -------------- | ----------------- | -------------- |
+| 0.2.x          | >=9.x.x           | Active support |
+| 0.1.x          | 8.x.x             | Deprecated     |
+
 ## Installation
 
 ```bash
@@ -25,6 +32,14 @@ npx cap sync
 ```
 
 ### Android
+
+#### Variables
+
+If needed, you can define the following project variable in your app's `variables.gradle` file to change the default version of the dependency:
+
+- `$androidxMediaVersion` version of `androidx.media:media` (default: `1.8.0`)
+
+This can be useful if you encounter dependency conflicts with other plugins in your project.
 
 #### SDK Setup
 

@@ -71,7 +71,7 @@ The following examples show how to check whether an ambient light sensor is avai
 
 ### Check if the light sensor is available
 
-Check whether the device has an ambient light sensor before using the other methods. Only available on Android:
+Check whether the device has an ambient light sensor before using the other methods. On iOS and Web, `isAvailable` is always `false`:
 
 ```typescript
 import { LightSensor } from '@capawesome/capacitor-light-sensor';
@@ -321,7 +321,7 @@ Yes, the plugin is framework-agnostic. It works in any Capacitor app regardless 
 
 ## Newsletter
 
-Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://cloud.capawesome.io/newsletter/).
+Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://capawesome.io/newsletter/).
 
 ## Changelog
 
