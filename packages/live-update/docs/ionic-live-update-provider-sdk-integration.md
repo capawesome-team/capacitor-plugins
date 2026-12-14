@@ -26,7 +26,7 @@ The SDK integration is **optional** on both platforms, in different ways:
 
 Nothing to do. The plugin compiles against `io.ionic:liveupdateprovider`, and Federated Capacitor / Ionic Portals provide the SDK at runtime.
 
-> The Ionic Live Update Provider SDK requires `minSdkVersion` **24** or higher.
+> The plugin requires `minSdkVersion` **26** or higher.
 
 #### Native Android host (Ionic Portals)
 
@@ -39,8 +39,8 @@ A native Portals host isn't a Capacitor project, so there's no `npx cap sync` to
      "name": "android-app",
      "private": true,
      "dependencies": {
-       "@capacitor/android": "8.2.0",
-       "@capawesome/capacitor-live-update": "^8.7.0"
+       "@capacitor/android": "^9.0.0",
+       "@capawesome/capacitor-live-update": "^9.0.0"
      }
    }
    ```
@@ -116,7 +116,7 @@ Enable the `IonicProvider` package trait in `capacitor.config.json` (or `capacit
 }
 ```
 
-> SPM traits live in `capacitor.config.json`, so this path applies to Capacitor app hosts only. Requires Capacitor CLI 8.3.0+ and Xcode 16.3+ (Swift 6.1+).
+> SPM traits live in `capacitor.config.json`, so this path applies to Capacitor app hosts only.
 
 #### Native iOS host (Ionic Portals, CocoaPods)
 
@@ -132,7 +132,7 @@ To provide that source, add a minimal `package.json` next to the host app and ru
   "name": "ios-app",
   "private": true,
   "dependencies": {
-    "@capawesome/capacitor-live-update": "^8.7.0"
+    "@capawesome/capacitor-live-update": "^9.0.0"
   }
 }
 ```
@@ -170,7 +170,7 @@ import PackageDescription
 
 let package = Package(
     name: "Portals-SPM",
-    platforms: [.iOS(.v15)],
+    platforms: [.iOS(.v16)],
     products: [
         .library(name: "Portals-SPM", targets: ["Portals-SPM"])
     ],
@@ -239,7 +239,7 @@ liveUpdateConfig: {
 
 Ionic Portals uses a `ProviderManager` directly — there is no resolution step. You construct the manager in your native app and attach it to the Portal's configuration; Portals reads `latestAppDirectory` to locate the web assets, and you trigger `syncProvider()` to refresh them.
 
-> Requires Portals `0.14.0` or later (earlier releases consumed the pre-1.0 registry-based contract).
+> Requires Portals `0.15.0` or later. Earlier releases are built for Capacitor 8.
 
 ### iOS
 
