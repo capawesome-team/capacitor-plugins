@@ -41,7 +41,8 @@ The LLM plugin is typically used whenever an app needs AI text generation withou
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.x.x          | >=8.x.x           | Active support |
+| 0.2.x          | >=9.x.x           | Active support |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Demo
 
@@ -68,16 +69,10 @@ npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
 **Attention**: Replace `<YOUR_LICENSE_KEY>` with your license key. See [License Keys](https://capawesome.io/docs/cloud/license-keys/) to learn how to get one.
 
 Next, you can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
-Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome-team/capacitor-llm` plugin in my project.
+Install the `@capawesome-team/capacitor-llm` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/llm.md. The Capawesome npm registry is already set up. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -94,35 +89,13 @@ The plugin uses the [ML Kit GenAI Prompt API](https://developers.google.com/ml-k
 **Attention**:
 
 - Gemini Nano is only available on [Gemini Nano-capable devices](https://developers.google.com/ml-kit/genai#supported_devices) (for example the Google Pixel 9 series or Samsung Galaxy S25 series) with AICore. The list of supported devices is still short, so always check `getAvailability()` at runtime and design a fallback.
-- The ML Kit GenAI Prompt SDK is still in **beta**, so breaking changes in the underlying SDK are possible.
 - Apps using Gemini Nano are subject to Google's [Generative AI Prohibited Use Policy](https://policies.google.com/terms/generative-ai/use-policy).
-
-#### Minimum SDK Version
-
-The ML Kit GenAI Prompt SDK requires a minimum SDK version of `26`.
-Make sure that the `minSdkVersion` in your `android/variables.gradle` file is set to at least `26`:
-
-```groovy
-ext {
-    minSdkVersion = 26
-}
-```
-
-#### Proguard
-
-If you are using Proguard, you need to add the following rules to your `proguard-rules.pro` file:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
 
 #### Variables
 
 If needed, you can define the following project variables in your app’s `variables.gradle` file to change the default versions of the dependencies:
 
-- `$mlkitGenaiPromptVersion` version of `com.google.mlkit:genai-prompt` (default: `1.0.0-beta2`)
-- `$kotlinVersion` version of `org.jetbrains.kotlin:kotlin-gradle-plugin` (default: `2.1.20`)
-- `$kotlinxCoroutinesVersion` version of `org.jetbrains.kotlinx:kotlinx-coroutines-android` (default: `1.10.2`)
+- `$kotlinxCoroutinesVersion` version of `org.jetbrains.kotlinx:kotlinx-coroutines-android` (default: `1.11.0`)
 
 This can be useful if you encounter dependency conflicts with other plugins in your project.
 
@@ -132,8 +105,7 @@ The plugin uses the [Foundation Models](https://developer.apple.com/documentatio
 
 **Attention**:
 
-- The Foundation Models framework requires **iOS 26 or later** on an [Apple Intelligence-enabled device](https://www.apple.com/apple-intelligence/) (iPhone 15 Pro or later) with Apple Intelligence turned on. On older iOS versions, all methods except `getAvailability()` reject as unavailable.
-- Building the plugin requires **Xcode 26 or later**.
+- The Foundation Models framework requires **iOS 26 or later** on an [Apple Intelligence-enabled device](https://www.apple.com/apple-intelligence/) (iPhone 15 Pro or later) with Apple Intelligence turned on. On older iOS versions and on devices that are not eligible, every method except `getAvailability()` and `downloadModel()` rejects with `UNAVAILABLE`. On iOS, `downloadModel()` always rejects with `UNIMPLEMENTED`.
 
 ## Configuration
 
@@ -727,7 +699,7 @@ Yes, the plugin is framework-agnostic. It works in any Capacitor app regardless 
 
 ## Newsletter
 
-Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://cloud.capawesome.io/newsletter/).
+Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://capawesome.io/newsletter/).
 
 ## Changelog
 

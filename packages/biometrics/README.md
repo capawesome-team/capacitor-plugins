@@ -38,7 +38,8 @@ The Biometrics plugin is typically used whenever an app needs to verify the iden
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.5.x          | >=8.x.x           | Active support |
+| 0.6.x          | >=9.x.x           | Active support |
+| 0.5.x          | 8.x.x             | Deprecated     |
 
 ## Demo
 
@@ -68,16 +69,10 @@ npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
 **Attention**: Replace `<YOUR_LICENSE_KEY>` with your license key. See [License Keys](https://capawesome.io/docs/cloud/license-keys/) to learn how to get one.
 
 Next, you can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
-Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome-team/capacitor-biometrics` plugin in my project.
+Install the `@capawesome-team/capacitor-biometrics` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/biometrics.md. The Capawesome npm registry is already set up. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -89,19 +84,11 @@ npx cap sync
 
 ### Android
 
-#### Proguard
-
-If you are using Proguard, you need to add the following rules to your `proguard-rules.pro` file:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
-
 #### Variables
 
 If needed, you can define the following project variable in your app’s `variables.gradle` file to change the default version of the dependency:
 
-- `$androidxBiometricVersion` version of `androidx.biometric:biometric` (default: `1.1.0`)
+- `$androidxBiometricVersion` version of `androidx.biometric:biometric` (default: `1.4.0`)
 
 This can be useful if you encounter dependency conflicts with other plugins in your project.
 
@@ -126,7 +113,7 @@ The following examples show how to check whether biometric authentication can be
 
 ### Check if biometric authentication can be used
 
-Before showing the authentication prompt, check whether biometrics is available on the device and has been configured by the current user. Only available on Android and iOS:
+Before showing the authentication prompt, check whether biometrics is available on the device and has been configured by the current user. `isEnrolled()` is only available on Android and iOS:
 
 ```typescript
 import { Biometrics } from '@capawesome-team/capacitor-biometrics';
@@ -433,8 +420,6 @@ isAvailable() => Promise<IsAvailableResult>
 
 Check whether or not biometrics is available on the device.
 
-Only available on Android and iOS.
-
 **Returns:** <code>Promise&lt;<a href="#isavailableresult">IsAvailableResult</a>&gt;</code>
 
 **Since:** 0.1.0
@@ -627,7 +612,7 @@ The plugin is compatible with the [Secure Preferences](https://capawesome.io/doc
 
 ## Newsletter
 
-Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://cloud.capawesome.io/newsletter/).
+Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://capawesome.io/newsletter/).
 
 ## Changelog
 

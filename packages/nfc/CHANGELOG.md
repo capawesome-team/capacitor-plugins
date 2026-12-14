@@ -1,5 +1,31 @@
 # Changelog
 
+## 9.0.0
+
+### Major Changes
+
+- [`414b492d83653d3fd614f9f66735f610b866edf5`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/414b492d83653d3fd614f9f66735f610b866edf5) ([#738](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/738)): feat!: update to Capacitor 9 (see `BREAKING.md`)
+
+- [`73d2464785507c09d631ae351b8df3282abf78bd`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/73d2464785507c09d631ae351b8df3282abf78bd) ([#846](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/846)): fix(ios)!: fire `scanSessionCanceled` only when the user cancels the scan session (see `BREAKING.md`)
+
+- [`c94c844ad67aa684db32716394f05346b476dd56`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/c94c844ad67aa684db32716394f05346b476dd56) ([#770](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/770)): refactor!: reject with `UNAVAILABLE` if the device has no NFC (see `BREAKING.md`)
+
+- [`b0c8cd37588e69c7e4da727217548f890bd62a26`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/b0c8cd37588e69c7e4da727217548f890bd62a26) ([#742](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/742)): feat!: export `NfcUtils` as a ready-made instance instead of a class (see `BREAKING.md`)
+
+- [`a22d5c28598b5b0c1473e14e9cce7d2044b965a1`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/a22d5c28598b5b0c1473e14e9cce7d2044b965a1) ([#781](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/781)): fix!: use the right error code for unavailable and unimplemented methods (see `BREAKING.md`)
+
+### Minor Changes
+
+- [`8e000a0459b4b4691a4ba0541ac4115f9ef407b8`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/8e000a0459b4b4691a4ba0541ac4115f9ef407b8) ([#480](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/480)): feat: add experimental Host Card Emulation on iOS with `startEmulation(...)` and `stopEmulation(...)`, and make `respond(...)` available on iOS
+
+### Patch Changes
+
+- [`109a2d2948eddf567d01472bf8cb84e83c16eff7`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/109a2d2948eddf567d01472bf8cb84e83c16eff7) ([#730](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/730)): refactor(android): ship the ProGuard rules with the plugin
+
+- [`74d4d8e61301b4a81d42c6ecd4989cc7192ae912`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/74d4d8e61301b4a81d42c6ecd4989cc7192ae912) ([#808](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/808)): refactor: check the options of `transceive(...)` before the tag on iOS and end the `techType` and `data` error messages with a period on Android
+
+- [`109a2d2948eddf567d01472bf8cb84e83c16eff7`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/109a2d2948eddf567d01472bf8cb84e83c16eff7) ([#730](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/730)): chore: update the `LICENSE` file
+
 ## 8.1.5
 
 ### Patch Changes

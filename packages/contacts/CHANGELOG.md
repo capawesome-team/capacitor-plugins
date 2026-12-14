@@ -1,5 +1,23 @@
 # Changelog
 
+## 9.0.0
+
+### Major Changes
+
+- [`414b492d83653d3fd614f9f66735f610b866edf5`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/414b492d83653d3fd614f9f66735f610b866edf5) ([#738](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/738)): feat!: update to Capacitor 9 (see `BREAKING.md`)
+
+- [`8f3ce4941739700c984a941308a3ee8a710b95d4`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/8f3ce4941739700c984a941308a3ee8a710b95d4) ([#746](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/746)): refactor!: reject with `USER_CANCELED` when the user cancels the contact picker or a contact form (see `BREAKING.md`)
+
+### Patch Changes
+
+- [`109a2d2948eddf567d01472bf8cb84e83c16eff7`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/109a2d2948eddf567d01472bf8cb84e83c16eff7) ([#730](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/730)): refactor(android): ship the ProGuard rules with the plugin
+
+- [`e185a3411b85a72f5aa1d3dbaf1804c8e5e44718`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/e185a3411b85a72f5aa1d3dbaf1804c8e5e44718) ([#756](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/756)): fix(ios): apply `groupIds` in `updateContactById(...)`
+
+- [`13be6e91a27145d495ac1ac3284570e279bdc246`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/13be6e91a27145d495ac1ac3284570e279bdc246) ([#780](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/780)): refactor: use one message for each of the `UNAVAILABLE` and `UNIMPLEMENTED` errors
+
+- [`109a2d2948eddf567d01472bf8cb84e83c16eff7`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/109a2d2948eddf567d01472bf8cb84e83c16eff7) ([#730](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/730)): chore: update the `LICENSE` file
+
 ## 8.2.1
 
 ### Patch Changes

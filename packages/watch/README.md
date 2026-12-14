@@ -40,7 +40,8 @@ The Watch plugin is typically used whenever an app wants to extend its experienc
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.x.x          | >=8.x.x           | Active support |
+| 0.2.x          | >=9.x.x           | Active support |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Guides
 
@@ -62,16 +63,10 @@ npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
 **Attention**: Replace `<YOUR_LICENSE_KEY>` with your license key. See [License Keys](https://capawesome.io/docs/cloud/license-keys/) to learn how to get one.
 
 Next, you can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
-Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome-team/capacitor-watch` plugin in my project.
+Install the `@capawesome-team/capacitor-watch` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/watch.md. The Capawesome npm registry is already set up. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -86,22 +81,6 @@ npx cap sync
 The plugin registers a `WearableListenerService` in its own manifest, so messages and data from the watch are received even while your app is closed. No manifest changes are required.
 
 This plugin requires Google Play services. On devices without Google Play services, all plugin methods reject as unavailable.
-
-#### Proguard
-
-If you are using Proguard, you need to add the following rules to your `proguard-rules.pro` file:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
-
-#### Variables
-
-If needed, you can define the following project variable in your app’s `variables.gradle` file to change the default version of the dependency:
-
-- `$playServicesWearableVersion` version of `com.google.android.gms:play-services-wearable` (default: `20.0.1`)
-
-This can be useful if you encounter dependency conflicts with other plugins in your project.
 
 ### iOS
 
@@ -720,7 +699,7 @@ Yes, the plugin is framework-agnostic. It works in any Capacitor app regardless 
 
 ## Newsletter
 
-Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://cloud.capawesome.io/newsletter/).
+Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://capawesome.io/newsletter/).
 
 ## Changelog
 

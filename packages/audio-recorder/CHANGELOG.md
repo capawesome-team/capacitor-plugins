@@ -1,5 +1,35 @@
 # Changelog
 
+## 9.0.0
+
+### Major Changes
+
+- [`4c62d067b8a88647bf0e814764a7dcf65d989c4d`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/4c62d067b8a88647bf0e814764a7dcf65d989c4d) ([#744](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/744)): refactor(ios)!: set the default value of `autoResumeAfterInterruption` to `true` (see `BREAKING.md`)
+
+- [`cc1a3167b8c1793aa730a227b42d23edd0311306`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/cc1a3167b8c1793aa730a227b42d23edd0311306) ([#737](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/737)): fix(ios)!: keep the recording paused without an event when the automatic resume fails
+
+- [`cc1a3167b8c1793aa730a227b42d23edd0311306`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/cc1a3167b8c1793aa730a227b42d23edd0311306) ([#737](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/737)): fix!: rename `duration` to `durationMs` and return milliseconds on iOS
+
+- [`cc1a3167b8c1793aa730a227b42d23edd0311306`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/cc1a3167b8c1793aa730a227b42d23edd0311306) ([#737](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/737)): fix!: rename the `recordingError` event to `recordingFailed` and cancel the recording on every platform when it fails
+
+- [`cc1a3167b8c1793aa730a227b42d23edd0311306`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/cc1a3167b8c1793aa730a227b42d23edd0311306) ([#737](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/737)): fix(ios)!: do not emit `recordingStopped` when the recording is cancelled
+
+- [`414b492d83653d3fd614f9f66735f610b866edf5`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/414b492d83653d3fd614f9f66735f610b866edf5) ([#738](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/738)): feat!: update to Capacitor 9 (see `BREAKING.md`)
+
+- [`13be6e91a27145d495ac1ac3284570e279bdc246`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/13be6e91a27145d495ac1ac3284570e279bdc246) ([#780](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/780)): fix!: use the right error code for unavailable and unimplemented methods (see `BREAKING.md`)
+
+### Minor Changes
+
+- [`25a3d415e69fde8311dffbf97dd4c669d9bf392c`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/25a3d415e69fde8311dffbf97dd4c669d9bf392c) ([#736](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/736)): feat: add `durationLimitMs` option to `startRecording(...)`
+
+- [`25a3d415e69fde8311dffbf97dd4c669d9bf392c`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/25a3d415e69fde8311dffbf97dd4c669d9bf392c) ([#736](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/736)): feat: emit `recordingResumed` on Android and Web
+
+### Patch Changes
+
+- [`109a2d2948eddf567d01472bf8cb84e83c16eff7`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/109a2d2948eddf567d01472bf8cb84e83c16eff7) ([#730](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/730)): refactor(android): ship the ProGuard rules with the plugin
+
+- [`109a2d2948eddf567d01472bf8cb84e83c16eff7`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/109a2d2948eddf567d01472bf8cb84e83c16eff7) ([#730](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/730)): chore: update the `LICENSE` file
+
 ## 8.2.5
 
 ### Patch Changes

@@ -1,5 +1,21 @@
 # Changelog
 
+## 9.0.0
+
+### Major Changes
+
+- [`414b492d83653d3fd614f9f66735f610b866edf5`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/414b492d83653d3fd614f9f66735f610b866edf5) ([#738](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/738)): feat!: update to Capacitor 9 (see `BREAKING.md`)
+
+- [`5da664c2dfaecfc7c282ca023829ca09fbbf13f6`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/5da664c2dfaecfc7c282ca023829ca09fbbf13f6) ([#747](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/747)): refactor(ios)!: pass the shared content through the App Group (see `BREAKING.md`)
+
+- [`a61e5936928c6aee0b4bde1d5cec90442e60958b`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/a61e5936928c6aee0b4bde1d5cec90442e60958b) ([#750](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/750)): refactor(web)!: pass the shared content through the cache (see `BREAKING.md`)
+
+### Patch Changes
+
+- [`109a2d2948eddf567d01472bf8cb84e83c16eff7`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/109a2d2948eddf567d01472bf8cb84e83c16eff7) ([#730](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/730)): refactor(android): ship the ProGuard rules with the plugin
+
+- [`109a2d2948eddf567d01472bf8cb84e83c16eff7`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/109a2d2948eddf567d01472bf8cb84e83c16eff7) ([#730](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/730)): chore: update the `LICENSE` file
+
 ## 8.0.5
 
 ### Patch Changes

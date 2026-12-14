@@ -27,7 +27,7 @@ Missing a feature? Just [open an issue](https://github.com/capawesome-team/capac
 
 The Secure Preferences plugin is typically used whenever an app needs to keep small pieces of sensitive data on the device, for example:
 
-- **Authentication tokens**: Store OAuth refresh tokens or session tokens that the app reads in the background.
+- **Authentication tokens**: Store OAuth refresh tokens or session tokens that the app reads without asking the user.
 - **API keys**: Keep server-issued API keys encrypted at rest instead of in plain text.
 - **Sensitive settings**: Persist preference flags that contain personal information.
 
@@ -35,9 +35,10 @@ The Secure Preferences plugin is typically used whenever an app needs to keep sm
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.4.x          | >=8.x.x           | Active support |
-| 0.3.x          | >=8.x.x           | Deprecated     |
-| 0.2.x          | >=8.x.x           | Deprecated     |
+| 0.5.x          | >=9.x.x           | Active support |
+| 0.4.x          | 8.x.x             | Deprecated     |
+| 0.3.x          | 8.x.x             | Deprecated     |
+| 0.2.x          | 8.x.x             | Deprecated     |
 
 ## Guides
 
@@ -60,16 +61,10 @@ npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
 **Attention**: Replace `<YOUR_LICENSE_KEY>` with your license key. See [License Keys](https://capawesome.io/docs/cloud/license-keys/) to learn how to get one.
 
 Next, you can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
-Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome-team/capacitor-secure-preferences` plugin in my project.
+Install the `@capawesome-team/capacitor-secure-preferences` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/secure-preferences.md. The Capawesome npm registry is already set up. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -77,16 +72,6 @@ If you prefer **Manual Setup**, install the plugin by running the following comm
 ```bash
 npm install @capawesome-team/capacitor-secure-preferences
 npx cap sync
-```
-
-### Android
-
-#### Proguard
-
-If you are using Proguard, you need to add the following rules to your `proguard-rules.pro` file:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
 ```
 
 ### Web
@@ -342,7 +327,7 @@ This is for development purposes only and should NOT be used in production.
 
 On Android, the encryption key is stored in the [Android Keystore](https://developer.android.com/privacy-and-security/keystore) and the encrypted values are stored in a `SharedPreferences` file (`CAPAWESOME_SECURE_PREFERENCES.xml`). On iOS, the encrypted values are stored as [Keychain](https://developer.apple.com/documentation/security/keychain-services) items.
 
-On Android, the encryption key in the Keystore is never backed up. The encrypted values in `SharedPreferences` are part of [Android Auto Backup](https://developer.android.com/identity/data/autobackup) by default, but the backed-up ciphertext is unusable on another device without the Keystore key; to exclude the preferences file (`CAPAWESOME_SECURE_PREFERENCES.xml`) from backup, see the [Android documentation](https://developer.android.com/identity/data/autobackup#IncludingFiles). On iOS, the Keychain items are not synced to iCloud, but they may be included in encrypted local device backups and restored on a new device.
+On Android, the encryption key in the Keystore is never backed up. The encrypted values in `SharedPreferences` are part of [Android Auto Backup](https://developer.android.com/identity/data/autobackup) by default, but the backed-up ciphertext is unusable on another device without the Keystore key; to exclude the preferences file (`CAPAWESOME_SECURE_PREFERENCES.xml`) from backup, see the [Android documentation](https://developer.android.com/identity/data/autobackup#IncludingFiles). On iOS, the Keychain items are not synced to iCloud and stay on the device: they are not restored on another device from a backup. Values that a version before 0.5.0 stored can still be restored on another device until they are set again.
 
 ### Is the data removed when the app is uninstalled?
 
@@ -373,13 +358,13 @@ On Android, the plugin never replaces an existing Keystore key on its own. If th
 
 ### When can the stored values be read on iOS?
 
-The Keychain items are stored with the default accessibility `kSecAttrAccessibleWhenUnlocked`, which means they can only be read while the device is unlocked. A read from a background task on a locked device therefore fails, and `get(...)` rejects with the reported Keychain error instead of resolving `null`. A `null` value means that the key does not exist.
+The Keychain items are stored with the accessibility `kSecAttrAccessibleWhenUnlockedThisDeviceOnly`, which means they can only be read while the device is unlocked. A read from a background task on a locked device therefore fails, and `get(...)` rejects with the reported Keychain error instead of resolving `null`. A `null` value means that the key does not exist.
 
 ### When should I use Secure Preferences instead of Vault or SQLite?
 
 All three plugins protect data on the device, but they target different problems:
 
-- **Secure Preferences** (this plugin) is a transparent key/value store. Values are encrypted at rest using the Android Keystore and iOS Keychain, but the app can read them at any time without prompting the user. Reach for it when you need to keep small bits of sensitive data around that the app itself accesses in the background — typical examples are OAuth refresh tokens, server-issued API keys, or preference flags that contain personal information.
+- **Secure Preferences** (this plugin) is a transparent key/value store. Values are encrypted at rest using the Android Keystore and iOS Keychain, but the app can read them without prompting the user. Reach for it when you need to keep small bits of sensitive data around that the app itself reads. Typical examples are OAuth refresh tokens, server-issued API keys, or preference flags that contain personal information.
 
 - **[Vault](https://capawesome.io/docs/sdks/capacitor/vault/)** is a key/value store with an active lock state and biometric or device-passcode gating. The user has to unlock it before any read or write, and it locks again on demand or after a configurable background timeout. Reach for it when access to the data should require an explicit user action — a password manager's entries, an authenticator app's TOTP secrets, or the credentials sitting behind an "app lock" screen.
 
@@ -387,7 +372,7 @@ All three plugins protect data on the device, but they target different problems
 
 A quick decision tree:
 
-- Need encrypted key/value storage the app can read freely in the background? → **Secure Preferences**.
+- Need encrypted key/value storage the app can read without asking the user? → **Secure Preferences**.
 - Need encrypted key/value storage the user must actively unlock with biometrics or a passcode? → **Vault**.
 - Need queries, relations, or large datasets? → **SQLite**.
 

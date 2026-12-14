@@ -44,7 +44,8 @@ The Speech Recognition plugin is typically used whenever an app needs to turn sp
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 8.x.x          | >=8.x.x           | Active support |
+| 9.x.x          | >=9.x.x           | Active support |
+| 8.x.x          | 8.x.x             | Deprecated     |
 | 7.x.x          | 7.x.x             | Deprecated     |
 | 6.x.x          | 6.x.x             | Deprecated     |
 
@@ -66,16 +67,10 @@ npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
 **Attention**: Replace `<YOUR_LICENSE_KEY>` with your license key. See [License Keys](https://capawesome.io/docs/cloud/license-keys/) to learn how to get one.
 
 Next, you can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
-Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome-team/capacitor-speech-recognition` plugin in my project.
+Install the `@capawesome-team/capacitor-speech-recognition` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/speech-recognition.md. The Capawesome npm registry is already set up. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -83,16 +78,6 @@ If you prefer **Manual Setup**, install the plugin by running the following comm
 ```bash
 npm install @capawesome-team/capacitor-speech-recognition
 npx cap sync
-```
-
-### Android
-
-#### Proguard
-
-If you are using Proguard, you need to add the following rules to your `proguard-rules.pro` file:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
 ```
 
 ### iOS
@@ -671,7 +656,7 @@ Remove all listeners for this plugin.
 | **`audioSessionMode`**             | <code><a href="#audiosessionmode">AudioSessionMode</a></code>         | The audio session mode for speech recognition. Only available on iOS.                                                                                                                                                                                                                                                                                                                                   | <code>AudioSessionMode.Measurement</code> | 8.1.0 |
 | **`contextualStrings`**            | <code>string[]</code>                                                 | An array of phrases that should be recognized, even if they are not in the system vocabulary. Only available on Android (SDK 33+) and iOS.                                                                                                                                                                                                                                                              |                                           | 7.3.0 |
 | **`deactivateAudioSessionOnStop`** | <code>boolean</code>                                                  | Whether or not to deactivate your app's audio session on stop. Only available on iOS.                                                                                                                                                                                                                                                                                                                   | <code>true</code>                         | 7.2.0 |
-| **`enableFormatting`**             | <code>boolean</code>                                                  | Whether to add punctuation to speech recognition results. **Note**: On Android, this option does not work reliably as it varies depending on the device and TTS engine. Only available on Android (SDK 33+) and iOS (+16).                                                                                                                                                                              | <code>false</code>                        | 7.4.0 |
+| **`enableFormatting`**             | <code>boolean</code>                                                  | Whether to add punctuation to speech recognition results. **Note**: On Android, this option does not work reliably as it varies depending on the device and TTS engine. Only available on Android (SDK 33+) and iOS.                                                                                                                                                                                    | <code>false</code>                        | 7.4.0 |
 | **`language`**                     | <code>string</code>                                                   | The BC-47 language tag for the language to use for speech recognition.                                                                                                                                                                                                                                                                                                                                  |                                           | 6.0.0 |
 | **`silenceThreshold`**             | <code>number</code>                                                   | The number of milliseconds of silence before the speech recognition ends. **Attention**: This option may not work reliably on all devices and platforms as it depends on the underlying speech recognition service. This is a limitation of the platform and not the plugin itself. Continuous listening by setting an extremely high value will not work. Only available on Android (SDK 33+) and iOS. | <code>2000</code>                         | 6.0.0 |
 | **`taskHint`**                     | <code><a href="#taskhint">TaskHint</a></code>                         | The type of task for which the speech recognition is being used for. Only available on iOS.                                                                                                                                                                                                                                                                                                             | <code>TaskHint.Unspecified</code>         | 7.5.0 |
@@ -829,7 +814,7 @@ Yes, the plugin is framework-agnostic. It works in any Capacitor app regardless 
 
 ## Newsletter
 
-Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://cloud.capawesome.io/newsletter/).
+Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://capawesome.io/newsletter/).
 
 ## Changelog
 

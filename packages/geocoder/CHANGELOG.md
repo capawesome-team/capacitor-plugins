@@ -1,5 +1,19 @@
 # Changelog
 
+## 9.0.0
+
+### Major Changes
+
+- [`414b492d83653d3fd614f9f66735f610b866edf5`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/414b492d83653d3fd614f9f66735f610b866edf5) ([#738](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/738)): feat!: update to Capacitor 9 (see `BREAKING.md`)
+
+- [`a22d5c28598b5b0c1473e14e9cce7d2044b965a1`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/a22d5c28598b5b0c1473e14e9cce7d2044b965a1) ([#781](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/781)): fix!: use the right error code for unavailable and unimplemented methods (see `BREAKING.md`)
+
+### Patch Changes
+
+- [`ea281259bd43a670060cf871510dec394526f834`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/ea281259bd43a670060cf871510dec394526f834) ([#774](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/774)): docs: correct the platforms in the method descriptions
+
+- [`109a2d2948eddf567d01472bf8cb84e83c16eff7`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/109a2d2948eddf567d01472bf8cb84e83c16eff7) ([#730](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/730)): chore: update the `LICENSE` file
+
 ## 8.0.3
 
 ### Patch Changes

@@ -4,9 +4,40 @@ This is a comprehensive list of the breaking changes introduced in the major ver
 
 ## Versions
 
+- [Version 9.x.x](#version-9xx)
 - [Version 8.x.x](#version-8xx)
 - [Version 7.x.x](#version-7xx)
 - [Version 6.x.x](#version-6xx)
+
+## Version 9.x.x
+
+### Capacitor 9
+
+This plugin now requires **Capacitor 9**. The minimum Android SDK version is **26** and the iOS deployment target is **16.0**. See the [Capacitor 9 update guide](https://capacitorjs.com/docs/updating/9-0) to update your app.
+
+### `NfcUtils`
+
+`NfcUtils` is now exported as a ready-made object and no longer as a class. Remove `new NfcUtils()` and call the methods on `NfcUtils` directly:
+
+```diff
+- const utils = new NfcUtils();
+- const { record } = utils.createNdefTextRecord({ text: 'Hello' });
++ const { record } = NfcUtils.createNdefTextRecord({ text: 'Hello' });
+```
+
+If you used `NfcUtils` as a type, use the `INfcUtils` interface instead.
+
+### NFC not available
+
+Methods that need the NFC hardware now reject with the error code `UNAVAILABLE` if the device has no NFC. This includes the methods that stop a session, such as `stopScanSession()`, and `isEnabled()`, `checkPermissions()` and `requestPermissions()`. Before, some of them resolved without doing anything, `isEnabled()` returned `false`, `checkPermissions()` and `requestPermissions()` returned `granted` on Android and iOS, and the others rejected with an error message and no error code. On iOS, `startScanSession()` no longer fires the `scanSessionError` event in this case. Use `isAvailable()` to check before you call them: the `nfc` property for all methods, and the `hce` property for `respond(...)` on Android and for the card emulation methods on iOS.
+
+On Android, `getAntennaInfo()` also rejects with `UNAVAILABLE` below Android 14. `isAvailable()` does not show this case. Your app can check the Android version itself. Before, it rejected with an error message and no error code.
+
+### `scanSessionCanceled` event
+
+On iOS, the `scanSessionCanceled` event is now only fired when the user cancels the scan session. Before, it was also fired a moment after your app stopped the session with `stopScanSession(...)`. If your app did work in the listener after its own stop, do that work after `stopScanSession(...)` resolves.
+
+If the plugin cannot connect to a tag, it ends the session and now fires the `scanSessionError` event with the message "Could not connect to tag.". Before, it fired `scanSessionCanceled` in this case.
 
 ## Version 8.x.x
 

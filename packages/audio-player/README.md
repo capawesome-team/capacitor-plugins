@@ -45,7 +45,8 @@ The Audio Player plugin is typically used whenever an app needs to play audio, f
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 8.x.x          | >=8.x.x           | Active support |
+| 9.x.x          | >=9.x.x           | Active support |
+| 8.x.x          | 8.x.x             | Deprecated     |
 | 0.2.x          | 7.x.x             | Deprecated     |
 
 ## Demo
@@ -74,16 +75,10 @@ npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
 **Attention**: Replace `<YOUR_LICENSE_KEY>` with your license key. See [License Keys](https://capawesome.io/docs/cloud/license-keys/) to learn how to get one.
 
 Next, you can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
-Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome-team/capacitor-audio-player` plugin in my project.
+Install the `@capawesome-team/capacitor-audio-player` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/audio-player.md. The Capawesome npm registry is already set up. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -99,8 +94,8 @@ npx cap sync
 
 If needed, you can define the following project variables in your app's `variables.gradle` file to change the default versions of the dependencies:
 
-- `$androidxMedia3ExoPlayerVersion` version of `androidx.media3:media3-exoplayer` (default: `1.6.1`)
-- `$androidxMedia3SessionVersion` version of `androidx.media3:media3-session` (default: `1.6.1`)
+- `$androidxMedia3ExoPlayerVersion` version of `androidx.media3:media3-exoplayer` (default: `1.11.1`)
+- `$androidxMedia3SessionVersion` version of `androidx.media3:media3-session` (default: `1.11.1`)
 
 #### Media Session
 
@@ -233,11 +228,11 @@ Use the `uri` option to play a file from the device's file system, for example o
 
 ```typescript
 import { AudioPlayer } from '@capawesome-team/capacitor-audio-player';
-import { Filesystem, FilesystemDirectory } from '@capacitor/filesystem';
+import { Directory, Filesystem } from '@capacitor/filesystem';
 
 const playFromNativeFile = async () => {
   const { uri } = await Filesystem.getUri({
-    directory: FilesystemDirectory.Documents,
+    directory: Directory.Documents,
     path: 'audio.mp3',
   });
   await AudioPlayer.play({ uri, loop: false, volume: 100, position: 0 });
@@ -1022,7 +1017,7 @@ You can play web assets and remote URLs via the `src` option on all platforms. O
 
 ### How can I change the playback speed?
 
-Use the `rate` option of the `play(...)` method or call `setRate(...)` during playback. Values between 0.5 and 2.0 are recommended, as other values may not be supported on all devices. The playback rate is adjusted with pitch preservation and is available on Android (SDK 23+), iOS and Web.
+Use the `rate` option of the `play(...)` method or call `setRate(...)` during playback. Values between 0.5 and 2.0 are recommended, as other values may not be supported on all devices. The playback rate is adjusted with pitch preservation and is available on Android, iOS and Web.
 
 ### Why does playback fail with a CoreMediaErrorDomain -16042 error on iOS?
 
@@ -1053,7 +1048,7 @@ Yes, the plugin is framework-agnostic. It works in any Capacitor app regardless 
 
 ## Newsletter
 
-Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://cloud.capawesome.io/newsletter/).
+Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://capawesome.io/newsletter/).
 
 ## Changelog
 

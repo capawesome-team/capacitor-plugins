@@ -14,7 +14,7 @@ The Capacitor SQLite plugin is one of the most complete local database solutions
 
 - 🖥️ **Cross-platform**: Supports Android, iOS, Web and Electron.
 - 🔒 **Encryption**: Supports 256 bit AES encryption with custom keys.
-- 📦 **Bundled SQLite**: Opt-in bundling of the latest SQLite version.
+- 📦 **Bundled SQLite**: Opt-in bundling of a newer, consistent SQLite version.
 - 🧩 **Custom Extensions**: Load app-bundled SQLite extensions on Android.
 - 📖 **Read-only mode**: Open databases in read-only mode to prevent modifications.
 - 📂 **File-based**: Open existing databases or create new ones with a file path.
@@ -30,7 +30,7 @@ The Capacitor SQLite plugin is one of the most complete local database solutions
 - 🗄️ **Key-Value Store**: Built-in [key-value store](#key-value-store) for simple data persistence without SQL.
 - 🗃️ **ORM Support**: Works with popular ORMs like [Drizzle](#drizzle), [Kysely](#kysely) and [TypeORM](#typeorm).
 - 🤝 **Compatibility**: Compatible with the [Secure Preferences](https://capawesome.io/docs/sdks/capacitor/secure-preferences/) plugin.
-- 📦 **CocoaPods & SPM**: Supports CocoaPods and Swift Package Manager for iOS.
+- 📦 **SPM**: Supports Swift Package Manager for iOS.
 - 🔁 **Up-to-date**: Always supports the latest Capacitor version.
 - ⭐️ **Support**: Priority support from the Capawesome Team.
 - ✨ **Handcrafted**: Built from the ground up with care and expertise, not forked or AI-generated.
@@ -51,10 +51,11 @@ The SQLite plugin is typically used whenever an app needs a robust local databas
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.5.x          | >=8.x.x           | Active support |
-| 0.4.x          | >=8.x.x           | Deprecated     |
-| 0.3.x          | >=8.x.x           | Deprecated     |
-| 0.2.x          | >=8.x.x           | Deprecated     |
+| 0.6.x          | >=9.x.x           | Active support |
+| 0.5.x          | 8.x.x             | Deprecated     |
+| 0.4.x          | 8.x.x             | Deprecated     |
+| 0.3.x          | 8.x.x             | Deprecated     |
+| 0.2.x          | 8.x.x             | Deprecated     |
 | 0.1.x          | 7.x.x             | Deprecated     |
 
 ## Demo
@@ -89,16 +90,10 @@ npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
 **Attention**: Replace `<YOUR_LICENSE_KEY>` with your license key. See [License Keys](https://capawesome.io/docs/cloud/license-keys/) to learn how to get one.
 
 Next, you can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
-Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome-team/capacitor-sqlite` plugin in my project.
+Install the `@capawesome-team/capacitor-sqlite` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/sqlite.md. The Capawesome npm registry is already set up. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -126,50 +121,28 @@ ext {
 
 #### Bundled SQLite
 
-By default, this plugin uses the system SQLite version provided by the Android device. If you want to use a newer, consistent SQLite version across all devices, you can opt in to bundling [requery/sqlite-android](https://github.com/requery/sqlite-android) by setting the `capawesomeCapacitorSqliteIncludeRequery` variable to `true` in your app's `variables.gradle` file:
+By default, this plugin uses the system SQLite version provided by the Android device. If you want to use a newer, consistent SQLite version across all devices, you can opt in to bundling [AndroidX SQLite](https://developer.android.com/jetpack/androidx/releases/sqlite) (`androidx.sqlite:sqlite-bundled`) by setting the `capawesomeCapacitorSqliteIncludeBundledSqlite` variable to `true` in your app's `variables.gradle` file:
 
 ```diff
 ext {
-+  capawesomeCapacitorSqliteIncludeRequery = true // Default: false
++  capawesomeCapacitorSqliteIncludeBundledSqlite = true // Default: false
 }
 ```
 
 **Attention**: This option cannot be combined with `capawesomeCapacitorSqliteIncludeSqlcipher`. SQLCipher already bundles its own SQLite version.
 
-You also need to add the JitPack repository to the `allprojects` block of your project's `android/build.gradle` file:
-
-```diff
-allprojects {
-    repositories {
-        google()
-        mavenCentral()
-+       maven { url 'https://jitpack.io' }
-    }
-}
-```
-
 #### Custom Extensions
 
-You can load app-bundled SQLite extensions when opening a database using the `androidExtensions` option of the `open(...)` method. This requires the bundled SQLite backend to be enabled (see [Bundled SQLite](#bundled-sqlite)), because the system SQLite version does not support loading extensions.
+You can load app-bundled SQLite extensions when opening a database using the `androidExtensions` option of the `open(...)` method. This requires the bundled SQLite to be enabled (see [Bundled SQLite](#bundled-sqlite)), because the system SQLite version does not support loading extensions.
 
 The extension libraries (`.so` files) must be bundled with your app for each supported ABI. The `name` of an extension is resolved to the corresponding native library, e.g. `sqlite_tokenizer_ar` resolves to `libsqlite_tokenizer_ar.so`.
-
-#### Proguard
-
-If you are using Proguard, you need to add the following rules to your `proguard-rules.pro` file:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
 
 #### Variables
 
 If needed, you can define the following project variable in your app’s `variables.gradle` file to change the default version of the dependency:
 
-- `$androidxSqliteVersion` version of `androidx.sqlite:sqlite` (default: `2.6.2`)
-- `$androidxSqliteFrameworkAndroidVersion` version of `androidx.sqlite:sqlite-framework-android` (default: `2.6.2`)
-- `$netZeteticSqlcipherVersion` version of `net.zetetic:sqlcipher-android` (default: `4.12.0`)
-- `$requeryVersion` version of `com.github.requery:sqlite-android` (default: `3.49.0`)
+- `$androidxSqliteVersion` version of `androidx.sqlite:sqlite` and `androidx.sqlite:sqlite-bundled` (default: `2.7.1`)
+- `$androidxSqliteFrameworkAndroidVersion` version of `androidx.sqlite:sqlite-framework-android` (default: `2.7.1`)
 
 This can be useful if you encounter dependency conflicts with other plugins in your project.
 
@@ -177,36 +150,9 @@ This can be useful if you encounter dependency conflicts with other plugins in y
 
 #### CocoaPods
 
-Add the `Plain` pod to your app's `Podfile`:
-
-```diff
-target 'App' do
-capacitor_pods
-# Add your Pods here
-+  pod 'CapawesomeTeamCapacitorSqlite/Plain', :path => '../../node_modules/@capawesome-team/capacitor-sqlite'
-end
-```
-
-If you want to use encryption, add the `SQLCipher` pod instead:
-
-```diff
-target 'App' do
-capacitor_pods
-# Add your Pods here
-- pod 'CapawesomeTeamCapacitorSqlite/Plain', :path => '../../node_modules/@capawesome-team/capacitor-sqlite'
-+  pod 'CapawesomeTeamCapacitorSqlite/SQLCipher', :path => '../../node_modules/@capawesome-team/capacitor-sqlite'
-end
-```
-
-**Attention**: Do not add the pod in the section `def capacitor_pods`, but under the comment `# Add your Pods here`.
-
-**Attention**: When using SQLCipher you are responsible for compliance with all export, re-export and import restrictions and regulations in all applicable countries. You can find more information about this in this [blog post](https://discuss.zetetic.net/t/export-requirements-for-applications-using-sqlcipher/47).
-
-**Attention**: SQLCipher's Community Edition license requires that the SQLCipher copyright notice and BSD-style license text be reproduced in a **user-accessible location** within your application — for example, an "About" or "Licensing" screen, or in product documentation linked from the application. See the [SQLCipher license](https://www.zetetic.net/sqlcipher/license/) for the full text.
+This plugin does not support CocoaPods, because new versions of its native SDK are no longer published to CocoaPods. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate.
 
 #### Swift Package Manager
-
-No additional setup is required for SPM.
 
 By default, this plugin uses the system SQLite version provided by iOS. If you want to use a newer, consistent SQLite version across all iOS versions, you can opt in to bundling [CSQLite](https://github.com/stephencelis/CSQLite) (with FTS5 enabled) by enabling the `BundledSQLite` package trait.
 Add the following to your `capacitor.config.json` (or `capacitor.config.ts`):
@@ -225,8 +171,6 @@ Add the following to your `capacitor.config.json` (or `capacitor.config.ts`):
   }
 }
 ```
-
-**Attention**: SPM trait support requires Capacitor CLI 8.3.0+ and Xcode 16.3+ (Swift 6.1+).
 
 If you want to use encryption, you must enable the `SQLCipher` package trait instead:
 
@@ -640,6 +584,8 @@ Change the encryption key of the database.
 
 **Attention**: This must be called after opening the database with the current encryption key.
 
+The call is rejected if the plugin is used without SQLCipher.
+
 Only available on Android and iOS.
 
 | Param         | Type                                                                              |
@@ -929,7 +875,7 @@ This command can be used to reclaim unused space and optimize the database file.
 | **`encryptionKey`**     | <code>string</code>             | The encryption key to use for the database. If provided, the database will be opened as an encrypted database using the specified key. If not provided, the database will be opened as an unencrypted database. **Attention:** It's recommended to use a strong encryption key to protect sensitive data. This key should be kept secret and not hard-coded in your application. If you lose the encryption key, you will not be able to access the data in the database. **Tip:** Use the [Secure Preferences](https://capawesome.io/docs/sdks/capacitor/secure-preferences/) plugin to securely store the encryption key. Only available on Android and iOS.                                                                                                                                                                                                                     |                    | 0.1.0 |
 | **`readOnly`**          | <code>boolean</code>            | Whether the database should be opened in read-only mode. Upgrade statements cannot be applied to a read-only database, so `open(...)` is rejected if the stored `user_version` is lower than `version`. Only available on Android and iOS.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | <code>false</code> | 0.1.0 |
 | **`path`**              | <code>string</code>             | The path to the database file. If no file exists at the specified path, a new file will be created. If no path or URL is provided, the plugin will create a new in-memory database. On **Android**, the path can either be a simple filename or a file URI. If a simple filename is provided, the plugin will create the database in the default database directory (see [getDatabasePath](https://developer.android.com/reference/android/content/Context#getDatabasePath(java.lang.String))). On **iOS**, the path can either be a simple filename or a file URL. If a simple filename is provided, the plugin will create the database in the default documents directory (see [documentsDirectory](https://developer.apple.com/documentation/foundation/url/documentsdirectory)). On **Web**, the path should be a simple filename without a directory (e.g., `mydb.sqlite3`). |                    | 0.1.0 |
-| **`androidExtensions`** | <code>AndroidExtension[]</code> | App-bundled SQLite extensions to load when opening the database. Only available on Android when the requery SQLite backend is bundled (see `capawesomeCapacitorSqliteIncludeRequery`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |                    | 0.3.9 |
+| **`androidExtensions`** | <code>AndroidExtension[]</code> | App-bundled SQLite extensions to load when opening the database. Only available on Android when the bundled SQLite is enabled (see `capawesomeCapacitorSqliteIncludeBundledSqlite`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |                    | 0.3.9 |
 | **`upgradeStatements`** | <code>UpgradeStatement[]</code> | An array of upgrade statements to apply when opening the database. Each statement should specify the version of the database schema it applies to and the SQL statements to execute for the upgrade. The current version of the database schema can be checked using the `PRAGMA user_version;` command. The statements of all versions greater than the current `user_version` and up to `version` are executed in a single transaction together with the update of `user_version`. If a statement fails, the transaction is rolled back and the call is rejected.                                                                                                                                                                                                                                                                                                                |                    | 0.1.0 |
 | **`version`**           | <code>number</code>             | The version of the database schema. If provided, the plugin will check the schema version and apply migrations if necessary. If not provided, the latest version of the upgrade statements will be used, if any. If neither `version` nor `upgradeStatements` are provided, the database version will not be managed by the plugin. The stored `user_version` is never lowered: if it is already equal to or higher than `version`, no upgrade statements are executed and the database is left untouched. **Attention:** The version must be an integer between 1 and 2147483647. The call is rejected otherwise.                                                                                                                                                                                                                                                                 |                    | 0.1.0 |
 
@@ -1176,24 +1122,6 @@ If `open()` hangs or never resolves while working in dev mode, this is typically
 
 To verify this is the issue, open Chrome DevTools → Network tab and check if these headers are present in the response for your HTML document.
 
-##### `No such module 'SQLite'`
-
-This error occurs when the `SQLite` module is not found in your iOS project. To fix this, make sure you have added the `CapawesomeTeamCapacitorSqlite/Plain` or `CapawesomeTeamCapacitorSqlite/SQLCipher` pod to your `Podfile` as described in the [Installation](#ios) section:
-
-```diff
-def capacitor_pods
-  pod 'CapawesomeTeamCapacitorSqlite', :path => '../../node_modules/@capawesome-team/capacitor-sqlite'
-end
-
-target 'App' do
-  capacitor_pods
-  # Add your Pods here
-+  pod 'CapawesomeTeamCapacitorSqlite/Plain', :path => '../../node_modules/@capawesome-team/capacitor-sqlite'
-end
-```
-
-**Attention**: Both `CapawesomeTeamCapacitorSqlite` and `CapawesomeTeamCapacitorSqlite/Plain` or `CapawesomeTeamCapacitorSqlite/SQLCipher` must be included in the `Podfile`. The first one is required for the plugin to work, while the second one is required for the specific implementation (Plain or SQLCipher).
-
 ## FAQ
 
 ### When should I use SQLite instead of Vault or Secure Preferences?
@@ -1202,14 +1130,14 @@ All three plugins protect data on the device, but they target different problems
 
 - **SQLite** (this plugin) is a full relational database with optional SQLCipher encryption. Use it when the shape of your data calls for queries, joins, indexes, or large record sets — for example, an offline-first app that syncs structured records, or anything you would otherwise model with a server-side database.
 
-- **[Secure Preferences](https://capawesome.io/docs/sdks/capacitor/secure-preferences/)** is a transparent key/value store. Values are encrypted at rest using the Android Keystore and iOS Keychain, but the app can read them at any time without prompting the user. Reach for it when you need to keep small bits of sensitive data around that the app itself accesses in the background — typical examples are OAuth refresh tokens, server-issued API keys, or preference flags that contain personal information.
+- **[Secure Preferences](https://capawesome.io/docs/sdks/capacitor/secure-preferences/)** is a transparent key/value store. Values are encrypted at rest using the Android Keystore and iOS Keychain, but the app can read them without prompting the user. Reach for it when you need to keep small bits of sensitive data around that the app itself reads. Typical examples are OAuth refresh tokens, server-issued API keys, or preference flags that contain personal information.
 
 - **[Vault](https://capawesome.io/docs/sdks/capacitor/vault/)** is a key/value store with an active lock state and biometric or device-passcode gating. The user has to unlock it before any read or write, and it locks again on demand or after a configurable background timeout. Reach for it when access to the data should require an explicit user action — a password manager's entries, an authenticator app's TOTP secrets, or the credentials sitting behind an "app lock" screen.
 
 A quick decision tree:
 
 - Need queries, relations, or large datasets? → **SQLite**.
-- Need encrypted key/value storage the app can read freely in the background? → **Secure Preferences**.
+- Need encrypted key/value storage the app can read without asking the user? → **Secure Preferences**.
 - Need encrypted key/value storage the user must actively unlock with biometrics or a passcode? → **Vault**.
 
 The three plugins are designed to coexist. A real-world app might use Secure Preferences for app-managed tokens, SQLite for synced records, and Vault for the master password that protects everything else.

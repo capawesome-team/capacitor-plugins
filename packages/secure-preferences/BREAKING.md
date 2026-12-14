@@ -4,9 +4,20 @@ This is a comprehensive list of the breaking changes introduced in the major ver
 
 ## Versions
 
+- [Version 0.5.x](#version-05x)
 - [Version 0.4.x](#version-04x)
 - [Version 0.3.x](#version-03x)
 - [Version 0.2.x](#version-02x)
+
+## Version 0.5.x
+
+### Capacitor 9
+
+This plugin now requires **Capacitor 9**. The minimum Android SDK version is **26** and the iOS deployment target is **16.0**. See the [Capacitor 9 update guide](https://capacitorjs.com/docs/updating/9-0) to update your app.
+
+### Keychain items stay on the device on iOS
+
+Values are now stored with the accessibility `kSecAttrAccessibleWhenUnlockedThisDeviceOnly`. They are no longer restored on another device from a backup, so your app must handle a missing value after the user moves to a new device. Values that an earlier version stored keep their old accessibility (`kSecAttrAccessibleWhenUnlocked`) until they are set again.
 
 ## Version 0.4.x
 

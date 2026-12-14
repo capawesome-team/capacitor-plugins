@@ -43,8 +43,9 @@ The File Transfer plugin is typically used whenever an app needs to move large f
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.2.x          | >=8.x.x           | Active support |
-| 0.1.x          | >=8.x.x           | Deprecated     |
+| 0.3.x          | >=9.x.x           | Active support |
+| 0.2.x          | 8.x.x             | Deprecated     |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Demo
 
@@ -71,16 +72,10 @@ npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
 **Attention**: Replace `<YOUR_LICENSE_KEY>` with your license key. See [License Keys](https://capawesome.io/docs/cloud/license-keys/) to learn how to get one.
 
 Next, you can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
-Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome-team/capacitor-file-transfer` plugin in my project.
+Install the `@capawesome-team/capacitor-file-transfer` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/file-transfer.md. The Capawesome npm registry is already set up. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -118,24 +113,6 @@ if (notifications !== 'granted') {
 On Android 12+, a transfer that starts while the app is in the background (e.g. after waiting for an unmetered network) runs without the foreground service and its notification, since Android does not allow starting one from the background.
 
 On Android 15+, the foreground service may run for a total of 6 hours per day. When the limit is reached, the running transfers are `interrupted` and can be resumed with `resumeTransferById(...)` once the app is in the foreground again. See the [FAQ](#do-transfers-continue-when-the-app-is-in-the-background) for details.
-
-#### Proguard
-
-If you are using Proguard, you need to add the following rules to your `proguard-rules.pro` file:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
--keep class okhttp3.** { *; }
--keep class okio.** { *; }
-```
-
-#### Variables
-
-If needed, you can define the following project variable in your app’s `variables.gradle` file to change the default version of the dependency:
-
-- `$okhttpVersion` version of `com.squareup.okhttp3:okhttp` (default: `4.12.0`)
-
-This can be useful if you encounter dependency conflicts with other plugins in your project.
 
 ### iOS
 
@@ -452,6 +429,8 @@ Downloads are paused so that they survive process death and can be resumed later
 Uploads and downloads that are not resumable cannot be paused and are rejected
 with the `TRANSFER_NOT_PAUSABLE` error code.
 
+Only available on Android and iOS.
+
 | Param         | Type                                                                          |
 | ------------- | ----------------------------------------------------------------------------- |
 | **`options`** | <code><a href="#pausetransferbyidoptions">PauseTransferByIdOptions</a></code> |
@@ -489,6 +468,8 @@ Resume a paused, interrupted or failed transfer.
 
 For a transfer in any other state, this resolves without effect.
 
+Only available on Android and iOS.
+
 | Param         | Type                                                                            |
 | ------------- | ------------------------------------------------------------------------------- |
 | **`options`** | <code><a href="#resumetransferbyidoptions">ResumeTransferByIdOptions</a></code> |
@@ -509,6 +490,8 @@ Set the plugin configuration.
 The configuration replaces the previous one. Omitted properties fall back
 to their defaults. It is kept until the app restarts, so call this on
 every app start and again when the user changes the language.
+
+Only available on Android and iOS.
 
 | Param         | Type                                                          |
 | ------------- | ------------------------------------------------------------- |
@@ -941,7 +924,7 @@ Not in this version. Plain HTTP uploads have no standard resume mechanism, so `p
 
 ### Is this available on the web?
 
-No. Transfers require a native background API, so `startDownload(...)` and `startUpload(...)` reject as unavailable on the web, as do `pauseTransferById(...)` and `resumeTransferById(...)`. The remaining methods are implemented and simply report that no transfer exists.
+No. Transfers require a native background API, so `setConfig(...)`, `startDownload(...)` and `startUpload(...)` reject as unimplemented on the web, as do `pauseTransferById(...)` and `resumeTransferById(...)`. The remaining methods are implemented and simply report that no transfer exists.
 
 ### How is this plugin different from the `@capacitor/file-transfer` plugin?
 
@@ -959,7 +942,7 @@ Yes, the plugin is framework-agnostic. It works in any Capacitor app regardless 
 
 ## Newsletter
 
-Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://cloud.capawesome.io/newsletter/).
+Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://capawesome.io/newsletter/).
 
 ## Changelog
 

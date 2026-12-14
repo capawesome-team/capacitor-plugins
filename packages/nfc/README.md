@@ -14,7 +14,7 @@ The Capacitor NFC plugin is one of the most complete NFC solutions for Capacitor
 
 - 🖥️ **Cross-platform**: Supports Android, iOS and Web.
 - 🔄 **NDEF**: Read and write NFC Data Exchange Format (NDEF) messages.
-- 📳 **HCE**: Emulate an NFC card that other devices can interact with.
+- 📳 **HCE**: Emulate an NFC card on Android and iOS that other devices can interact with.
 - ⌘ **Raw Commands**: Send raw commands to an NFC tag and receive the response.
 - 🛠️ **Utils**: Utility functions to make your life easier.
 - ⚔️ **Battle-Tested**: Used in more than 500 projects.
@@ -35,14 +35,15 @@ The NFC plugin is typically used whenever an app needs to interact with NFC tags
 - **Tag provisioning**: Write NDEF messages such as text or URI records to tags and optionally make them permanently read-only.
 - **App launching**: Launch your app by scanning a tag containing a URI record, using an intent filter on Android or universal links on iOS.
 - **Smartcard communication**: Exchange raw commands such as APDUs with tags and smartcards using the `transceive(...)` method.
-- **Card emulation**: Emulate an NFC card on Android using Host Card Emulation (HCE) so that other devices can interact with it.
+- **Card emulation**: Emulate an NFC card on Android and iOS using Host Card Emulation (HCE) so that other devices can interact with it.
 - **Tap-to-pair onboarding**: Read a nearby device's identifier from an NFC tag, then connect to it over [Bluetooth Low Energy](https://capawesome.io/docs/sdks/capacitor/bluetooth-low-energy/) — no manual scanning or pairing UI needed.
 
 ## Compatibility
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 8.x.x          | >=8.x.x           | Active support |
+| 9.x.x          | >=9.x.x           | Active support |
+| 8.x.x          | 8.x.x             | Deprecated     |
 | 7.x.x          | 7.x.x             | Deprecated     |
 | 6.x.x          | 6.x.x             | Deprecated     |
 
@@ -73,16 +74,10 @@ npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
 **Attention**: Replace `<YOUR_LICENSE_KEY>` with your license key. See [License Keys](https://capawesome.io/docs/cloud/license-keys/) to learn how to get one.
 
 Next, you can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
-Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome-team/capacitor-nfc` plugin in my project.
+Install the `@capawesome-team/capacitor-nfc` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/nfc.md. The Capawesome npm registry is already set up. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -142,14 +137,6 @@ The file refers to the string resources `servicedesc` and `aiddescription`. Add 
 
 You can find more information about this in the [Android documentation](https://developer.android.com/develop/connectivity/nfc/hce#manifest-declaration).
 
-#### Proguard
-
-If you are using Proguard, you need to add the following rules to your `proguard-rules.pro` file:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
-
 ### iOS
 
 #### Entitlements
@@ -187,6 +174,38 @@ Add the `NFCReaderUsageDescription` key to the `ios/App/App/Info.plist` file, wh
 If you want to launch your app through an NFC tag, please take a look at the [Core NFC documentation](https://developer.apple.com/documentation/corenfc/adding_support_for_background_tag_reading#3032598).
 The NFC tag requires a [URI record](https://w3c.github.io/web-nfc/#uri-record) (see [`createNdefUriRecord(...)`](https://github.com/capawesome-team/capacitor-plugins/tree/main/packages/nfc/docs/utils#createndefurirecord)) that must contain either a universal link (see [Deep Linking with Universal and App Links](https://capacitorjs.com/docs/guides/deep-links)) or a [supported URL scheme](https://developer.apple.com/documentation/corenfc/adding_support_for_background_tag_reading#3032600).
 
+#### Host Card Emulation (HCE)
+
+⚠️ **Experimental:** Host Card Emulation on iOS can change in a minor release.
+
+Host Card Emulation (HCE) on iOS uses the [`CardSession`](https://developer.apple.com/documentation/corenfc/cardsession) API and is available on iOS 17.4+ (iPhone XS or later). It requires a dedicated entitlement that must be requested from and approved by Apple. The use of this entitlement is currently limited to organizations established in the European Economic Area (EEA) and to users based in the EEA.
+
+To request the entitlement, the Account Holder of your Apple Developer Program membership must fill out the [HCE Entitlement Request Form](https://developer.apple.com/contact/request/hce-entitlement/). You need to declare your use case (e.g. corporate badges) and the list of Application Identifiers (AIDs) your app handles. Once granted, add the following keys to your `ios/App/App/App.entitlements` file:
+
+```xml
+<key>com.apple.developer.nfc.hce</key>
+<true/>
+<key>com.apple.developer.nfc.hce.iso7816.select-identifier-prefixes</key>
+<array>
+    <string>F0010203040506</string>
+</array>
+```
+
+Replace the value(s) of `com.apple.developer.nfc.hce.iso7816.select-identifier-prefixes` with the AIDs you registered with Apple. Each AID must be a hexadecimal string with an even number of 10 to 32 digits.
+
+**Attention**: Only call [`startEmulation(...)`](#startemulation) if your app has these entitlements. Otherwise, the app ends. The app also ends if an AID is not valid.
+
+If users should be able to choose your app as their default contactless app in the iOS Settings app, also add the optional `com.apple.developer.nfc.hce.default-contactless-app` key:
+
+```xml
+<key>com.apple.developer.nfc.hce.default-contactless-app</key>
+<true/>
+```
+
+On iOS, card emulation only supports ISO 7816-4 commands over ISO 14443-4. After [`startEmulation(...)`](#startemulation), the system shows a sheet as soon as an NFC reader is detected. An emulation lasts up to 60 seconds. After that, the session ends and you need to call `startEmulation(...)` again.
+
+You can find more information about this in the [Apple documentation](https://developer.apple.com/support/hce-transactions-in-apps/).
+
 ## Configuration
 
 No configuration required for this plugin.
@@ -216,14 +235,13 @@ const read = async () => {
 
 ### Write to an NFC tag
 
-Create an NDEF record, for example with the `NfcUtils` class (see [Utils](#utils)), and write it to the tag from within the `nfcTagScanned` handler:
+Create an NDEF record, for example with `NfcUtils` (see [Utils](#utils)), and write it to the tag from within the `nfcTagScanned` handler:
 
 ```typescript
 import { Nfc, NfcUtils } from '@capawesome-team/capacitor-nfc';
 
 const createNdefTextRecord = () => {
-  const utils = new NfcUtils();
-  const { record } = utils.createNdefTextRecord({ text: 'Capacitor NFC Plugin' });
+  const { record } = NfcUtils.createNdefTextRecord({ text: 'Capacitor NFC Plugin' });
   return record;
 };
 
@@ -329,13 +347,13 @@ const readSignature = async () => {
 
 ### Check whether NFC is supported and enabled
 
-Use the `isSupported()` method to check whether the device supports NFC and the `isEnabled()` method to check whether NFC is enabled:
+Use the `isAvailable()` method to check whether NFC is available on the device and the `isEnabled()` method to check whether NFC is enabled:
 
 ```typescript
 import { Nfc } from '@capawesome-team/capacitor-nfc';
 
-const isSupported = async () => {
-  const { nfc } = await Nfc.isSupported();
+const isAvailable = async () => {
+  const { nfc } = await Nfc.isAvailable();
   return nfc;
 };
 
@@ -359,7 +377,7 @@ const openSettings = async () => {
 
 ### Check and request permissions
 
-Checking and requesting permissions is only needed on Web. On Android and iOS, `granted` is always returned:
+Checking and requesting permissions is only needed on Web. On Android and iOS, `granted` is returned on every device with NFC. On a device without NFC, both methods reject with the error code `UNAVAILABLE`:
 
 ```typescript
 import { Nfc } from '@capawesome-team/capacitor-nfc';
@@ -440,6 +458,7 @@ The second example below demonstrates how to respond to APDU commands sent by an
 
 ```typescript
 import { Nfc } from '@capawesome-team/capacitor-nfc';
+import { Capacitor } from '@capacitor/core';
 
 const respondToApduCommands = async () => {
   // Listen for incoming APDU commands
@@ -466,6 +485,20 @@ const respondToApduCommands = async () => {
       await Nfc.respond({ data: response });
     }
   });
+
+  // Start the emulation session (iOS only).
+  // On Android, Host Card Emulation runs through the registered service.
+  // On iOS, only call this method if the app has the HCE entitlements.
+  if (Capacitor.getPlatform() === 'ios') {
+    await Nfc.startEmulation({ alertMessage: 'Keep your iPhone near the reader.' });
+  }
+};
+
+const stopRespondingToApduCommands = async () => {
+  // Stop the emulation session (iOS only)
+  if (Capacitor.getPlatform() === 'ios') {
+    await Nfc.stopEmulation();
+  }
 };
 ```
 
@@ -473,25 +506,28 @@ const respondToApduCommands = async () => {
 
 <docgen-index>
 
-* [`startScanSession(...)`](#startscansession)
-* [`stopScanSession(...)`](#stopscansession)
-* [`write(...)`](#write)
-* [`respond(...)`](#respond)
-* [`makeReadOnly()`](#makereadonly)
+* [`close()`](#close)
+* [`connect(...)`](#connect)
 * [`erase()`](#erase)
 * [`format()`](#format)
-* [`transceive(...)`](#transceive)
-* [`connect(...)`](#connect)
-* [`close()`](#close)
-* [`isAvailable()`](#isavailable)
-* [`isSupported()`](#issupported)
-* [`isEnabled()`](#isenabled)
-* [`openSettings()`](#opensettings)
 * [`getAntennaInfo()`](#getantennainfo)
+* [`isAvailable()`](#isavailable)
+* [`isEnabled()`](#isenabled)
+* [`isSupported()`](#issupported)
+* [`makeReadOnly()`](#makereadonly)
+* [`openSettings()`](#opensettings)
+* [`respond(...)`](#respond)
 * [`setAlertMessage(...)`](#setalertmessage)
+* [`startEmulation(...)`](#startemulation)
+* [`startScanSession(...)`](#startscansession)
+* [`stopEmulation(...)`](#stopemulation)
+* [`stopScanSession(...)`](#stopscansession)
+* [`transceive(...)`](#transceive)
+* [`write(...)`](#write)
 * [`checkPermissions()`](#checkpermissions)
 * [`requestPermissions()`](#requestpermissions)
 * [`addListener('commandReceived', ...)`](#addlistenercommandreceived-)
+* [`addListener('emulationFailed', ...)`](#addlisteneremulationfailed-)
 * [`addListener('nfcLinkDeactivated', ...)`](#addlistenernfclinkdeactivated-)
 * [`addListener('nfcTagScanned', ...)`](#addlistenernfctagscanned-)
 * [`addListener('scanSessionCanceled', ...)`](#addlistenerscansessioncanceled-)
@@ -506,96 +542,40 @@ const respondToApduCommands = async () => {
 <docgen-api>
 <!--Update the source file JSDoc comments and rerun docgen to update the docs below-->
 
-### startScanSession(...)
+### close()
 
 ```typescript
-startScanSession(options?: StartScanSessionOptions | undefined) => Promise<void>
+close() => Promise<void>
 ```
 
-Start a scan session.
-Only one session can be active at a time.
-
-Stop the session as soon as you are done using `stopScanSession(...)`.
-
-On iOS, this will trigger the NFC Reader Session alert.
-
-| Param         | Type                                                                        |
-| ------------- | --------------------------------------------------------------------------- |
-| **`options`** | <code><a href="#startscansessionoptions">StartScanSessionOptions</a></code> |
-
-**Since:** 0.0.1
-
---------------------
-
-
-### stopScanSession(...)
-
-```typescript
-stopScanSession(options?: StopScanSessionOptions | undefined) => Promise<void>
-```
-
-Stop the active scan session.
-
-| Param         | Type                                                                      |
-| ------------- | ------------------------------------------------------------------------- |
-| **`options`** | <code><a href="#stopscansessionoptions">StopScanSessionOptions</a></code> |
-
-**Since:** 0.0.1
-
---------------------
-
-
-### write(...)
-
-```typescript
-write(options: WriteOptions) => Promise<void>
-```
-
-Write to a NFC tag.
+Close the connection to the tag.
 
 This method must be called from within a `nfcTagScanned` handler.
 
-| Param         | Type                                                  |
-| ------------- | ----------------------------------------------------- |
-| **`options`** | <code><a href="#writeoptions">WriteOptions</a></code> |
+Only available on Android.
 
-**Since:** 0.0.1
+**Since:** 6.0.0
 
 --------------------
 
 
-### respond(...)
+### connect(...)
 
 ```typescript
-respond(options: RespondOptions) => Promise<void>
+connect(options: ConnectOptions) => Promise<void>
 ```
 
-Send a response APDU back to the remote device.
+Connect to the tag and enable I/O operations.
+
+This method must be called from within a `nfcTagScanned` handler.
 
 Only available on Android.
 
 | Param         | Type                                                      |
 | ------------- | --------------------------------------------------------- |
-| **`options`** | <code><a href="#respondoptions">RespondOptions</a></code> |
+| **`options`** | <code><a href="#connectoptions">ConnectOptions</a></code> |
 
-**Since:** 6.3.0
-
---------------------
-
-
-### makeReadOnly()
-
-```typescript
-makeReadOnly() => Promise<void>
-```
-
-Make a NFC tag readonly.
-
-This method must be called from within a `nfcTagScanned` handler.
-
-**Attention:** This is permanent and can not be undone.
-
-**Since:** 0.0.1
+**Since:** 6.0.0
 
 --------------------
 
@@ -628,6 +608,237 @@ This method must be called from within a `nfcTagScanned` handler.
 Only available on Android.
 
 **Since:** 0.3.0
+
+--------------------
+
+
+### getAntennaInfo()
+
+```typescript
+getAntennaInfo() => Promise<GetAntennaInfoResult>
+```
+
+Returns information regarding Nfc antennas on the device such as their relative positioning on the device.
+
+Only available on Android.
+
+**Returns:** <code>Promise&lt;<a href="#getantennainforesult">GetAntennaInfoResult</a>&gt;</code>
+
+**Since:** 6.1.0
+
+--------------------
+
+
+### isAvailable()
+
+```typescript
+isAvailable() => Promise<IsAvailableResult>
+```
+
+Returns whether or not NFC is available.
+
+**Returns:** <code>Promise&lt;<a href="#isavailableresult">IsAvailableResult</a>&gt;</code>
+
+**Since:** 7.2.0
+
+--------------------
+
+
+### isEnabled()
+
+```typescript
+isEnabled() => Promise<IsEnabledResult>
+```
+
+Returns whether or not NFC is enabled.
+
+On **iOS**, there is no global NFC on/off setting, so this method returns
+`true` on every device with NFC. On **Web**, the plugin cannot read the
+setting, so this method returns `true` in every browser that supports
+Web NFC.
+
+**Returns:** <code>Promise&lt;<a href="#isenabledresult">IsEnabledResult</a>&gt;</code>
+
+**Since:** 0.0.1
+
+--------------------
+
+
+### isSupported()
+
+```typescript
+isSupported() => Promise<IsSupportedResult>
+```
+
+Returns whether or not NFC is supported.
+
+**Returns:** <code>Promise&lt;<a href="#issupportedresult">IsSupportedResult</a>&gt;</code>
+
+**Since:** 0.0.1
+
+--------------------
+
+
+### makeReadOnly()
+
+```typescript
+makeReadOnly() => Promise<void>
+```
+
+Make a NFC tag readonly.
+
+This method must be called from within a `nfcTagScanned` handler.
+
+**Attention:** This is permanent and can not be undone.
+
+**Since:** 0.0.1
+
+--------------------
+
+
+### openSettings()
+
+```typescript
+openSettings() => Promise<void>
+```
+
+Opens the NFC device settings so that the user can enable or disable NFC.
+
+Only available on Android.
+
+**Since:** 0.0.1
+
+--------------------
+
+
+### respond(...)
+
+```typescript
+respond(options: RespondOptions) => Promise<void>
+```
+
+Send a response APDU back to the remote device.
+
+Only available on Android and iOS.
+
+On **iOS**, this must be called in response to a `commandReceived` event
+during an active emulation session started with `startEmulation(...)`.
+
+| Param         | Type                                                      |
+| ------------- | --------------------------------------------------------- |
+| **`options`** | <code><a href="#respondoptions">RespondOptions</a></code> |
+
+**Since:** 6.3.0
+
+--------------------
+
+
+### setAlertMessage(...)
+
+```typescript
+setAlertMessage(options: SetAlertMessageOptions) => Promise<void>
+```
+
+Set a custom message, which is displayed in the NFC Reader Session alert.
+
+Only available on iOS.
+
+| Param         | Type                                                                      |
+| ------------- | ------------------------------------------------------------------------- |
+| **`options`** | <code><a href="#setalertmessageoptions">SetAlertMessageOptions</a></code> |
+
+**Since:** 6.2.0
+
+--------------------
+
+
+### startEmulation(...)
+
+```typescript
+startEmulation(options?: StartEmulationOptions | undefined) => Promise<void>
+```
+
+Start a Host Card Emulation (HCE) session so that the device can emulate
+an NFC card that other devices can interact with.
+
+The system sheet appears as soon as an NFC reader is detected.
+
+**Attention**: Only call this method if the app has the
+`com.apple.developer.nfc.hce` entitlement. Otherwise, the app ends.
+Each application identifier in the
+`com.apple.developer.nfc.hce.iso7816.select-identifier-prefixes`
+entitlement must be a hexadecimal string with an even number of
+10 to 32 digits.
+
+⚠️ **Experimental:** This method can change in a minor release.
+
+Only available on iOS.
+
+| Param         | Type                                                                    |
+| ------------- | ----------------------------------------------------------------------- |
+| **`options`** | <code><a href="#startemulationoptions">StartEmulationOptions</a></code> |
+
+**Since:** 9.0.0
+
+--------------------
+
+
+### startScanSession(...)
+
+```typescript
+startScanSession(options?: StartScanSessionOptions | undefined) => Promise<void>
+```
+
+Start a scan session.
+Only one session can be active at a time.
+
+Stop the session as soon as you are done using `stopScanSession(...)`.
+
+On iOS, this will trigger the NFC Reader Session alert.
+
+| Param         | Type                                                                        |
+| ------------- | --------------------------------------------------------------------------- |
+| **`options`** | <code><a href="#startscansessionoptions">StartScanSessionOptions</a></code> |
+
+**Since:** 0.0.1
+
+--------------------
+
+
+### stopEmulation(...)
+
+```typescript
+stopEmulation(options?: StopEmulationOptions | undefined) => Promise<void>
+```
+
+Stop the active Host Card Emulation (HCE) session.
+
+⚠️ **Experimental:** This method can change in a minor release.
+
+Only available on iOS.
+
+| Param         | Type                                                                  |
+| ------------- | --------------------------------------------------------------------- |
+| **`options`** | <code><a href="#stopemulationoptions">StopEmulationOptions</a></code> |
+
+**Since:** 9.0.0
+
+--------------------
+
+
+### stopScanSession(...)
+
+```typescript
+stopScanSession(options?: StopScanSessionOptions | undefined) => Promise<void>
+```
+
+Stop the active scan session.
+
+| Param         | Type                                                                      |
+| ------------- | ------------------------------------------------------------------------- |
+| **`options`** | <code><a href="#stopscansessionoptions">StopScanSessionOptions</a></code> |
+
+**Since:** 0.0.1
 
 --------------------
 
@@ -669,139 +880,21 @@ Only available on Android and iOS.
 --------------------
 
 
-### connect(...)
+### write(...)
 
 ```typescript
-connect(options: ConnectOptions) => Promise<void>
+write(options: WriteOptions) => Promise<void>
 ```
 
-Connect to the tag and enable I/O operations.
+Write to a NFC tag.
 
 This method must be called from within a `nfcTagScanned` handler.
 
-Only available on Android.
-
-| Param         | Type                                                      |
-| ------------- | --------------------------------------------------------- |
-| **`options`** | <code><a href="#connectoptions">ConnectOptions</a></code> |
-
-**Since:** 6.0.0
-
---------------------
-
-
-### close()
-
-```typescript
-close() => Promise<void>
-```
-
-Close the connection to the tag.
-
-This method must be called from within a `nfcTagScanned` handler.
-
-Only available on Android.
-
-**Since:** 6.0.0
-
---------------------
-
-
-### isAvailable()
-
-```typescript
-isAvailable() => Promise<IsAvailableResult>
-```
-
-Returns whether or not NFC is available.
-
-**Returns:** <code>Promise&lt;<a href="#isavailableresult">IsAvailableResult</a>&gt;</code>
-
-**Since:** 7.2.0
-
---------------------
-
-
-### isSupported()
-
-```typescript
-isSupported() => Promise<IsSupportedResult>
-```
-
-Returns whether or not NFC is supported.
-
-**Returns:** <code>Promise&lt;<a href="#issupportedresult">IsSupportedResult</a>&gt;</code>
+| Param         | Type                                                  |
+| ------------- | ----------------------------------------------------- |
+| **`options`** | <code><a href="#writeoptions">WriteOptions</a></code> |
 
 **Since:** 0.0.1
-
---------------------
-
-
-### isEnabled()
-
-```typescript
-isEnabled() => Promise<IsEnabledResult>
-```
-
-Returns whether or not NFC is enabled.
-
-On **iOS** and **Web**, this method reflects whether NFC reading is
-available on the device. iOS does not expose a global NFC on/off setting.
-
-**Returns:** <code>Promise&lt;<a href="#isenabledresult">IsEnabledResult</a>&gt;</code>
-
-**Since:** 0.0.1
-
---------------------
-
-
-### openSettings()
-
-```typescript
-openSettings() => Promise<void>
-```
-
-Opens the NFC device settings so that the user can enable or disable NFC.
-
-Only available on Android.
-
-**Since:** 0.0.1
-
---------------------
-
-
-### getAntennaInfo()
-
-```typescript
-getAntennaInfo() => Promise<GetAntennaInfoResult>
-```
-
-Returns information regarding Nfc antennas on the device such as their relative positioning on the device.
-
-Only available on Android.
-
-**Returns:** <code>Promise&lt;<a href="#getantennainforesult">GetAntennaInfoResult</a>&gt;</code>
-
-**Since:** 6.1.0
-
---------------------
-
-
-### setAlertMessage(...)
-
-```typescript
-setAlertMessage(options: SetAlertMessageOptions) => Promise<void>
-```
-
-Set a custom message, which is displayed in the NFC Reader Session alert.
-
-Only available on iOS.
-
-| Param         | Type                                                                      |
-| ------------- | ------------------------------------------------------------------------- |
-| **`options`** | <code><a href="#setalertmessageoptions">SetAlertMessageOptions</a></code> |
-
-**Since:** 6.2.0
 
 --------------------
 
@@ -815,7 +908,7 @@ checkPermissions() => Promise<PermissionResult>
 Check permission for reading and writing NFC tags.
 
 This method is only needed on Web.
-On Android and iOS, `granted` is always returned.
+On Android and iOS, `granted` is returned on every device with NFC.
 
 **Returns:** <code>Promise&lt;<a href="#permissionresult">PermissionResult</a>&gt;</code>
 
@@ -833,7 +926,7 @@ requestPermissions() => Promise<PermissionResult>
 Request permission for reading and writing NFC tags.
 
 This method is only needed on Web.
-On Android and iOS, `granted` is always returned.
+On Android and iOS, `granted` is returned on every device with NFC.
 
 **Returns:** <code>Promise&lt;<a href="#permissionresult">PermissionResult</a>&gt;</code>
 
@@ -850,7 +943,10 @@ addListener(eventName: 'commandReceived', listenerFunc: (event: CommandReceivedE
 
 Called whenever a NFC reader sends an Application Protocol Data Unit (APDU).
 
-Only available on Android.
+Only available on Android and iOS.
+
+On **iOS**, this is only emitted during an active emulation session
+started with `startEmulation(...)`.
 
 | Param              | Type                                                                                      |
 | ------------------ | ----------------------------------------------------------------------------------------- |
@@ -864,6 +960,30 @@ Only available on Android.
 --------------------
 
 
+### addListener('emulationFailed', ...)
+
+```typescript
+addListener(eventName: 'emulationFailed', listenerFunc: (event: EmulationFailedEvent) => void) => Promise<PluginListenerHandle>
+```
+
+Called when an emulation session failed with an error.
+
+⚠️ **Experimental:** This event can change in a minor release.
+
+Only available on iOS.
+
+| Param              | Type                                                                                      |
+| ------------------ | ----------------------------------------------------------------------------------------- |
+| **`eventName`**    | <code>'emulationFailed'</code>                                                            |
+| **`listenerFunc`** | <code>(event: <a href="#emulationfailedevent">EmulationFailedEvent</a>) =&gt; void</code> |
+
+**Returns:** <code>Promise&lt;<a href="#pluginlistenerhandle">PluginListenerHandle</a>&gt;</code>
+
+**Since:** 9.0.0
+
+--------------------
+
+
 ### addListener('nfcLinkDeactivated', ...)
 
 ```typescript
@@ -872,7 +992,10 @@ addListener(eventName: 'nfcLinkDeactivated', listenerFunc: (event: NfcLinkDeacti
 
 Called when the NFC link has been deactivated or lost.
 
-Only available on Android.
+Only available on Android and iOS.
+
+On **iOS**, this is only emitted during an active emulation session
+started with `startEmulation(...)`.
 
 | Param              | Type                                                                                            |
 | ------------------ | ----------------------------------------------------------------------------------------------- |
@@ -912,7 +1035,9 @@ Called when a new NFC tag is scanned.
 addListener(eventName: 'scanSessionCanceled', listenerFunc: () => void) => Promise<PluginListenerHandle>
 ```
 
-Called when the scan session was canceled.
+Called when the user cancels the scan session.
+
+It is not called when the app stops the session with `stopScanSession(...)`.
 
 Only available on iOS.
 
@@ -964,6 +1089,76 @@ Remove all listeners for this plugin.
 ### Interfaces
 
 
+#### ConnectOptions
+
+| Prop           | Type                                                      | Description                                                        | Since |
+| -------------- | --------------------------------------------------------- | ------------------------------------------------------------------ | ----- |
+| **`techType`** | <code><a href="#nfctagtechtype">NfcTagTechType</a></code> | The NFC tag technology to connect with. Only available on Android. | 6.0.0 |
+
+
+#### GetAntennaInfoResult
+
+| Prop                    | Type                   | Description                               | Since |
+| ----------------------- | ---------------------- | ----------------------------------------- | ----- |
+| **`availableAntennas`** | <code>Antenna[]</code> | The available NFC antennas on the device. | 6.1.0 |
+| **`deviceHeight`**      | <code>number</code>    | The height of the device in millimeters.  | 6.1.0 |
+| **`deviceWidth`**       | <code>number</code>    | The width of the device in millimeters.   | 6.1.0 |
+| **`isDeviceFoldable`**  | <code>boolean</code>   | Whether or not the device is foldable.    | 6.1.0 |
+
+
+#### Antenna
+
+| Prop            | Type                | Description                                                   | Since |
+| --------------- | ------------------- | ------------------------------------------------------------- | ----- |
+| **`locationX`** | <code>number</code> | The location of the NFC antenna on the X axis in millimeters. | 6.1.0 |
+| **`locationY`** | <code>number</code> | The location of the NFC antenna on the Y axis in millimeters. | 6.1.0 |
+
+
+#### IsAvailableResult
+
+| Prop      | Type                 | Description                                                                                                                                                                                                                                      | Since |
+| --------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
+| **`hce`** | <code>boolean</code> | Whether or not Host Card Emulation (HCE) is available on the device. On **iOS**, this is `true` if the device supports card emulation (iOS 17.4 and later). It does not check the entitlement or the region. On **Web**, this is always `false`. | 7.2.0 |
+| **`nfc`** | <code>boolean</code> | Whether or not NFC is available on the device.                                                                                                                                                                                                   | 7.2.0 |
+
+
+#### IsEnabledResult
+
+| Prop            | Type                 | Since |
+| --------------- | -------------------- | ----- |
+| **`isEnabled`** | <code>boolean</code> | 0.0.1 |
+
+
+#### IsSupportedResult
+
+| Prop              | Type                 | Description                                                                                              | Since |
+| ----------------- | -------------------- | -------------------------------------------------------------------------------------------------------- | ----- |
+| **`isSupported`** | <code>boolean</code> |                                                                                                          | 0.0.1 |
+| **`nfc`**         | <code>boolean</code> | Whether or not NFC is supported on the device.                                                           | 6.3.0 |
+| **`hce`**         | <code>boolean</code> | Whether or not Host Card Emulation (HCE) is supported on the device. On **iOS**, this is always `false`. | 6.3.0 |
+
+
+#### RespondOptions
+
+| Prop       | Type                  | Description    | Since |
+| ---------- | --------------------- | -------------- | ----- |
+| **`data`** | <code>number[]</code> | Bytes to send. | 6.3.0 |
+
+
+#### SetAlertMessageOptions
+
+| Prop          | Type                | Description                                                             | Since |
+| ------------- | ------------------- | ----------------------------------------------------------------------- | ----- |
+| **`message`** | <code>string</code> | The custom message, which is displayed in the NFC Reader Session alert. | 6.2.0 |
+
+
+#### StartEmulationOptions
+
+| Prop               | Type                | Description                                                               | Since |
+| ------------------ | ------------------- | ------------------------------------------------------------------------- | ----- |
+| **`alertMessage`** | <code>string</code> | A custom message, which is displayed in the system sheet while emulating. | 9.0.0 |
+
+
 #### StartScanSessionOptions
 
 | Prop                    | Type                          | Description                                                                                                                                                                                                  | Default                                                       | Since |
@@ -975,11 +1170,35 @@ Remove all listeners for this plugin.
 | **`pollingOptions`**    | <code>PollingOption[]</code>  | Type of tags to detect during a polling sequence. Only available on iOS.                                                                                                                                     | <code>[PollingOption.iso14443, PollingOption.iso15693]</code> | 0.2.0 |
 
 
+#### StopEmulationOptions
+
+| Prop         | Type                                                        | Description                                                        | Default                              | Since |
+| ------------ | ----------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------ | ----- |
+| **`status`** | <code><a href="#emulationstatus">EmulationStatus</a></code> | The status to display in the system sheet when the emulation ends. | <code>EmulationStatus.Success</code> | 9.0.0 |
+
+
 #### StopScanSessionOptions
 
 | Prop               | Type                | Description                                                                                        | Since |
 | ------------------ | ------------------- | -------------------------------------------------------------------------------------------------- | ----- |
 | **`errorMessage`** | <code>string</code> | A custom error message, which is displayed in the NFC Reader Session alert. Only available on iOS. | 0.0.1 |
+
+
+#### TransceiveResult
+
+| Prop           | Type                  | Description                 | Since |
+| -------------- | --------------------- | --------------------------- | ----- |
+| **`response`** | <code>number[]</code> | Bytes received in response. | 0.3.0 |
+
+
+#### TransceiveOptions
+
+| Prop                       | Type                                                      | Description                                                                                                                                                                                                    | Since |
+| -------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`techType`**             | <code><a href="#nfctagtechtype">NfcTagTechType</a></code> | The NFC tag technology to connect with. Only available on iOS.                                                                                                                                                 | 0.3.0 |
+| **`data`**                 | <code>number[]</code>                                     | Bytes to send.                                                                                                                                                                                                 | 0.3.0 |
+| **`iso15693RequestFlags`** | <code>Iso15693RequestFlag[]</code>                        | The request flags for the NFC tag technology type `NfcV` (ISO 15693-3). Only available on iOS.                                                                                                                 | 0.3.0 |
+| **`iso15693CommandCode`**  | <code>number</code>                                       | The custom command code defined by the IC manufacturer for the NFC tag technology type `NfcV` (ISO 15693-3). Valid range is 0xA0 to 0xDF inclusively, 0x23 and 0x24 are also supported. Only available on iOS. | 0.3.0 |
 
 
 #### WriteOptions
@@ -1006,86 +1225,6 @@ Remove all listeners for this plugin.
 | **`type`**    | <code>number[]</code>                                     | The type of the record payload. This should be used in conjunction with the `tnf` field to determine the payload format. | 0.0.1 |
 
 
-#### RespondOptions
-
-| Prop       | Type                  | Description    | Since |
-| ---------- | --------------------- | -------------- | ----- |
-| **`data`** | <code>number[]</code> | Bytes to send. | 6.3.0 |
-
-
-#### TransceiveResult
-
-| Prop           | Type                  | Description                 | Since |
-| -------------- | --------------------- | --------------------------- | ----- |
-| **`response`** | <code>number[]</code> | Bytes received in response. | 0.3.0 |
-
-
-#### TransceiveOptions
-
-| Prop                       | Type                                                      | Description                                                                                                                                                                                                       | Since |
-| -------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| **`techType`**             | <code><a href="#nfctagtechtype">NfcTagTechType</a></code> | The NFC tag technology to connect with. Only available on iOS.                                                                                                                                                    | 0.3.0 |
-| **`data`**                 | <code>number[]</code>                                     | Bytes to send.                                                                                                                                                                                                    | 0.3.0 |
-| **`iso15693RequestFlags`** | <code>Iso15693RequestFlag[]</code>                        | The request flags for the NFC tag technology type `NfcV` (ISO 15693-3). Only available on iOS 14+                                                                                                                 | 0.3.0 |
-| **`iso15693CommandCode`**  | <code>number</code>                                       | The custom command code defined by the IC manufacturer for the NFC tag technology type `NfcV` (ISO 15693-3). Valid range is 0xA0 to 0xDF inclusively, 0x23 and 0x24 are also supported. Only available on iOS 14+ | 0.3.0 |
-
-
-#### ConnectOptions
-
-| Prop           | Type                                                      | Description                                                        | Since |
-| -------------- | --------------------------------------------------------- | ------------------------------------------------------------------ | ----- |
-| **`techType`** | <code><a href="#nfctagtechtype">NfcTagTechType</a></code> | The NFC tag technology to connect with. Only available on Android. | 6.0.0 |
-
-
-#### IsAvailableResult
-
-| Prop      | Type                 | Description                                                          | Since |
-| --------- | -------------------- | -------------------------------------------------------------------- | ----- |
-| **`hce`** | <code>boolean</code> | Whether or not Host Card Emulation (HCE) is available on the device. | 7.2.0 |
-| **`nfc`** | <code>boolean</code> | Whether or not NFC is available on the device.                       | 7.2.0 |
-
-
-#### IsSupportedResult
-
-| Prop              | Type                 | Description                                                          | Since |
-| ----------------- | -------------------- | -------------------------------------------------------------------- | ----- |
-| **`isSupported`** | <code>boolean</code> |                                                                      | 0.0.1 |
-| **`nfc`**         | <code>boolean</code> | Whether or not NFC is supported on the device.                       | 6.3.0 |
-| **`hce`**         | <code>boolean</code> | Whether or not Host Card Emulation (HCE) is supported on the device. | 6.3.0 |
-
-
-#### IsEnabledResult
-
-| Prop            | Type                 | Since |
-| --------------- | -------------------- | ----- |
-| **`isEnabled`** | <code>boolean</code> | 0.0.1 |
-
-
-#### GetAntennaInfoResult
-
-| Prop                    | Type                   | Description                               | Since |
-| ----------------------- | ---------------------- | ----------------------------------------- | ----- |
-| **`availableAntennas`** | <code>Antenna[]</code> | The available NFC antennas on the device. | 6.1.0 |
-| **`deviceHeight`**      | <code>number</code>    | The height of the device in millimeters.  | 6.1.0 |
-| **`deviceWidth`**       | <code>number</code>    | The width of the device in millimeters.   | 6.1.0 |
-| **`isDeviceFoldable`**  | <code>boolean</code>   | Whether or not the device is foldable.    | 6.1.0 |
-
-
-#### Antenna
-
-| Prop            | Type                | Description                                                   | Since |
-| --------------- | ------------------- | ------------------------------------------------------------- | ----- |
-| **`locationX`** | <code>number</code> | The location of the NFC antenna on the X axis in millimeters. | 6.1.0 |
-| **`locationY`** | <code>number</code> | The location of the NFC antenna on the Y axis in millimeters. | 6.1.0 |
-
-
-#### SetAlertMessageOptions
-
-| Prop          | Type                | Description                                                             | Since |
-| ------------- | ------------------- | ----------------------------------------------------------------------- | ----- |
-| **`message`** | <code>string</code> | The custom message, which is displayed in the NFC Reader Session alert. | 6.2.0 |
-
-
 #### PermissionResult
 
 | Prop      | Type                                                        | Description                                        | Since |
@@ -1105,6 +1244,13 @@ Remove all listeners for this plugin.
 | Prop       | Type                  | Description                                  | Since |
 | ---------- | --------------------- | -------------------------------------------- | ----- |
 | **`data`** | <code>number[]</code> | The command received from the remote device. | 6.3.0 |
+
+
+#### EmulationFailedEvent
+
+| Prop          | Type                | Description        | Since |
+| ------------- | ------------------- | ------------------ | ----- |
+| **`message`** | <code>string</code> | The error message. | 9.0.0 |
 
 
 #### NfcLinkDeactivatedEvent
@@ -1192,17 +1338,12 @@ Remove all listeners for this plugin.
 | **`iso18092`** | <code>'iso18092'</code> | The option for detecting FeliCa tags.                         | 0.2.0 |
 
 
-#### TypeNameFormat
+#### EmulationStatus
 
-| Members           | Value          | Description                                                                                            | Since |
-| ----------------- | -------------- | ------------------------------------------------------------------------------------------------------ | ----- |
-| **`Empty`**       | <code>0</code> | An empty record with no type or payload.                                                               | 0.0.1 |
-| **`WellKnown`**   | <code>1</code> | A predefined type defined in the RTD specification of the NFC Forum.                                   | 0.0.1 |
-| **`MimeMedia`**   | <code>2</code> | An Internet media type as defined in RFC 2046.                                                         | 0.0.1 |
-| **`AbsoluteUri`** | <code>3</code> | A URI as defined in RFC 3986.                                                                          | 0.0.1 |
-| **`External`**    | <code>4</code> | A user-defined value that is based on the rules of the NFC Forum Record Type Definition specification. | 0.0.1 |
-| **`Unknown`**     | <code>5</code> | Type is unknown.                                                                                       | 0.0.1 |
-| **`Unchanged`**   | <code>6</code> | Indicates the payload is an intermediate or final chunk of a chunked NDEF Record.                      | 0.0.1 |
+| Members       | Value                  | Description                                          | Since |
+| ------------- | ---------------------- | ---------------------------------------------------- | ----- |
+| **`Success`** | <code>'SUCCESS'</code> | The system sheet shows that the emulation succeeded. | 9.0.0 |
+| **`Failure`** | <code>'FAILURE'</code> | The system sheet shows that the emulation failed.    | 9.0.0 |
 
 
 #### Iso15693RequestFlag
@@ -1218,12 +1359,25 @@ Remove all listeners for this plugin.
 | **`select`**              | <code>'select'</code>              | 0.3.0 |
 
 
+#### TypeNameFormat
+
+| Members           | Value          | Description                                                                                            | Since |
+| ----------------- | -------------- | ------------------------------------------------------------------------------------------------------ | ----- |
+| **`Empty`**       | <code>0</code> | An empty record with no type or payload.                                                               | 0.0.1 |
+| **`WellKnown`**   | <code>1</code> | A predefined type defined in the RTD specification of the NFC Forum.                                   | 0.0.1 |
+| **`MimeMedia`**   | <code>2</code> | An Internet media type as defined in RFC 2046.                                                         | 0.0.1 |
+| **`AbsoluteUri`** | <code>3</code> | A URI as defined in RFC 3986.                                                                          | 0.0.1 |
+| **`External`**    | <code>4</code> | A user-defined value that is based on the rules of the NFC Forum Record Type Definition specification. | 0.0.1 |
+| **`Unknown`**     | <code>5</code> | Type is unknown.                                                                                       | 0.0.1 |
+| **`Unchanged`**   | <code>6</code> | Indicates the payload is an intermediate or final chunk of a chunked NDEF Record.                      | 0.0.1 |
+
+
 #### DeactivationReason
 
-| Members          | Value          | Description                                                       | Since |
-| ---------------- | -------------- | ----------------------------------------------------------------- | ----- |
-| **`LinkLoss`**   | <code>0</code> | Indicates deactivation was due to the NFC link being lost.        | 6.3.0 |
-| **`Deselected`** | <code>1</code> | Indicates deactivation was due to a different AID being selected. | 6.3.0 |
+| Members          | Value          | Description                                                                                                                                    | Since |
+| ---------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`LinkLoss`**   | <code>0</code> | Indicates deactivation was due to the NFC link being lost. On **iOS**, this is used when the reader disconnects or the emulation session ends. | 6.3.0 |
+| **`Deselected`** | <code>1</code> | Indicates deactivation was due to a different AID being selected. Only available on Android.                                                   | 6.3.0 |
 
 
 #### NfcTagType
@@ -1245,14 +1399,13 @@ Remove all listeners for this plugin.
 
 ## Utils
 
-This plugin provides a utility class `NfcUtils` that can be used for various NFC-related operations, for example, creating NDEF records:
+This plugin provides the `NfcUtils` object that can be used for various NFC-related operations, for example, creating NDEF records:
 
 ```ts
 import { NfcUtils } from '@capawesome-team/capacitor-nfc';
 
 const createNdefTextRecord = () => {
-  const utils = new NfcUtils();
-  const { record } = utils.createNdefTextRecord({ text: 'Capacitor NFC Plugin' });
+  const { record } = NfcUtils.createNdefTextRecord({ text: 'Capacitor NFC Plugin' });
   return record;
 };
 ```
@@ -1273,7 +1426,7 @@ You need to enable the `Near Field Communication Tag Reading` capability in Xcod
 
 ### Is Host Card Emulation (HCE) available on all platforms?
 
-No, card emulation is only available on Android. The `respond(...)` method and the `commandReceived` event are Android-only, and you need to declare an HCE service in your `AndroidManifest.xml` as described in the [Installation](#installation) section. You can check whether HCE is supported on the device using the `isSupported()` method.
+No, card emulation is available on Android and iOS, but not on Web. On Android, you need to declare an HCE service in your `AndroidManifest.xml`. On iOS, card emulation is experimental, needs iOS 17.4 or later and an entitlement from Apple, and starts with `startEmulation(...)`. See the [Installation](#installation) section for details. On Android, you can check whether HCE is supported on the device using the `isSupported()` method. On iOS, the `hce` value is always `false`.
 
 ### Can I launch my app by scanning an NFC tag?
 
@@ -1300,7 +1453,7 @@ Yes, the plugin is framework-agnostic. It works in any Capacitor app regardless 
 
 ## Newsletter
 
-Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://cloud.capawesome.io/newsletter/).
+Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://capawesome.io/newsletter/).
 
 ## Changelog
 

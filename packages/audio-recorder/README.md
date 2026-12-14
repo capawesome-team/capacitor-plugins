@@ -16,7 +16,7 @@ The Capacitor Audio Recorder plugin is one of the most advanced audio recording 
 - ⏯️ **Full Control**: Start, pause, resume, cancel and stop recording.
 - 🚀 **Performance**: Record long audio sessions without any performance issues.
 - 🔑 **Permissions**: Check and request microphone permissions.
-- 🔊 **Events**: Listen for events like `recordingError`, `recordingPaused` or `recordingStopped`.
+- 🔊 **Events**: Listen for events like `recordingFailed`, `recordingPaused` or `recordingStopped`.
 - 🌙 **Background Mode**: Record audio even when the app is in the background.
 - 🤝 **Compatibility**: Compatible with the [Audio Player](https://capawesome.io/docs/sdks/capacitor/audio-player/), [Speech Recognition](https://capawesome.io/docs/sdks/capacitor/speech-recognition/) and [Speech Synthesis](https://capawesome.io/docs/sdks/capacitor/speech-synthesis/) plugins.
 - 📦 **CocoaPods & SPM**: Supports CocoaPods and Swift Package Manager for iOS.
@@ -39,7 +39,8 @@ The Audio Recorder plugin is typically used whenever an app needs to capture aud
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 8.x.x          | >=8.x.x           | Active support |
+| 9.x.x          | >=9.x.x           | Active support |
+| 8.x.x          | 8.x.x             | Deprecated     |
 | 7.x.x          | 7.x.x             | Deprecated     |
 
 ## Guides
@@ -61,16 +62,10 @@ npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
 **Attention**: Replace `<YOUR_LICENSE_KEY>` with your license key. See [License Keys](https://capawesome.io/docs/cloud/license-keys/) to learn how to get one.
 
 Next, you can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
-Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome-team/capacitor-audio-recorder` plugin in my project.
+Install the `@capawesome-team/capacitor-audio-recorder` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/audio-recorder.md. The Capawesome npm registry is already set up. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -78,16 +73,6 @@ If you prefer **Manual Setup**, install the plugin by running the following comm
 ```bash
 npm install @capawesome-team/capacitor-audio-recorder
 npx cap sync
-```
-
-### Android
-
-#### Proguard
-
-If you are using Proguard, you need to add the following rules to your `proguard-rules.pro` file:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
 ```
 
 ### iOS
@@ -202,7 +187,7 @@ const stopRecording = async () => {
 
 ### Pause, resume or cancel the recording
 
-Pause a running recording and resume it later, or cancel it to discard the recorded audio. Pausing and resuming is only available on Android (SDK 24+), iOS and Web:
+Pause a running recording and resume it later, or cancel it to discard the recorded audio:
 
 ```typescript
 import { AudioRecorder } from '@capawesome-team/capacitor-audio-recorder';
@@ -235,20 +220,26 @@ const getRecordingStatus = async () => {
 
 ### Listen for recording events
 
-Get notified when the recording is paused (e.g. when it is interrupted by a phone call), when it is stopped, or when an error occurs. The `recordingError` event is only available on iOS:
+Get notified when the recording fails, when it is paused (e.g. when it is interrupted by a phone call) or resumed, or when it is stopped:
 
 ```typescript
 import { AudioRecorder } from '@capawesome-team/capacitor-audio-recorder';
 
-const addRecordingErrorListener = async () => {
-  await AudioRecorder.addListener('recordingError', (event) => {
-    console.error('Recording error:', event.message);
+const addRecordingFailedListener = async () => {
+  await AudioRecorder.addListener('recordingFailed', (event) => {
+    console.error('Recording failed:', event.message);
   });
 };
 
 const addRecordingPausedListener = async () => {
   await AudioRecorder.addListener('recordingPaused', () => {
     console.log('Recording paused');
+  });
+};
+
+const addRecordingResumedListener = async () => {
+  await AudioRecorder.addListener('recordingResumed', () => {
+    console.log('Recording resumed');
   });
 };
 
@@ -271,7 +262,7 @@ const addRecordingStoppedListener = async () => {
 * [`stopRecording()`](#stoprecording)
 * [`checkPermissions()`](#checkpermissions)
 * [`requestPermissions()`](#requestpermissions)
-* [`addListener('recordingError', ...)`](#addlistenerrecordingerror-)
+* [`addListener('recordingFailed', ...)`](#addlistenerrecordingfailed-)
 * [`addListener('recordingPaused', ...)`](#addlistenerrecordingpaused-)
 * [`addListener('recordingResumed', ...)`](#addlistenerrecordingresumed-)
 * [`addListener('recordingStopped', ...)`](#addlistenerrecordingstopped-)
@@ -320,8 +311,6 @@ pauseRecording() => Promise<void>
 
 Pause the recording.
 
-This method is only available on Android (SDK 24+), iOS and Web.
-
 **Since:** 7.0.0
 
 --------------------
@@ -334,8 +323,6 @@ resumeRecording() => Promise<void>
 ```
 
 Resume the recording.
-
-This method is only available on Android (SDK 24+), iOS and Web.
 
 **Since:** 7.0.0
 
@@ -404,24 +391,23 @@ Request permissions for audio recording.
 --------------------
 
 
-### addListener('recordingError', ...)
+### addListener('recordingFailed', ...)
 
 ```typescript
-addListener(eventName: 'recordingError', listenerFunc: (event: RecordingErrorEvent) => void) => Promise<PluginListenerHandle>
+addListener(eventName: 'recordingFailed', listenerFunc: (event: RecordingFailedEvent) => void) => Promise<PluginListenerHandle>
 ```
 
-Called when an error occurs during recording. The recording will be cancelled.
+Called when the recording fails. The recording is cancelled, so its status
+is `INACTIVE` and no audio is available.
 
-Only available on iOS.
-
-| Param              | Type                                                                                    |
-| ------------------ | --------------------------------------------------------------------------------------- |
-| **`eventName`**    | <code>'recordingError'</code>                                                           |
-| **`listenerFunc`** | <code>(event: <a href="#recordingerrorevent">RecordingErrorEvent</a>) =&gt; void</code> |
+| Param              | Type                                                                                      |
+| ------------------ | ----------------------------------------------------------------------------------------- |
+| **`eventName`**    | <code>'recordingFailed'</code>                                                            |
+| **`listenerFunc`** | <code>(event: <a href="#recordingfailedevent">RecordingFailedEvent</a>) =&gt; void</code> |
 
 **Returns:** <code>Promise&lt;<a href="#pluginlistenerhandle">PluginListenerHandle</a>&gt;</code>
 
-**Since:** 7.0.0
+**Since:** 9.0.0
 
 --------------------
 
@@ -432,7 +418,8 @@ Only available on iOS.
 addListener(eventName: 'recordingPaused', listenerFunc: () => void) => Promise<PluginListenerHandle>
 ```
 
-Called when the recording is paused (e.g. when the recording is interrupted by a phone call).
+Called when the recording is paused, either by `pauseRecording()` or by the system
+(e.g. when the recording is interrupted by a phone call).
 
 | Param              | Type                           |
 | ------------------ | ------------------------------ |
@@ -452,7 +439,8 @@ Called when the recording is paused (e.g. when the recording is interrupted by a
 addListener(eventName: 'recordingResumed', listenerFunc: () => void) => Promise<PluginListenerHandle>
 ```
 
-Called when the recording is resumed (e.g. after an audio session interruption ends, when `autoResumeAfterInterruption` is enabled).
+Called when the recording is resumed, either by `resumeRecording()` or automatically
+after an audio session interruption ends (see `autoResumeAfterInterruption`).
 
 | Param              | Type                            |
 | ------------------ | ------------------------------- |
@@ -472,10 +460,11 @@ Called when the recording is resumed (e.g. after an audio session interruption e
 addListener(eventName: 'recordingStopped', listenerFunc: (event: RecordingStoppedEvent) => void) => Promise<PluginListenerHandle>
 ```
 
-Called when the recording is stopped.
+Called when the recording is stopped and the recorded audio is available,
+either by `stopRecording()` or because the `durationLimitMs` is reached.
 
 **Note**: This will not be called if the recording is cancelled
-or paused or if an error occurs.
+or paused or if it fails.
 
 | Param              | Type                                                                                        |
 | ------------------ | ------------------------------------------------------------------------------------------- |
@@ -501,24 +490,24 @@ or paused or if an error occurs.
 
 #### StartRecordingOptions
 
-| Prop                              | Type                                                          | Description                                                                                                                                                                                                                                                                 | Default                               | Since |
-| --------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ----- |
-| **`autoResumeAfterInterruption`** | <code>boolean</code>                                          | Whether the recording should automatically resume after an audio session interruption ends (e.g. after a phone call). The system only resumes the recording if it indicates that resuming is appropriate. Only available on iOS.                                            | <code>false</code>                    | 8.2.0 |
-| **`audioSessionCategoryOptions`** | <code>AudioSessionCategoryOption[]</code>                     | The audio session category options for recording. Only available on iOS.                                                                                                                                                                                                    | <code>['duckOthers']</code>           | 7.5.0 |
-| **`audioSessionMode`**            | <code><a href="#audiosessionmode">AudioSessionMode</a></code> | The audio session mode for recording. Only available on iOS.                                                                                                                                                                                                                | <code>AudioSessionMode.Default</code> | 7.4.0 |
-| **`bitRate`**                     | <code>number</code>                                           | The audio bitrate in bytes per second. This option is only available on Android and iOS.                                                                                                                                                                                    | <code>192000</code>                   | 7.2.0 |
-| **`durationLimitMs`**             | <code>number</code>                                           | The duration of recorded audio in milliseconds after which the recording stops automatically. Paused time does not count. When the limit is reached, the `recordingStopped` event is emitted with the recorded audio. The recording has no limit if set to `0`.             | <code>0</code>                        | 8.3.0 |
-| **`sampleRate`**                  | <code>number</code>                                           | The audio sample rate in Hz. This option is only available on Android and iOS.                                                                                                                                                                                              | <code>44100</code>                    | 7.1.0 |
-| **`uri`**                         | <code>string</code>                                           | The URI where the recorded audio should be saved. If not provided, the recording is saved to a temporary location in the cache directory. **Tip:** Generate this path using the `getUri(...)` method of the Capacitor Filesystem plugin. Only available on Android and iOS. |                                       | 8.1.0 |
+| Prop                              | Type                                                          | Description                                                                                                                                                                                                                                                                           | Default                               | Since |
+| --------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ----- |
+| **`autoResumeAfterInterruption`** | <code>boolean</code>                                          | Whether the recording should automatically resume after an audio session interruption ends (e.g. after a phone call). The system only resumes the recording if it indicates that resuming is appropriate. If the recording cannot be resumed, it stays paused. Only available on iOS. | <code>true</code>                     | 8.2.0 |
+| **`audioSessionCategoryOptions`** | <code>AudioSessionCategoryOption[]</code>                     | The audio session category options for recording. Only available on iOS.                                                                                                                                                                                                              | <code>['duckOthers']</code>           | 7.5.0 |
+| **`audioSessionMode`**            | <code><a href="#audiosessionmode">AudioSessionMode</a></code> | The audio session mode for recording. Only available on iOS.                                                                                                                                                                                                                          | <code>AudioSessionMode.Default</code> | 7.4.0 |
+| **`bitRate`**                     | <code>number</code>                                           | The audio bitrate in bytes per second. This option is only available on Android and iOS.                                                                                                                                                                                              | <code>192000</code>                   | 7.2.0 |
+| **`durationLimitMs`**             | <code>number</code>                                           | The duration of recorded audio in milliseconds after which the recording stops automatically. Paused time does not count. When the limit is reached, the `recordingStopped` event is emitted with the recorded audio. The recording has no limit if set to `0`.                       | <code>0</code>                        | 9.0.0 |
+| **`sampleRate`**                  | <code>number</code>                                           | The audio sample rate in Hz. This option is only available on Android and iOS.                                                                                                                                                                                                        | <code>44100</code>                    | 7.1.0 |
+| **`uri`**                         | <code>string</code>                                           | The URI where the recorded audio should be saved. If not provided, the recording is saved to a temporary location in the cache directory. **Tip:** Generate this path using the `getUri(...)` method of the Capacitor Filesystem plugin. Only available on Android and iOS.           |                                       | 8.1.0 |
 
 
 #### StopRecordingResult
 
-| Prop           | Type                | Description                                                       | Since |
-| -------------- | ------------------- | ----------------------------------------------------------------- | ----- |
-| **`blob`**     | <code>Blob</code>   | The recorded audio as a Blob. Only available on Web.              | 7.0.0 |
-| **`duration`** | <code>number</code> | The duration of the recorded audio in milliseconds.               | 7.1.0 |
-| **`uri`**      | <code>string</code> | The URI of the recorded audio. Only available on Android and iOS. | 7.0.0 |
+| Prop             | Type                | Description                                                       | Since |
+| ---------------- | ------------------- | ----------------------------------------------------------------- | ----- |
+| **`blob`**       | <code>Blob</code>   | The recorded audio as a Blob. Only available on Web.              | 7.0.0 |
+| **`durationMs`** | <code>number</code> | The duration of the recorded audio in milliseconds.               | 9.0.0 |
+| **`uri`**        | <code>string</code> | The URI of the recorded audio. Only available on Android and iOS. | 7.0.0 |
 
 
 #### PermissionStatus
@@ -535,20 +524,20 @@ or paused or if an error occurs.
 | **`remove`** | <code>() =&gt; Promise&lt;void&gt;</code> |
 
 
-#### RecordingErrorEvent
+#### RecordingFailedEvent
 
 | Prop          | Type                | Description        | Since |
 | ------------- | ------------------- | ------------------ | ----- |
-| **`message`** | <code>string</code> | The error message. | 7.0.0 |
+| **`message`** | <code>string</code> | The error message. | 9.0.0 |
 
 
 #### RecordingStoppedEvent
 
-| Prop           | Type                | Description                                                       | Since |
-| -------------- | ------------------- | ----------------------------------------------------------------- | ----- |
-| **`blob`**     | <code>Blob</code>   | The recorded audio as a Blob. Only available on Web.              | 7.0.0 |
-| **`duration`** | <code>number</code> | The duration of the recorded audio in milliseconds.               | 7.1.0 |
-| **`uri`**      | <code>string</code> | The URI of the recorded audio. Only available on Android and iOS. | 7.0.0 |
+| Prop             | Type                | Description                                                       | Since |
+| ---------------- | ------------------- | ----------------------------------------------------------------- | ----- |
+| **`blob`**       | <code>Blob</code>   | The recorded audio as a Blob. Only available on Web.              | 7.0.0 |
+| **`durationMs`** | <code>number</code> | The duration of the recorded audio in milliseconds.               | 9.0.0 |
+| **`uri`**        | <code>string</code> | The URI of the recorded audio. Only available on Android and iOS. | 7.0.0 |
 
 
 ### Type Aliases
@@ -601,9 +590,9 @@ or paused or if an error occurs.
 
 ## Troubleshooting
 
-##### `recordingError` event fires with "An unknown error occurred." and the recording file is 0 bytes
+##### `startRecording(...)` fails with "Failed to start the recording."
 
-This typically happens when an incompatible combination of `bitRate` and `sampleRate` is passed to `startRecording(...)`. The AAC encoder accepts the settings without error at start, but silently fails to encode, producing an empty file and triggering the `recordingError` event on stop.
+This typically happens on iOS when an incompatible combination of `bitRate` and `sampleRate` is passed to `startRecording(...)`.
 
 For example, requesting `bitRate: 256000` with `sampleRate: 16000` (mono AAC) is invalid, because the requested bitrate is far higher than what the encoder can produce from the given sample rate. As a rule of thumb, AAC requires roughly `bitRate <= sampleRate * channels * 6`. Either lower the `bitRate` or raise the `sampleRate` (the default is `44100` Hz, which works with bitrates up to ~256 kbps):
 
@@ -628,9 +617,9 @@ Yes, the plugin supports background recording. On iOS, you need to enable the `B
 
 The plugin needs access to the device's microphone, which you can check and request using the `checkPermissions()` and `requestPermissions()` methods. On iOS, you also need to add the `NSMicrophoneUsageDescription` key to your `Info.plist` file as described in the [Installation](#installation) section.
 
-### Why is my recording file empty?
+### Why does the recording fail to start?
 
-This typically happens when an incompatible combination of `bitRate` and `sampleRate` is passed to `startRecording(...)`. The AAC encoder silently fails to encode, producing an empty file and triggering the `recordingError` event. Either lower the `bitRate` or raise the `sampleRate`. See the [Troubleshooting](#troubleshooting) section for more details.
+This typically happens on iOS when an incompatible combination of `bitRate` and `sampleRate` is passed to `startRecording(...)`. Either lower the `bitRate` or raise the `sampleRate`. See the [Troubleshooting](#troubleshooting) section for more details.
 
 ### Where is the recorded audio saved?
 
@@ -648,7 +637,7 @@ Yes, the plugin is framework-agnostic. It works in any Capacitor app regardless 
 
 ## Newsletter
 
-Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://cloud.capawesome.io/newsletter/).
+Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://capawesome.io/newsletter/).
 
 ## Changelog
 

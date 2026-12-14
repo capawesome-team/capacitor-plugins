@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.6.0
+
+### Minor Changes
+
+- [`b4eed20062cea5c719f907cc3da60f69b30c3fc8`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/b4eed20062cea5c719f907cc3da60f69b30c3fc8) ([#758](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/758)): refactor(android)!: no longer read the Gradle version variables of the native SDKs (see `BREAKING.md`)
+
+- [`414b492d83653d3fd614f9f66735f610b866edf5`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/414b492d83653d3fd614f9f66735f610b866edf5) ([#738](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/738)): feat!: update to Capacitor 9 (see `BREAKING.md`)
+
+- [`ab1921319a59d7767597022fb205d14a747cae1b`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/ab1921319a59d7767597022fb205d14a747cae1b) ([#825](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/825)): refactor(android)!: use AndroidX SQLite instead of requery for the bundled SQLite (see `BREAKING.md`)
+
+- [`ab1921319a59d7767597022fb205d14a747cae1b`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/ab1921319a59d7767597022fb205d14a747cae1b) ([#825](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/825)): refactor(android)!: choose the SQLite backend by the Gradle variables only (see `BREAKING.md`)
+
+- [`ab1921319a59d7767597022fb205d14a747cae1b`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/ab1921319a59d7767597022fb205d14a747cae1b) ([#825](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/825)): fix(android)!: reject `changeEncryptionKey(...)` if SQLCipher is not included (see `BREAKING.md`)
+
+- [`97fab32f09b0beb793baa912f4a0b1769679586e`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/97fab32f09b0beb793baa912f4a0b1769679586e) ([#760](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/760)): feat!: remove CocoaPods support and update the SQLite libraries (see `BREAKING.md`)
+
+- [`13be6e91a27145d495ac1ac3284570e279bdc246`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/13be6e91a27145d495ac1ac3284570e279bdc246) ([#780](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/780)): fix!: use the right error code for unavailable and unimplemented methods (see `BREAKING.md`)
+
+### Patch Changes
+
+- [`109a2d2948eddf567d01472bf8cb84e83c16eff7`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/109a2d2948eddf567d01472bf8cb84e83c16eff7) ([#730](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/730)): refactor(android): ship the ProGuard rules with the plugin
+
+- [`2e65fb51178ad9bd467ad3f03a6e0a5c3db76e3b`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/2e65fb51178ad9bd467ad3f03a6e0a5c3db76e3b) ([#830](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/830)): fix(ios): return the current columns and values from `query(...)` after another connection changed the schema
+
+- [`7007e19bdd65009e7fbb35d14eb9f83614c7b5b1`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/7007e19bdd65009e7fbb35d14eb9f83614c7b5b1) ([#733](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/733)): fix(web): accept every `@sqlite.org/sqlite-wasm` version as peer dependency
+
+- [`fb780f7ff507a62f1f1dbb411998e0c56cf54724`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/fb780f7ff507a62f1f1dbb411998e0c56cf54724) ([#775](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/775)): feat(web): support `vacuum(...)`
+
+- [`ca18560f2eef00febb0d2fcadf5542e0df4d8988`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/ca18560f2eef00febb0d2fcadf5542e0df4d8988) ([#777](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/777)): refactor: change the message of the `UNIMPLEMENTED` error to "This method is not implemented on this platform."
+
+- [`109a2d2948eddf567d01472bf8cb84e83c16eff7`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/109a2d2948eddf567d01472bf8cb84e83c16eff7) ([#730](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/730)): chore: update the `LICENSE` file
+
 ## 0.5.1
 
 ### Patch Changes

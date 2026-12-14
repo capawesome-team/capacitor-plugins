@@ -42,9 +42,10 @@ The Geofences plugin is typically used whenever an app needs to react when a dev
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.3.x          | >=8.x.x           | Active support |
-| 0.2.x          | >=8.x.x           | Deprecated     |
-| 0.1.x          | >=8.x.x           | Deprecated     |
+| 0.4.x          | >=9.x.x           | Active support |
+| 0.3.x          | 8.x.x             | Deprecated     |
+| 0.2.x          | 8.x.x             | Deprecated     |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Guides
 
@@ -65,16 +66,10 @@ npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
 **Attention**: Replace `<YOUR_LICENSE_KEY>` with your license key. See [License Keys](https://capawesome.io/docs/cloud/license-keys/) to learn how to get one.
 
 Next, you can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
-Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome-team/capacitor-geofences` plugin in my project.
+Install the `@capawesome-team/capacitor-geofences` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/geofences.md. The Capawesome npm registry is already set up. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -98,20 +93,11 @@ Geofencing additionally requires the **background location** permission. For [Go
 
 Starting with Android 10 (API level 29), the background location permission cannot be requested together with the foreground location permission. You must first request the foreground location permission and only afterwards request the background location permission (see [Check and request permissions](#check-and-request-permissions)).
 
-#### Proguard
-
-If you are using Proguard, you need to add the following rules to your `proguard-rules.pro` file:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
-
 #### Variables
 
 If needed, you can define the following project variables in your app's `variables.gradle` file to change the default versions of the dependencies:
 
-- `$androidxWorkVersion` version of `androidx.work:work-runtime` (default: `2.11.2`)
-- `$playServicesLocationVersion` version of `com.google.android.gms:play-services-location` (default: `21.4.0`)
+- `$androidxWorkVersion` version of `androidx.work:work-runtime` (default: `2.12.0`)
 
 This can be useful if you encounter dependency conflicts with other plugins in your project.
 
@@ -140,7 +126,7 @@ The following examples are grouped into permissions, geofences, transitions and 
 
 ### Getting started
 
-Request the required permissions, register a geofence and drain the transition queue whenever your app becomes active. The `geofenceTransition` event is a live feed that only fires while your app is running — the **queue is the durable record** of every transition, including the ones that were detected while the app was terminated. Only available on Android and iOS:
+Request the required permissions, register a geofence and drain the transition queue whenever your app becomes active. The `transitionDetected` event is a live feed that only fires while your app is running — the **queue is the durable record** of every transition, including the ones that were detected while the app was terminated. Only available on Android and iOS:
 
 ```typescript
 import { Geofences } from '@capawesome-team/capacitor-geofences';
@@ -232,7 +218,7 @@ const openSettings = async () => {
 
 #### Add geofences
 
-Add one or more circular regions to be monitored by the operating system. Optionally, provide a `notification` that is displayed natively when a transition is detected, which is especially useful while the app is terminated. On Android, an enter transition is triggered immediately if the device is already inside a geofence that was just added, while iOS only reports a transition once the device crosses the boundary. Only available on Android and iOS:
+Add one or more circular regions to be monitored by the operating system. Optionally, provide `notifications` that are displayed natively when a transition of the given type is detected, which is especially useful while the app is terminated. An enter transition is triggered immediately if the device is already inside a geofence that was just added. Only available on Android and iOS:
 
 ```typescript
 import { Geofences } from '@capawesome-team/capacitor-geofences';
@@ -244,9 +230,15 @@ const addGeofences = async () => {
         latitude: 37.33182,
         longitude: -122.03118,
         radius: 200,
-        notification: {
-          title: 'Welcome',
-          text: 'You have entered the area.',
+        notifications: {
+          enter: {
+            title: 'Welcome',
+            text: 'You have entered the area.',
+          },
+          exit: {
+            title: 'Goodbye',
+            text: 'You have left the area.',
+          },
         },
       },
     ],
@@ -294,7 +286,7 @@ Get notified when the device enters, exits, or (on Android) dwells inside a geof
 import { Geofences, TransitionType } from '@capawesome-team/capacitor-geofences';
 
 const addListener = async () => {
-  await Geofences.addListener('geofenceTransition', (event) => {
+  await Geofences.addListener('transitionDetected', (event) => {
     if (event.transition.type === TransitionType.Enter) {
       console.log(`Entered the geofence ${event.transition.geofenceId}.`);
     }
@@ -302,9 +294,23 @@ const addListener = async () => {
 };
 ```
 
+#### Handle notification taps
+
+Get notified when the user taps a notification that was displayed for a transition. The tap opens your app. If the app was launched by the tap, the event is retained and delivered to the first listener that registers. On Android, the event is delivered once more if the system killed the app after the tap and the user returns to it from the recent apps. Android also groups the notifications of an app once there are several of them. A tap on the collapsed group only opens the app, so the user has to expand the group to tap a single notification. Only available on Android and iOS:
+
+```typescript
+import { Geofences } from '@capawesome-team/capacitor-geofences';
+
+const addListener = async () => {
+  await Geofences.addListener('notificationActionPerformed', (event) => {
+    console.log(`Tapped the notification for ${event.transition.geofenceId}.`);
+  });
+};
+```
+
 #### Read the queue
 
-Every transition is appended to a durable on-device queue, whether or not your app is running. Read the queue in pages, process the transitions and delete the ones you processed. Only available on Android and iOS:
+Once the queue is [enabled](#configure-the-queue), every transition is appended to a durable on-device queue, whether or not your app is running. Read the queue in pages, process the transitions and delete the ones you processed. Only available on Android and iOS:
 
 ```typescript
 import { Geofences } from '@capawesome-team/capacitor-geofences';
@@ -402,6 +408,8 @@ const disableUpload = async () => {
 
 **Attention**: `setConfig(...)` replaces the stored configuration entirely, so always pass every property you want to keep.
 
+Transitions are uploaded right after they are detected. A failed attempt is retried with an exponential backoff, and a new transition starts a new attempt right away instead of waiting for it. On Android 11 and older, every upload displays a system notification with the fixed texts "Geofence upload" and "Uploading geofence transitions" for its duration, because the operating system only runs it as a foreground service.
+
 See [HTTP Upload](#http-upload) for the server contract and the response handling.
 
 #### Trigger the upload
@@ -435,7 +443,8 @@ const triggerUpload = async () => {
 * [`resetConfig()`](#resetconfig)
 * [`setConfig(...)`](#setconfig)
 * [`triggerUpload()`](#triggerupload)
-* [`addListener('geofenceTransition', ...)`](#addlistenergeofencetransition-)
+* [`addListener('notificationActionPerformed', ...)`](#addlistenernotificationactionperformed-)
+* [`addListener('transitionDetected', ...)`](#addlistenertransitiondetected-)
 * [`addListener('uploadFailed', ...)`](#addlisteneruploadfailed-)
 * [`removeAllListeners()`](#removealllisteners)
 * [Interfaces](#interfaces)
@@ -455,9 +464,8 @@ addGeofences(options: AddGeofencesOptions) => Promise<AddGeofencesResult>
 
 Add one or more geofences to be monitored.
 
-On **Android**, an enter transition is triggered immediately if the device
-is already inside a geofence that was just added. On **iOS**, no transition
-is triggered until the device crosses the boundary of the geofence.
+An enter transition is triggered immediately if the device is already
+inside a geofence that was just added and `notifyOnEnter` is enabled.
 
 Only available on Android and iOS.
 
@@ -479,6 +487,8 @@ checkPermissions() => Promise<PermissionStatus>
 ```
 
 Check permissions for the plugin.
+
+Only available on Android and iOS.
 
 **Returns:** <code>Promise&lt;<a href="#permissionstatus">PermissionStatus</a>&gt;</code>
 
@@ -679,6 +689,8 @@ separate call after the `location` permission has been granted:
   the user to change the permission from `While Using the App` to
   `Always`.
 
+Only available on Android and iOS.
+
 | Param         | Type                                                                            |
 | ------------- | ------------------------------------------------------------------------------- |
 | **`options`** | <code><a href="#requestpermissionsoptions">RequestPermissionsOptions</a></code> |
@@ -763,10 +775,37 @@ Only available on Android and iOS.
 --------------------
 
 
-### addListener('geofenceTransition', ...)
+### addListener('notificationActionPerformed', ...)
 
 ```typescript
-addListener(eventName: 'geofenceTransition', listenerFunc: (event: GeofenceTransitionEvent) => void) => Promise<PluginListenerHandle>
+addListener(eventName: 'notificationActionPerformed', listenerFunc: (event: NotificationActionPerformedEvent) => void) => Promise<PluginListenerHandle>
+```
+
+Called when the user taps a notification that was displayed for a
+geofence transition (see the `notifications` option of <a href="#geofence">`Geofence`</a>).
+
+The tap opens the app. If no listener is registered yet, for example
+because the app was launched by the tap, the event is retained and
+delivered to the first listener that registers.
+
+Only available on Android and iOS.
+
+| Param              | Type                                                                                                              |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| **`eventName`**    | <code>'notificationActionPerformed'</code>                                                                        |
+| **`listenerFunc`** | <code>(event: <a href="#notificationactionperformedevent">NotificationActionPerformedEvent</a>) =&gt; void</code> |
+
+**Returns:** <code>Promise&lt;<a href="#pluginlistenerhandle">PluginListenerHandle</a>&gt;</code>
+
+**Since:** 0.4.0
+
+--------------------
+
+
+### addListener('transitionDetected', ...)
+
+```typescript
+addListener(eventName: 'transitionDetected', listenerFunc: (event: TransitionDetectedEvent) => void) => Promise<PluginListenerHandle>
 ```
 
 Called when a geofence transition (enter, exit or dwell) is detected.
@@ -780,12 +819,12 @@ Only available on Android and iOS.
 
 | Param              | Type                                                                                            |
 | ------------------ | ----------------------------------------------------------------------------------------------- |
-| **`eventName`**    | <code>'geofenceTransition'</code>                                                               |
-| **`listenerFunc`** | <code>(event: <a href="#geofencetransitionevent">GeofenceTransitionEvent</a>) =&gt; void</code> |
+| **`eventName`**    | <code>'transitionDetected'</code>                                                               |
+| **`listenerFunc`** | <code>(event: <a href="#transitiondetectedevent">TransitionDetectedEvent</a>) =&gt; void</code> |
 
 **Returns:** <code>Promise&lt;<a href="#pluginlistenerhandle">PluginListenerHandle</a>&gt;</code>
 
-**Since:** 0.0.1
+**Since:** 0.4.0
 
 --------------------
 
@@ -847,25 +886,35 @@ Remove all listeners for this plugin.
 
 #### Geofence
 
-| Prop                        | Type                                                                  | Description                                                                                                                                                         | Default            | Since |
-| --------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----- |
-| **`androidLoiteringDelay`** | <code>number</code>                                                   | The time in milliseconds the device must dwell inside the geofence before a dwell transition event is triggered. Only available on Android.                         |                    | 0.0.1 |
-| **`androidNotifyOnDwell`**  | <code>boolean</code>                                                  | Whether a transition event should be triggered when the device dwells inside the geofence. Only available on Android.                                               | <code>false</code> | 0.0.1 |
-| **`id`**                    | <code>string</code>                                                   | A unique identifier for the geofence. If not provided, a random identifier (UUID) is generated and returned in the result of the `addGeofences(...)` method.        |                    | 0.0.1 |
-| **`latitude`**              | <code>number</code>                                                   | The latitude of the center of the geofence in degrees.                                                                                                              |                    | 0.0.1 |
-| **`longitude`**             | <code>number</code>                                                   | The longitude of the center of the geofence in degrees.                                                                                                             |                    | 0.0.1 |
-| **`radius`**                | <code>number</code>                                                   | The radius of the geofence in meters. Apple recommends a radius of at least 200 meters, as smaller radii may not trigger transitions reliably.                      |                    | 0.0.1 |
-| **`notifyOnEnter`**         | <code>boolean</code>                                                  | Whether a transition event should be triggered when the device enters the geofence.                                                                                 | <code>true</code>  | 0.0.1 |
-| **`notifyOnExit`**          | <code>boolean</code>                                                  | Whether a transition event should be triggered when the device exits the geofence.                                                                                  | <code>true</code>  | 0.0.1 |
-| **`notification`**          | <code><a href="#geofencenotification">GeofenceNotification</a></code> | A local notification to display natively when a transition for this geofence is detected. This is especially useful to notify the user while the app is terminated. |                    | 0.0.1 |
+| Prop                        | Type                                                                    | Description                                                                                                                                                                                                                                                                                                                                     | Default            | Since |
+| --------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----- |
+| **`androidLoiteringDelay`** | <code>number</code>                                                     | The time in milliseconds the device must dwell inside the geofence before a dwell transition event is triggered. Only available on Android.                                                                                                                                                                                                     |                    | 0.0.1 |
+| **`androidNotifyOnDwell`**  | <code>boolean</code>                                                    | Whether a transition event should be triggered when the device dwells inside the geofence. Only available on Android.                                                                                                                                                                                                                           | <code>false</code> | 0.0.1 |
+| **`id`**                    | <code>string</code>                                                     | A unique identifier for the geofence. If not provided, a random identifier (UUID) is generated and returned in the result of the `addGeofences(...)` method.                                                                                                                                                                                    |                    | 0.0.1 |
+| **`latitude`**              | <code>number</code>                                                     | The latitude of the center of the geofence in degrees.                                                                                                                                                                                                                                                                                          |                    | 0.0.1 |
+| **`longitude`**             | <code>number</code>                                                     | The longitude of the center of the geofence in degrees.                                                                                                                                                                                                                                                                                         |                    | 0.0.1 |
+| **`radius`**                | <code>number</code>                                                     | The radius of the geofence in meters. Apple recommends a radius of at least 200 meters, as smaller radii may not trigger transitions reliably.                                                                                                                                                                                                  |                    | 0.0.1 |
+| **`notifyOnEnter`**         | <code>boolean</code>                                                    | Whether a transition event should be triggered when the device enters the geofence.                                                                                                                                                                                                                                                             | <code>true</code>  | 0.0.1 |
+| **`notifyOnExit`**          | <code>boolean</code>                                                    | Whether a transition event should be triggered when the device exits the geofence.                                                                                                                                                                                                                                                              | <code>true</code>  | 0.0.1 |
+| **`notifications`**         | <code><a href="#geofencenotifications">GeofenceNotifications</a></code> | The local notifications to display natively when a transition for this geofence is detected, one per transition type. A transition type without a notification displays none. This is especially useful to notify the user while the app is terminated. Tapping a notification opens the app and emits the `notificationActionPerformed` event. |                    | 0.4.0 |
+
+
+#### GeofenceNotifications
+
+| Prop               | Type                                                                  | Description                                                                                        | Since |
+| ------------------ | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ----- |
+| **`androidDwell`** | <code><a href="#geofencenotification">GeofenceNotification</a></code> | The notification to display when the device dwells inside the geofence. Only available on Android. | 0.4.0 |
+| **`enter`**        | <code><a href="#geofencenotification">GeofenceNotification</a></code> | The notification to display when the device enters the geofence.                                   | 0.4.0 |
+| **`exit`**         | <code><a href="#geofencenotification">GeofenceNotification</a></code> | The notification to display when the device exits the geofence.                                    | 0.4.0 |
 
 
 #### GeofenceNotification
 
-| Prop        | Type                | Description                        | Since |
-| ----------- | ------------------- | ---------------------------------- | ----- |
-| **`title`** | <code>string</code> | The title of the notification.     | 0.0.1 |
-| **`text`**  | <code>string</code> | The body text of the notification. | 0.0.1 |
+| Prop        | Type                | Description                                                                                                                                                                                                                                                                                                                                                   | Since |
+| ----------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`id`**    | <code>string</code> | The identifier of the notification. A notification replaces a displayed notification with the same identifier. By default, the identifier is derived from the geofence and the transition type, so a repeated transition of the same type replaces its previous notification while the enter and exit notifications of a geofence are displayed side by side. | 0.4.0 |
+| **`title`** | <code>string</code> | The title of the notification.                                                                                                                                                                                                                                                                                                                                | 0.0.1 |
+| **`text`**  | <code>string</code> | The body text of the notification.                                                                                                                                                                                                                                                                                                                            | 0.0.1 |
 
 
 #### PermissionStatus
@@ -954,11 +1003,11 @@ Remove all listeners for this plugin.
 | **`remove`** | <code>() =&gt; Promise&lt;void&gt;</code> |
 
 
-#### GeofenceTransitionEvent
+#### NotificationActionPerformedEvent
 
-| Prop             | Type                                                              | Description              | Since |
-| ---------------- | ----------------------------------------------------------------- | ------------------------ | ----- |
-| **`transition`** | <code><a href="#geofencetransition">GeofenceTransition</a></code> | The detected transition. | 0.2.0 |
+| Prop             | Type                                                              | Description                                               | Since |
+| ---------------- | ----------------------------------------------------------------- | --------------------------------------------------------- | ----- |
+| **`transition`** | <code><a href="#geofencetransition">GeofenceTransition</a></code> | The transition the tapped notification was displayed for. | 0.4.0 |
 
 
 #### GeofenceTransition
@@ -970,6 +1019,13 @@ Remove all listeners for this plugin.
 | **`longitude`**  | <code>number \| null</code>                               | The longitude of the location that triggered the transition in degrees. On **iOS**, this is always `null` because the triggering location is not provided. | 0.2.0 |
 | **`timestamp`**  | <code>number</code>                                       | The time the transition was detected in milliseconds since epoch.                                                                                          | 0.2.0 |
 | **`type`**       | <code><a href="#transitiontype">TransitionType</a></code> | The type of the transition.                                                                                                                                | 0.2.0 |
+
+
+#### TransitionDetectedEvent
+
+| Prop             | Type                                                              | Description              | Since |
+| ---------------- | ----------------------------------------------------------------- | ------------------------ | ----- |
+| **`transition`** | <code><a href="#geofencetransition">GeofenceTransition</a></code> | The detected transition. | 0.4.0 |
 
 
 #### UploadFailedEvent
@@ -1013,7 +1069,7 @@ Remove all listeners for this plugin.
 
 ## Queue
 
-Once the queue is enabled, every geofence transition is appended to it, whether or not your app is running. The queue is then the **single source of truth**: the `geofenceTransition` event is an ephemeral live feed that only fires while your app is running, so an app that only listens to the event misses every transition that was detected while it was terminated.
+Once the queue is enabled, every geofence transition is appended to it, whether or not your app is running. The queue is then the **single source of truth**: the `transitionDetected` event is an ephemeral live feed that only fires while your app is running, so an app that only listens to the event misses every transition that was detected while it was terminated.
 
 Read the queue with `getQueuedTransitions(...)` and acknowledge the transitions you processed with `deleteQueuedTransitions(...)`. Reading and deleting are two separate steps on purpose: a crash between reading and persisting must not lose a transition.
 
@@ -1027,7 +1083,7 @@ Every queued transition carries a numeric `id` that increases monotonically and 
 - **Opt-in**: Nothing is stored until you call `setConfig(...)` with `maxSize` or `url`, and transitions detected before that are not stored. Call `resetConfig()` to disable it again; transitions that are already queued are kept until `clearQueue()`.
 - **Capacity**: The queue holds at most `1000` transitions by default, which can be changed via `setConfig({ maxSize })`. If the queue is full, the **oldest** transitions are dropped first. 
 - **Observability**: The `droppedCount` property of `getQueueStatus()` counts the transitions that were dropped since the queue was last cleared. The counter is persisted across app restarts.
-- **Duplicates**: A transition that is delivered via the `geofenceTransition` event while your app is running is also stored in the queue. Treat the queue as the source of truth to avoid processing it twice.
+- **Duplicates**: A transition that is delivered via the `transitionDetected` event while your app is running is also stored in the queue. Treat the queue as the source of truth to avoid processing it twice.
 
 ## HTTP Upload
 
@@ -1100,7 +1156,7 @@ The response body is always ignored. Only the status code decides what happens t
 
 **Attention**: Transitions that the server rejects with any status code other than `2xx`, `401`, `408`, `429` or `5xx` (for example `400 Bad Request` or `422 Unprocessable Entity`) are deleted from the queue and **lost**. This is intentional: a permanently rejected upload must never block the queue forever. `401` is treated as retryable, because it usually means an expired token rather than an unacceptable upload — refresh the credentials with `setConfig(...)` and the queued transitions are uploaded afterwards. Make sure your endpoint answers with a retryable status code (e.g. `503`) if it is temporarily unable to accept transitions, and listen to the `uploadFailed` event to detect such drops. Dropped transitions are also counted in the `droppedCount` property of `getQueueStatus()`.
 
-The request timeout is 30 seconds. On Android, retries are scheduled via WorkManager with an exponential backoff starting at 10 seconds, so they survive a process death and even a device reboot. On iOS, retries start with a delay of 5 seconds and double after every attempt up to a maximum of 10 minutes while the app is alive; pending transitions are also uploaded on the next app launch and whenever a new transition is detected. The backoff is reset whenever `setConfig({ url })` or `triggerUpload()` is called.
+The request timeout is 30 seconds. Retries start with a delay of 5 seconds and double after every attempt up to a maximum of 10 minutes. On Android, they are scheduled via WorkManager, so they survive a process death and even a device reboot. On iOS, they only run while the app is alive. Pending transitions are also uploaded on the next app launch and whenever a new transition is detected. The backoff is reset whenever `setConfig({ url })` or `triggerUpload()` is called.
 
 ### Deliberately Not Supported
 
@@ -1138,7 +1194,7 @@ Geofencing requires the **Always** location authorization on iOS and the **backg
 
 ### What happens to transitions that occur while my app is in the background or terminated?
 
-If the queue is enabled, they are appended to it. It holds `1000` transitions by default and drops the **oldest** ones when it is full. Read them with `getQueuedTransitions(...)` when your app becomes active again — the `geofenceTransition` event only fires while your app is running and does not replay them. If a geofence defines a `notification`, it is displayed natively regardless of the app state. If your server needs to know about transitions right away instead of on the next launch, configure [HTTP Upload](#http-upload), which uploads them natively at the moment they are detected. On Android, geofences are automatically re-registered after a device reboot or an app update, while on iOS the monitored regions are persisted by the operating system.
+If the queue is enabled, they are appended to it. It holds `1000` transitions by default and drops the **oldest** ones when it is full. Read them with `getQueuedTransitions(...)` when your app becomes active again — the `transitionDetected` event only fires while your app is running and does not replay them. If a geofence defines `notifications`, the one for the transition type is displayed natively regardless of the app state. If your server needs to know about transitions right away instead of on the next launch, configure [HTTP Upload](#http-upload), which uploads them natively at the moment they are detected. On Android, geofences are automatically re-registered after a device reboot or an app update, while on iOS the monitored regions are persisted by the operating system. If the user force-stops the app on Android, no transitions are delivered until the app is started again.
 
 ### Why don't I receive dwell transitions on iOS?
 
@@ -1159,7 +1215,7 @@ Yes, the plugin is framework-agnostic. It works in any Capacitor app regardless 
 
 ## Newsletter
 
-Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://cloud.capawesome.io/newsletter/).
+Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://capawesome.io/newsletter/).
 
 ## Changelog
 

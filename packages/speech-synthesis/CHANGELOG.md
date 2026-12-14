@@ -1,5 +1,33 @@
 # Changelog
 
+## 9.0.0
+
+### Major Changes
+
+- [`414b492d83653d3fd614f9f66735f610b866edf5`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/414b492d83653d3fd614f9f66735f610b866edf5) ([#738](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/738)): feat!: update to Capacitor 9 (see `BREAKING.md`)
+
+- [`13be6e91a27145d495ac1ac3284570e279bdc246`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/13be6e91a27145d495ac1ac3284570e279bdc246) ([#780](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/780)): fix!: use the right error code for unavailable and unimplemented methods (see `BREAKING.md`)
+
+### Patch Changes
+
+- [`109a2d2948eddf567d01472bf8cb84e83c16eff7`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/109a2d2948eddf567d01472bf8cb84e83c16eff7) ([#730](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/730)): refactor(android): ship the ProGuard rules with the plugin
+
+- [`ea281259bd43a670060cf871510dec394526f834`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/ea281259bd43a670060cf871510dec394526f834) ([#774](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/774)): docs: correct the platforms in the method descriptions
+
+- [`1fb8afb8295ffc6a889a188dba435fa9b3a21c84`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/1fb8afb8295ffc6a889a188dba435fa9b3a21c84) ([#833](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/833)): fix(android): deliver the events after the activity is created again and stop the engine when the activity is destroyed
+
+- [`343fb4c3cf7b33d9e6d8174cfb9a044468c3e365`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/343fb4c3cf7b33d9e6d8174cfb9a044468c3e365) ([#836](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/836)): fix(android): no longer log an exception for every word during `synthesizeToFile(...)`
+
+- [`e669bfb31217c4c125477c20af2ffa5445c45694`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/e669bfb31217c4c125477c20af2ffa5445c45694) ([#831](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/831)): fix(android): initialize the engine in `isAvailable()` so the first call returns the right result
+
+- [`e669bfb31217c4c125477c20af2ffa5445c45694`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/e669bfb31217c4c125477c20af2ffa5445c45694) ([#831](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/831)): fix(android): declare the text to speech service intent in the manifest so the engine is visible to the app
+
+- [`e669bfb31217c4c125477c20af2ffa5445c45694`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/e669bfb31217c4c125477c20af2ffa5445c45694) ([#831](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/831)): fix(android): start the engine again on the next call after a failed initialization
+
+- [`e669bfb31217c4c125477c20af2ffa5445c45694`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/e669bfb31217c4c125477c20af2ffa5445c45694) ([#831](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/831)): fix(android): let a call wait for a running initialization instead of rejecting it
+
+- [`109a2d2948eddf567d01472bf8cb84e83c16eff7`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/109a2d2948eddf567d01472bf8cb84e83c16eff7) ([#730](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/730)): chore: update the `LICENSE` file
+
 ## 8.0.6
 
 ### Patch Changes

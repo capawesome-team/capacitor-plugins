@@ -39,7 +39,8 @@ The Document Scanner plugin is typically used whenever an app needs to digitize 
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.x.x          | >=8.x.x           | Active support |
+| 0.2.x          | >=9.x.x           | Active support |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Demo
 
@@ -65,16 +66,10 @@ npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
 **Attention**: Replace `<YOUR_LICENSE_KEY>` with your license key. See [License Keys](https://capawesome.io/docs/cloud/license-keys/) to learn how to get one.
 
 Next, you can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
-Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome-team/capacitor-document-scanner` plugin in my project.
+Install the `@capawesome-team/capacitor-document-scanner` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/document-scanner.md. The Capawesome npm registry is already set up. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -87,22 +82,6 @@ npx cap sync
 ### Android
 
 The Google-provided scanner activity requests the camera permission itself, so no manifest changes are required.
-
-#### Proguard
-
-If you are using Proguard, you need to add the following rules to your `proguard-rules.pro` file:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
-
-#### Variables
-
-If needed, you can define the following project variable in your app’s `variables.gradle` file to change the default version of the dependency:
-
-- `$playServicesMlkitDocumentScannerVersion` version of `com.google.android.gms:play-services-mlkit-document-scanner` (default: `16.0.0`)
-
-This can be useful if you encounter dependency conflicts with other plugins in your project.
 
 The scanner is delivered as an on-demand Google Play services module. It is **not** bundled with your app and is downloaded automatically the first time `scanDocument(...)` is called.
 
@@ -127,14 +106,14 @@ The following examples show how to check whether document scanning is available,
 
 ### Check the availability
 
-Check whether document scanning is available on the device before starting a scan. Only available on Android and iOS:
+Check whether document scanning is available on the device before starting a scan. On the web, this always resolves to `false`:
 
 ```typescript
 import { DocumentScanner } from '@capawesome-team/capacitor-document-scanner';
 
 const isAvailable = async () => {
-  const { available } = await DocumentScanner.isAvailable();
-  return available;
+  const { isAvailable } = await DocumentScanner.isAvailable();
+  return isAvailable;
 };
 ```
 
@@ -200,8 +179,6 @@ available. The scanner module is downloaded on demand the first time
 On **iOS**, this resolves to `true` if the device supports document
 scanning (i.e. it has a camera and runs a supported iOS version).
 
-Only available on Android and iOS.
-
 **Returns:** <code>Promise&lt;<a href="#isavailableresult">IsAvailableResult</a>&gt;</code>
 
 **Since:** 0.0.1
@@ -245,9 +222,10 @@ Only available on Android and iOS.
 
 #### IsAvailableResult
 
-| Prop            | Type                 | Description                                                  | Since |
-| --------------- | -------------------- | ------------------------------------------------------------ | ----- |
-| **`available`** | <code>boolean</code> | Whether or not document scanning is available on the device. | 0.0.1 |
+| Prop              | Type                 | Description                                                  | Since |
+| ----------------- | -------------------- | ------------------------------------------------------------ | ----- |
+| **`isAvailable`** | <code>boolean</code> | Whether or not document scanning is available on the device. | 0.2.0 |
+| **`available`**   | <code>boolean</code> | Deprecated alias for `isAvailable`.                          | 0.0.1 |
 
 
 #### ScanDocumentResult
@@ -290,7 +268,7 @@ It brings the platform's native scanning experience to both Android (ML Kit) and
 
 ### Is document scanning available on the web?
 
-No. The `isAvailable(...)` and `scanDocument(...)` methods are only available on Android and iOS. On the web, both methods reject with an unimplemented error.
+No. The `scanDocument(...)` method is only available on Android and iOS. On the web, it rejects with an unimplemented error and `isAvailable(...)` resolves to `false`.
 
 ### Can I customize the scanner UI?
 
@@ -318,7 +296,7 @@ Yes, the plugin is framework-agnostic. It works in any Capacitor app regardless 
 
 ## Newsletter
 
-Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://cloud.capawesome.io/newsletter/).
+Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://capawesome.io/newsletter/).
 
 ## Changelog
 

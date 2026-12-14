@@ -4,10 +4,112 @@ This is a comprehensive list of the breaking changes introduced in the major ver
 
 ## Versions
 
+- [Version 0.6.x](#version-06x)
 - [Version 0.5.x](#version-05x)
 - [Version 0.4.x](#version-04x)
 - [Version 0.3.x](#version-03x)
 - [Version 0.2.x](#version-02x)
+
+## Version 0.6.x
+
+### Capacitor 9
+
+This plugin now requires **Capacitor 9**. The minimum Android SDK version is **26** and the iOS deployment target is **16.0**. See the [Capacitor 9 update guide](https://capacitorjs.com/docs/updating/9-0) to update your app.
+
+### Android Gradle variables
+
+This plugin no longer reads the `netZeteticSqlcipherVersion` variable (`net.zetetic:sqlcipher-android`) from your app's `variables.gradle` file.
+
+If you never set this variable, nothing changes for you. If you did, the plugin now ignores it and you can remove it, unless something else in your app still uses it.
+
+If you need another version of the library, set it in your app's `android/app/build.gradle` file:
+
+```groovy
+dependencies {
+    constraints {
+        implementation('net.zetetic:sqlcipher-android') {
+            version {
+                strictly '<version>'
+            }
+        }
+    }
+}
+```
+
+### CocoaPods
+
+This plugin no longer supports CocoaPods on iOS, because new versions of its native SDK are no longer published to CocoaPods. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate your app from CocoaPods.
+
+The `CapawesomeTeamCapacitorSqlite/Plain` and `CapawesomeTeamCapacitorSqlite/SQLCipher` pods no longer exist. With Swift Package Manager, the plugin uses the system SQLite by default. If you used the `SQLCipher` pod, enable the `SQLCipher` package trait instead. See the [Swift Package Manager](https://capawesome.io/docs/sdks/capacitor/sqlite/#swift-package-manager) section for the setup.
+
+### SQLite libraries
+
+The SQLite libraries have been updated. `SQLite.swift` on iOS goes from `0.15.5` to `0.17.0`. SQLCipher goes to `4.21.0` on Android and iOS. Existing encrypted databases can still be opened.
+
+### Bundled SQLite (Android)
+
+The bundled SQLite on Android now comes from [AndroidX SQLite](https://developer.android.com/jetpack/androidx/releases/sqlite) (`androidx.sqlite:sqlite-bundled`) instead of [requery/sqlite-android](https://github.com/requery/sqlite-android), which is no longer updated. If you never set the `capawesomeCapacitorSqliteIncludeRequery` variable, nothing changes for you.
+
+If you did, rename the variable in your app's `variables.gradle` file. The build fails as long as the old variable is set:
+
+```diff
+ext {
+-  capawesomeCapacitorSqliteIncludeRequery = true
++  capawesomeCapacitorSqliteIncludeBundledSqlite = true
+}
+```
+
+The `requeryVersion` variable is no longer read. You can remove it.
+
+You can also remove the JitPack repository from your project's `android/build.gradle` file, unless something else in your app still needs it:
+
+```diff
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+-       maven { url 'https://jitpack.io' }
+    }
+}
+```
+
+The version of the library is set by the `androidxSqliteVersion` variable.
+
+Existing database files can still be opened, and the `androidExtensions` option of `open(...)` still loads your extension libraries. The following has changed:
+
+- The SQLite version goes from `3.49.0` to `3.50.1`.
+- The `LOCALIZED` collation is no longer available, and new databases no longer get an `android_metadata` table.
+- `beginTransaction(...)` rejects if a transaction is already active on the database, as on iOS, Web and Electron. Previously nested calls were counted.
+- `execute(...)` and `query(...)` reject `values` of an unsupported type. Previously `execute(...)` bound them as `NULL`.
+- If an extension library is missing, `open(...)` rejects with the message of the system linker.
+- `open(...)` rejects if `androidExtensions` lists the same library more than once, for example with two entry points.
+- Messages of SQLite errors have another format, e.g. `Error code: 1, message: no such table: users`. The `data.sqliteCode` property is unchanged.
+- New database files use a page size of 4096 bytes instead of 1024 and the `DELETE` journal mode instead of `TRUNCATE`.
+
+### Variables
+
+- On Android, the `androidxSqliteVersion` variable has been updated to `2.7.1`.
+- On Android, the `androidxSqliteFrameworkAndroidVersion` variable has been updated to `2.7.1`.
+
+### Error code
+
+On iOS, `changeEncryptionKey(...)` no longer rejects with `UNIMPLEMENTED` when an option is missing or the database is not found. It now rejects with the message of the error and without a code, as on Android. These errors are mistakes in the call. If your app checks for `UNIMPLEMENTED` on this method, remove that check.
+
+### `changeEncryptionKey(...)` without SQLCipher (Android)
+
+On Android, `changeEncryptionKey(...)` now rejects if SQLCipher is not included, as on iOS. Previously the call resolved without changing anything.
+
+### SQLCipher without the variable (Android)
+
+On Android, the plugin now uses SQLCipher only if the `capawesomeCapacitorSqliteIncludeSqlcipher` variable is set to `true`. Previously it also used SQLCipher if your app added the `net.zetetic:sqlcipher-android` library in another way. If you did that, set the variable in your app's `variables.gradle` file:
+
+```diff
+ext {
++  capawesomeCapacitorSqliteIncludeSqlcipher = true
+}
+```
+
+Otherwise the plugin uses the system SQLite, and `open(...)` rejects if an `encryptionKey` is passed.
 
 ## Version 0.5.x
 

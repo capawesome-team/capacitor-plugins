@@ -52,7 +52,8 @@ The Bluetooth Low Energy plugin is typically used to communicate with nearby BLE
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 8.x.x          | >=8.x.x           | Active support |
+| 9.x.x          | >=9.x.x           | Active support |
+| 8.x.x          | 8.x.x             | Deprecated     |
 | 7.x.x          | 7.x.x             | Deprecated     |
 | 6.x.x          | 6.x.x             | Deprecated     |
 
@@ -83,16 +84,10 @@ npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
 **Attention**: Replace `<YOUR_LICENSE_KEY>` with your license key. See [License Keys](https://capawesome.io/docs/cloud/license-keys/) to learn how to get one.
 
 Next, you can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
-Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome-team/capacitor-bluetooth-low-energy` plugin in my project.
+Install the `@capawesome-team/capacitor-bluetooth-low-energy` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/bluetooth-low-energy.md. The Capawesome npm registry is already set up. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -204,14 +199,6 @@ public class BluetoothLowEnergyHeadlessTask {
 }
 ```
 
-#### Proguard
-
-If you are using Proguard, you need to add the following rules to your `proguard-rules.pro` file:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
-
 ### iOS
 
 #### Privacy Descriptions
@@ -277,7 +264,7 @@ const requestPermissions = async () => {
 
 ### Scan for devices
 
-Start and stop scanning for nearby BLE devices. Scanned devices are delivered via the `deviceScanned` event (see [Listen for events](#listen-for-events)):
+Start and stop scanning for nearby BLE devices. Scanned devices are delivered via the `deviceScanned` event (see [Listen for events](#listen-for-events)). The event is emitted for every advertisement packet, so the same device is reported again with each of its packets. Stop the scan as soon as you have found your device, because scanning costs battery:
 
 ```typescript
 import { BluetoothLowEnergy } from '@capawesome-team/capacitor-bluetooth-low-energy';
@@ -453,7 +440,7 @@ const requestMtu = async () => {
 
 ### Act as a peripheral
 
-Advertise your own services to nearby central devices in the peripheral role. Use `setCharacteristicValue(...)` to update the value of a characteristic (only available on Android):
+Advertise your own services to nearby central devices in the peripheral role. Use `setCharacteristicValue(...)` to update the value of a characteristic:
 
 ```typescript
 import { BluetoothLowEnergy } from '@capawesome-team/capacitor-bluetooth-low-energy';
@@ -490,8 +477,8 @@ const startAdvertising = async () => {
 
 const setCharacteristicValue = async () => {
   await BluetoothLowEnergy.setCharacteristicValue({
-    characteristicId: '00002a00-0000-1000-8000-00805f9b34fb',
-    serviceId: '00001800-0000-1000-8000-00805f9b34fb',
+    characteristicId: '00002A29-0000-1000-8000-00805F9B34FB',
+    serviceId: '0000180A-0000-1000-8000-00805F9B34FB',
     value: [1, 2, 3],
   });
 };
@@ -578,7 +565,7 @@ const removeAllListeners = () => {
 
 ### Convert byte arrays
 
-Use the `BluetoothLowEnergyUtils` class to convert byte arrays to hexadecimal strings (see [Utils](#utils) for more information):
+Use `BluetoothLowEnergyUtils` to convert byte arrays to hexadecimal strings (see [Utils](#utils) for more information):
 
 ```typescript
 import { BluetoothLowEnergyUtils } from '@capawesome-team/capacitor-bluetooth-low-energy';
@@ -767,7 +754,9 @@ initialize(options?: InitializeOptions | undefined) => Promise<void>
 Initialize the plugin. This method must be called before any other method.
 
 On **iOS**, this will prompt the user for Bluetooth permissions.
-On **Android** and **Web**, this does nothing.
+On **Android**, the plugin needs no setup, so this method resolves at once.
+
+Only available on Android and iOS.
 
 | Param         | Type                                                            |
 | ------------- | --------------------------------------------------------------- |
@@ -1031,7 +1020,10 @@ Only available on Android.
 setCharacteristicValue(options: SetCharacteristicValueOptions) => Promise<void>
 ```
 
-Set the value of a characteristic.
+Set the value of a characteristic and notify the subscribed devices.
+
+The promise resolves when the system has taken the value
+for the subscribed devices.
 
 Only available on Android and iOS.
 
@@ -1110,7 +1102,7 @@ Only available on Android.
 startScan(options?: StartScanOptions | undefined) => Promise<void>
 ```
 
-Start scanning for BLE devices. This will emit the `deviceScanned` event when a device is found.
+Start scanning for BLE devices. This will emit the `deviceScanned` event for every advertisement packet that is received.
 
 Only available on Android and iOS.
 
@@ -1296,7 +1288,7 @@ addListener(eventName: 'characteristicWriteRequest', listenerFunc: (event: Chara
 
 Called when a characteristic write request is received.
 
-Only available on Android.
+Only available on Android and iOS.
 
 | Param              | Type                                                                                                            |
 | ------------------ | --------------------------------------------------------------------------------------------------------------- |
@@ -1360,7 +1352,10 @@ Only available on Android and iOS.
 addListener(eventName: 'deviceScanned', listenerFunc: (event: DeviceScannedEvent) => void) => Promise<PluginListenerHandle>
 ```
 
-Called when an error occurs during the scan session.
+Called for every advertisement packet that is received during a scan.
+The same device is reported again with each of its packets.
+
+On iOS, the system reports each device only once per scan while the app is in the background.
 
 Only available on Android and iOS.
 
@@ -1633,11 +1628,12 @@ Remove all listeners for this plugin.
 
 #### SetCharacteristicValueOptions
 
-| Prop                   | Type                  | Description                                          | Since |
-| ---------------------- | --------------------- | ---------------------------------------------------- | ----- |
-| **`characteristicId`** | <code>string</code>   | The UUID of the characteristic to set the value for. | 7.2.0 |
-| **`serviceId`**        | <code>string</code>   | The UUID of the service to set the value for.        | 7.2.0 |
-| **`value`**            | <code>number[]</code> | The value bytes to set for the characteristic.       | 7.2.0 |
+| Prop                   | Type                  | Description                                                                                                                                          | Default           | Since |
+| ---------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ----- |
+| **`characteristicId`** | <code>string</code>   | The UUID of the characteristic to set the value for.                                                                                                 |                   | 7.2.0 |
+| **`serviceId`**        | <code>string</code>   | The UUID of the service to set the value for.                                                                                                        |                   | 7.2.0 |
+| **`timeout`**          | <code>number</code>   | The timeout for the set characteristic value operation in milliseconds. If the operation takes longer than this value, the promise will be rejected. | <code>5000</code> | 9.0.0 |
+| **`value`**            | <code>number[]</code> | The value bytes to set for the characteristic.                                                                                                       |                   | 7.2.0 |
 
 
 #### StartAdvertisingOptions
@@ -1686,12 +1682,11 @@ Remove all listeners for this plugin.
 
 #### StartScanOptions
 
-| Prop                  | Type                                        | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Default                                   | Since |
-| --------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ----- |
-| **`allowDuplicates`** | <code>boolean</code>                        | Whether to emit the `deviceScanned` event for every advertisement packet received, instead of only the first advertisement of each device. This is required to receive manufacturer data or service data that is spread across multiple advertisement packets (e.g. when the value is delivered in the scan response packet on iOS). On iOS, this maps to `CBCentralManagerScanOptionAllowDuplicatesKey` and is only honored while the app is in the foreground. | <code>false</code>                        | 8.2.0 |
-| **`extended`**        | <code>boolean</code>                        | Whether to use extended advertising scanning (BLE 5.0+) to also discover devices that use extended advertising. When enabled, both legacy and extended advertisements are reported. On **iOS**, extended advertisements are received automatically during a normal scan, so this option is not needed and has no effect. Only available on Android.                                                                                                              | <code>false</code>                        | 8.2.0 |
-| **`phy`**             | <code><a href="#scanphy">ScanPhy</a></code> | The PHY to use for scanning. Only applies when `extended` is `true`. Only available on Android.                                                                                                                                                                                                                                                                                                                                                                  | <code>ScanPhy.PHY_LE_ALL_SUPPORTED</code> | 8.2.0 |
-| **`serviceIds`**      | <code>string[]</code>                       | Find devices with services that match any of the provided UUIDs. Only available on iOS.                                                                                                                                                                                                                                                                                                                                                                          |                                           | 6.0.0 |
+| Prop             | Type                                        | Description                                                                                                                                                                                                                                                                                                                                         | Default                                   | Since |
+| ---------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ----- |
+| **`extended`**   | <code>boolean</code>                        | Whether to use extended advertising scanning (BLE 5.0+) to also discover devices that use extended advertising. When enabled, both legacy and extended advertisements are reported. On **iOS**, extended advertisements are received automatically during a normal scan, so this option is not needed and has no effect. Only available on Android. | <code>false</code>                        | 8.2.0 |
+| **`phy`**        | <code><a href="#scanphy">ScanPhy</a></code> | The PHY to use for scanning. Only applies when `extended` is `true`. Only available on Android.                                                                                                                                                                                                                                                     | <code>ScanPhy.PHY_LE_ALL_SUPPORTED</code> | 8.2.0 |
+| **`serviceIds`** | <code>string[]</code>                       | Find devices with services that match any of the provided UUIDs. Only available on iOS.                                                                                                                                                                                                                                                             |                                           | 6.0.0 |
 
 
 #### StopCharacteristicNotificationsOptions
@@ -1765,11 +1760,12 @@ Remove all listeners for this plugin.
 
 #### CharacteristicWriteRequestEvent
 
-| Prop                   | Type                  | Description                                     | Since |
-| ---------------------- | --------------------- | ----------------------------------------------- | ----- |
-| **`characteristicId`** | <code>string</code>   | The UUID of the characteristic.                 | 7.2.0 |
-| **`serviceId`**        | <code>string</code>   | The address of the device.                      | 7.2.0 |
-| **`value`**            | <code>number[]</code> | The value bytes to write to the characteristic. | 7.2.0 |
+| Prop                   | Type                  | Description                                            | Since |
+| ---------------------- | --------------------- | ------------------------------------------------------ | ----- |
+| **`characteristicId`** | <code>string</code>   | The UUID of the characteristic.                        | 7.2.0 |
+| **`deviceId`**         | <code>string</code>   | The address of the device that sent the write request. | 9.0.0 |
+| **`serviceId`**        | <code>string</code>   | The UUID of the service.                               | 7.2.0 |
+| **`value`**            | <code>number[]</code> | The value bytes to write to the characteristic.        | 7.2.0 |
 
 
 #### DeviceConnectedEvent
@@ -1869,7 +1865,7 @@ Remove all listeners for this plugin.
 
 ## Utils
 
-This plugin provides a utility class `BluetoothLowEnergyUtils` that can be used for various Bluetooth Low Energy related operations, for example, converting byte arrays to hexadecimal strings:
+This plugin provides the `BluetoothLowEnergyUtils` object that can be used for various Bluetooth Low Energy related operations, for example, converting byte arrays to hexadecimal strings:
 
 ```ts
 import { BluetoothLowEnergyUtils } from '@capawesome-team/capacitor-bluetooth-low-energy';
@@ -1927,7 +1923,7 @@ A headless task lets you run your own native code when a specific Bluetooth Low 
 
 ## Newsletter
 
-Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://cloud.capawesome.io/newsletter/).
+Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://capawesome.io/newsletter/).
 
 ## Changelog
 

@@ -21,7 +21,7 @@ The Capacitor Purchases plugin is one of the most complete in-app purchase solut
 - 🔗 **Third-Party Validation**: Includes transaction properties for third-party validation.
 - 📋 **Transaction Management**: Track current, unfinished, and historical transactions.
 - 🔄 **Purchase Restoration**: Easily sync and restore purchases across devices.
-- 🚀 **Modern APIs**: Uses StoreKit 2 and Google Play Billing Library 8.0.
+- 🚀 **Modern APIs**: Uses StoreKit 2 and Google Play Billing Library 9.
 - 🚨 **Error Codes**: Provides detailed error codes for better error handling.
 - 🤝 **Compatibility**: Works alongside the [App Review](https://capawesome.io/docs/sdks/capacitor/app-review/) and [Superwall](https://capawesome.io/docs/sdks/capacitor/superwall/) plugins.
 - 📦 **CocoaPods & SPM**: Supports CocoaPods and Swift Package Manager for iOS.
@@ -45,15 +45,10 @@ The Purchases plugin is typically used whenever an app wants to monetize with in
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.4.x          | >=8.x.x           | Active support |
-| 0.3.x          | >=8.x.x           | Deprecated     |
-| 0.2.x          | >=8.x.x           | Deprecated     |
-
-## Prerequisites
-
-### iOS
-
-Xcode 26.5 or later is required to build the plugin.
+| 0.5.x          | >=9.x.x           | Active support |
+| 0.4.x          | 8.x.x             | Deprecated     |
+| 0.3.x          | 8.x.x             | Deprecated     |
+| 0.2.x          | 8.x.x             | Deprecated     |
 
 ## Guides
 
@@ -73,16 +68,10 @@ npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
 **Attention**: Replace `<YOUR_LICENSE_KEY>` with your license key. See [License Keys](https://capawesome.io/docs/cloud/license-keys/) to learn how to get one.
 
 Next, you can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
-Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome-team/capacitor-purchases` plugin in my project.
+Install the `@capawesome-team/capacitor-purchases` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/purchases.md. The Capawesome npm registry is already set up. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -91,14 +80,6 @@ If you prefer **Manual Setup**, install the plugin by running the following comm
 npm install @capawesome-team/capacitor-purchases
 npx cap sync
 ```
-
-### Android
-
-#### Variables
-
-This plugin will use the following project variables (defined in your app's `variables.gradle` file):
-
-- `$googlePlayBillingVersion` version of `com.android.billingclient:billing` (default: `8.2.0`)
 
 ### iOS
 
@@ -117,7 +98,7 @@ The following examples show how to purchase a product, replace a subscription an
 
 ### Purchase a product
 
-Purchase a product by its ID and finish the transaction after the content has been delivered or the service has been enabled. On Android, this is the product ID configured in the Google Play Console. On iOS, this is the product ID configured in App Store Connect. On Android, set `isConsumable` to `true` when finishing the purchase of a consumable so that it can be purchased again. Only available on Android, and on iOS 15.0 and later:
+Purchase a product by its ID and finish the transaction after the content has been delivered or the service has been enabled. On Android, this is the product ID configured in the Google Play Console. On iOS, this is the product ID configured in App Store Connect. On Android, set `isConsumable` to `true` when finishing the purchase of a consumable so that it can be purchased again. Only available on Android and iOS:
 
 ```typescript
 import { Purchases } from '@capawesome-team/capacitor-purchases';
@@ -157,7 +138,7 @@ With `ReplacementMode.Deferred`, the new subscription starts when the old one re
 
 ### Restore previous purchases
 
-Sync the transactions with the store and retrieve the currently owned items to restore purchases across devices. On iOS, `syncTransactions()` displays a system dialog asking the user to authenticate, so call it only in response to an explicit user action. Only available on Android, and on iOS 15.0 and later:
+Sync the transactions with the store and retrieve the currently owned items to restore purchases across devices. On iOS, `syncTransactions()` displays a system dialog asking the user to authenticate, so call it only in response to an explicit user action. Only available on Android and iOS:
 
 ```typescript
 import { Purchases } from '@capawesome-team/capacitor-purchases';
@@ -209,7 +190,7 @@ On **Android**, the purchase is acknowledged, or consumed if `isConsumable`
 is set to `true`. A consumed purchase can be purchased again and is no
 longer returned by `getCurrentTransactions()`.
 
-Only available on Android and iOS (15.0+).
+Only available on Android and iOS.
 
 | Param         | Type                                                                          |
 | ------------- | ----------------------------------------------------------------------------- |
@@ -229,7 +210,7 @@ getAllTransactions() => Promise<GetAllTransactionsResult>
 Returns transaction details for all transactions made by the user
 within your app.
 
-Only available on iOS (15.0+).
+Only available on iOS.
 
 **Returns:** <code>Promise&lt;<a href="#getalltransactionsresult">GetAllTransactionsResult</a>&gt;</code>
 
@@ -250,7 +231,7 @@ Only active subscriptions and non-consumed one-time purchases are returned.
 
 On **iOS**, transactions that could not be verified by the App Store are not included.
 
-Only available on Android and iOS (15.0+).
+Only available on Android and iOS.
 
 **Returns:** <code>Promise&lt;<a href="#getcurrenttransactionsresult">GetCurrentTransactionsResult</a>&gt;</code>
 
@@ -267,7 +248,7 @@ getProductById(options: GetProductByIdOptions) => Promise<GetProductByIdResult>
 
 Get product details by product ID.
 
-Only available on Android and iOS (15.0+).
+Only available on Android and iOS.
 
 | Param         | Type                                                                    |
 | ------------- | ----------------------------------------------------------------------- |
@@ -288,7 +269,7 @@ getProductsByIds(options: GetProductsByIdsOptions) => Promise<GetProductsByIdsRe
 
 Get product details for multiple products by their IDs.
 
-Only available on Android and iOS (15.0+).
+Only available on Android and iOS.
 
 | Param         | Type                                                                        |
 | ------------- | --------------------------------------------------------------------------- |
@@ -313,7 +294,7 @@ Check for unfinished transactions at least once every app launch and
 whenever the app returns to the foreground to pick up purchases that
 were completed in the meantime, for example pending purchases.
 
-Only available on Android and iOS (15.0+).
+Only available on Android and iOS.
 
 **Returns:** <code>Promise&lt;<a href="#getunfinishedtransactionsresult">GetUnfinishedTransactionsResult</a>&gt;</code>
 
@@ -388,7 +369,7 @@ code if the product is not available for purchase.
 On **iOS**, the call is rejected with the `VERIFICATION_FAILED` error code
 if the App Store could not verify the transaction.
 
-Only available on Android and iOS (15.0+).
+Only available on Android and iOS.
 
 | Param         | Type                                                                      |
 | ------------- | ------------------------------------------------------------------------- |
@@ -419,7 +400,7 @@ method only in response to an explicit user action.
 On **Android**, this method silently queries and refreshes purchases from
 Google Play without user interaction.
 
-Only available on Android and iOS (15.0+).
+Only available on Android and iOS.
 
 **Since:** 0.1.0
 
@@ -718,7 +699,7 @@ See [Test Google Play Billing](https://developer.android.com/google/play/billing
 To test in-app purchases on iOS, you can use:
 
 1. **Sandbox Testing**: Create sandbox test accounts in App Store Connect and test on physical devices or simulators
-2. **StoreKit Testing in Xcode**: Configure a StoreKit configuration file for local testing without server connectivity (requires iOS 14+)
+2. **StoreKit Testing in Xcode**: Configure a StoreKit configuration file for local testing without server connectivity
 
 Sandbox accounts can be created in App Store Connect under **Users and Access** → **Sandbox**.
 
@@ -744,7 +725,7 @@ On iOS, calling `syncTransactions()` displays a system dialog asking the user to
 
 ### Which iOS versions are supported?
 
-Most methods require iOS 15.0 or later because the plugin uses StoreKit 2. Billing plan features, such as monthly-with-12-month-commitment subscriptions, require iOS 26.4 or later. Additionally, Xcode 26.5 or later is required to build the plugin, as mentioned in the [Prerequisites](#prerequisites) section.
+The plugin supports every iOS version that Capacitor supports. Billing plan features, such as monthly-with-12-month-commitment subscriptions, require iOS 26.4 or later.
 
 ### How do I test in-app purchases?
 
@@ -758,7 +739,7 @@ On Android, upload your app to the Google Play Console, add test accounts under 
 
 ## Newsletter
 
-Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://cloud.capawesome.io/newsletter/).
+Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://capawesome.io/newsletter/).
 
 ## Changelog
 

@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.3.0
+
+### Minor Changes
+
+- [`414b492d83653d3fd614f9f66735f610b866edf5`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/414b492d83653d3fd614f9f66735f610b866edf5) ([#738](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/738)): feat!: update to Capacitor 9 (see `BREAKING.md`)
+
+- [`43839a0e950ce1a1c46ef4da2e28bd5594a26d63`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/43839a0e950ce1a1c46ef4da2e28bd5594a26d63) ([#741](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/741)): refactor!: no longer repeat the error code in `error.data` (see `BREAKING.md`)
+
+- [`343f40809430287662be4dbfa6c0a5fce0214e0d`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/343f40809430287662be4dbfa6c0a5fce0214e0d) ([#761](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/761)): feat(android)!: update the defaults of the `androidxBiometricVersion` variable to `1.4.0` and the `androidxLifecycleProcessVersion` variable to `2.11.1` (see `BREAKING.md`)
+
+- [`03ccd5bc6c2f953ff983952ceecb3a9b41128fe5`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/03ccd5bc6c2f953ff983952ceecb3a9b41128fe5) ([#786](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/786)): feat!: check the biometric set before `unlock(...)` of a `BIOMETRIC_OR_DEVICE_PASSCODE` vault with `invalidateOnBiometricEnrollment` (see `BREAKING.md`)
+
+### Patch Changes
+
+- [`109a2d2948eddf567d01472bf8cb84e83c16eff7`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/109a2d2948eddf567d01472bf8cb84e83c16eff7) ([#730](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/730)): refactor(android): ship the ProGuard rules with the plugin
+
+- [`109a2d2948eddf567d01472bf8cb84e83c16eff7`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/109a2d2948eddf567d01472bf8cb84e83c16eff7) ([#730](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/730)): chore: update the `LICENSE` file
+
+- [`9067a0e0b845618b5c9cc21816b6679b332d99de`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/9067a0e0b845618b5c9cc21816b6679b332d99de) ([#785](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/785)): feat(android): add the `androidUseStrongBox` option to create the encryption key in StrongBox
+
+- [`559b63ce31e9b16662809bd359d731d3bd6535bd`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/559b63ce31e9b16662809bd359d731d3bd6535bd) ([#814](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/814)): fix(android): clear the temporary copy of the encryption key after `unlock(...)` of a biometric or device passcode vault
+
+- [`559b63ce31e9b16662809bd359d731d3bd6535bd`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/559b63ce31e9b16662809bd359d731d3bd6535bd) ([#814](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/814)): fix: reject a non-boolean `invalidateOnBiometricEnrollment` instead of ignoring it
+
+- [`559b63ce31e9b16662809bd359d731d3bd6535bd`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/559b63ce31e9b16662809bd359d731d3bd6535bd) ([#814](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/814)): docs: recommend `invalidateOnBiometricEnrollment` for `BIOMETRIC` vaults
+
+- [`559b63ce31e9b16662809bd359d731d3bd6535bd`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/559b63ce31e9b16662809bd359d731d3bd6535bd) ([#814](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/814)): docs: describe which code can read the values of an unlocked vault
+
 ## 0.2.6
 
 ### Patch Changes

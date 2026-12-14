@@ -4,8 +4,104 @@ This is a comprehensive list of the breaking changes introduced in the major ver
 
 ## Versions
 
+- [Version 0.4.x](#version-04x)
 - [Version 0.3.x](#version-03x)
 - [Version 0.2.x](#version-02x)
+
+## Version 0.4.x
+
+### Capacitor 9
+
+This plugin now requires **Capacitor 9**. The minimum Android SDK version is **26** and the iOS deployment target is **16.0**. See the [Capacitor 9 update guide](https://capacitorjs.com/docs/updating/9-0) to update your app.
+
+### Variables
+
+- On Android, the `androidxWorkVersion` variable has been updated to `2.12.0`.
+
+### Android Gradle variables
+
+This plugin no longer reads the following variable from your app's `variables.gradle` file:
+
+- `playServicesLocationVersion` (`com.google.android.gms:play-services-location`)
+
+If you never set this variable, nothing changes for you. If you did, the plugin now ignores it and you can remove it, unless something else in your app still uses it.
+
+If you need another version of the library, set it in your app's `android/app/build.gradle` file:
+
+```groovy
+dependencies {
+    constraints {
+        implementation('com.google.android.gms:play-services-location') {
+            version {
+                strictly '<version>'
+            }
+        }
+    }
+}
+```
+
+### `notifications` option
+
+The `notification` option of the `Geofence` interface has been replaced by `notifications`, which holds one notification per transition type. This allows a different text for enter and exit and no notification at all for a transition type:
+
+```typescript
+// Before
+await Geofences.addGeofences({
+  geofences: [
+    {
+      latitude: 37.33182,
+      longitude: -122.03118,
+      radius: 200,
+      notification: { title: 'Welcome', text: 'You have entered the area.' },
+    },
+  ],
+});
+
+// After
+await Geofences.addGeofences({
+  geofences: [
+    {
+      latitude: 37.33182,
+      longitude: -122.03118,
+      radius: 200,
+      notifications: {
+        enter: { title: 'Welcome', text: 'You have entered the area.' },
+        exit: { title: 'Goodbye', text: 'You have left the area.' },
+      },
+    },
+  ],
+});
+```
+
+Geofences that were added with the old option keep displaying their notification for every transition type until they are added again.
+
+### Notification replacement
+
+A notification now replaces a displayed notification of the same geofence and transition type instead of being displayed next to it. Set the `id` of a notification to control which notifications replace each other.
+
+### `transitionDetected` event
+
+The `geofenceTransition` event has been renamed to `transitionDetected` and its payload interface from `GeofenceTransitionEvent` to `TransitionDetectedEvent`:
+
+```typescript
+// Before
+await Geofences.addListener('geofenceTransition', event => {});
+
+// After
+await Geofences.addListener('transitionDetected', event => {});
+```
+
+### Initial enter transition on iOS
+
+On iOS, an enter transition is now triggered immediately if the device is already inside a geofence that was just added, as has always been the case on Android. There is no option to skip only this first transition. `notifyOnEnter: false` turns off every enter transition of the geofence.
+
+### Notifications in the foreground on iOS
+
+On iOS, geofence notifications are now also displayed while the app is in the foreground, as on Android.
+
+### Upload notification on Android 11 and older
+
+On Android 11 and older, every upload now displays a system notification for its duration, because the operating system runs the upload as a foreground service.
 
 ## Version 0.3.x
 

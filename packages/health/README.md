@@ -42,7 +42,8 @@ The Health plugin is typically used whenever an app works with health and fitnes
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.x.x          | >=8.x.x           | Active support |
+| 0.2.x          | >=9.x.x           | Active support |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Guides
 
@@ -63,16 +64,10 @@ npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
 **Attention**: Replace `<YOUR_LICENSE_KEY>` with your license key. See [License Keys](https://capawesome.io/docs/cloud/license-keys/) to learn how to get one.
 
 Next, you can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
-Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome-team/capacitor-health` plugin in my project.
+Install the `@capawesome-team/capacitor-health` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/health.md. The Capawesome npm registry is already set up. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -88,17 +83,6 @@ The plugin uses [Health Connect](https://health.google/health-connect-android/),
 Health data is available on devices running Android 9 (API level 28) or higher.
 On Android 9 to 13, the user may need to install the Health Connect app first (see `isAvailable()` and `installHealthConnect()`).
 On Android 14 and higher, Health Connect is part of the operating system.
-
-#### Minimum SDK Version
-
-The Health Connect SDK requires a minimum SDK version of `26`.
-Make sure that the `minSdkVersion` in your `android/variables.gradle` file is set to at least `26`:
-
-```groovy
-ext {
-    minSdkVersion = 26
-}
-```
 
 On devices below Android 9, `isAvailable()` resolves with the reason `not-supported` and all other methods reject as unavailable.
 
@@ -177,20 +161,11 @@ Using health data for advertising or undisclosed data-mining purposes is prohibi
 If needed, you can define the following project variables in your app’s `variables.gradle` file to change the default versions of the dependencies:
 
 - `$healthConnectVersion` version of `androidx.health.connect:connect-client` (default: `1.1.0`)
-- `$kotlinVersion` version of `org.jetbrains.kotlin:kotlin-gradle-plugin` (default: `2.1.20`)
-- `$kotlinxCoroutinesVersion` version of `org.jetbrains.kotlinx:kotlinx-coroutines-android` (default: `1.10.2`)
+- `$kotlinxCoroutinesVersion` version of `org.jetbrains.kotlinx:kotlinx-coroutines-android` (default: `1.11.0`)
 
 This can be useful if you encounter dependency conflicts with other plugins in your project.
 
 The Health Connect SDK is a lightweight client library. The actual health data store is provided by the Health Connect app (Android 9 to 13) or the operating system (Android 14+) and is **not** bundled with your app.
-
-#### Proguard
-
-If you are using Proguard, you need to add the following rules to your `proguard-rules.pro` file:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
 
 ### iOS
 
@@ -245,7 +220,7 @@ The two platforms model health data differently. The plugin exposes these differ
 | `SLEEP` records    | Sleep sessions containing all sleep stages.                                                                                     | Individual sleep analysis samples, each with exactly one stage (HealthKit has no session concept).                                                             |
 | `TOTAL_CALORIES`   | Dedicated total calories record type.                                                                                           | Only available via `aggregate(...)`, computed as active + basal energy burned.                                                                                 |
 | `HEART_RATE_VARIABILITY` | RMSSD metric.                                                                                                             | SDNN metric. **The values are not comparable across platforms!**                                                                                               |
-| Workout totals     | Aggregated from the records the workout app wrote for the workout time range.                                                   | Read from the workout statistics (iOS 16+; `null` on earlier versions).                                                                                       |
+| Workout totals     | Aggregated from the records the workout app wrote for the workout time range.                                                   | Read from the workout statistics.                                                                                                                             |
 | `sourceName`       | Not provided by Health Connect (always `null`). Use `sourceBundleId`.                                                           | The display name of the source (e.g. "Apple Watch").                                                                                                          |
 
 ## Usage
@@ -254,12 +229,12 @@ The two platforms model health data differently. The plugin exposes these differ
 import { DataType, Health } from '@capawesome-team/capacitor-health';
 
 const checkAvailability = async () => {
-  const { available, reason } = await Health.isAvailable();
-  if (!available && reason === 'health-connect-not-installed') {
+  const { isAvailable, reason } = await Health.isAvailable();
+  if (!isAvailable && reason === 'health-connect-not-installed') {
     // Prompt the user to install Health Connect (Android 9 to 13)
     await Health.installHealthConnect();
   }
-  return available;
+  return isAvailable;
 };
 
 const requestPermissions = async () => {
@@ -450,8 +425,6 @@ with `installHealthConnect()`.
 
 On **iOS**, this checks `HKHealthStore.isHealthDataAvailable()`, which
 returns `false` on devices without health data support (e.g. some iPads).
-
-Only available on Android and iOS.
 
 **Returns:** <code>Promise&lt;<a href="#isavailableresult">IsAvailableResult</a>&gt;</code>
 
@@ -657,10 +630,11 @@ Only available on Android and iOS.
 
 #### IsAvailableResult
 
-| Prop            | Type                                                                    | Description                                                                                                                                                                                                                                                                                                                                                                                                                | Since |
-| --------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| **`available`** | <code>boolean</code>                                                    | Whether or not health data is available on the device.                                                                                                                                                                                                                                                                                                                                                                     | 0.0.1 |
-| **`reason`**    | <code><a href="#isavailablereason">IsAvailableReason</a> \| null</code> | The reason why health data is not available on the device. If health data is available, the value is `null`. On **Android**, the reason `health-connect-not-installed` means that the device is supported but the Health Connect app is not installed. Call `installHealthConnect()` to prompt the user to install it. The reason `health-connect-update-required` means that the installed Health Connect app is too old. | 0.0.1 |
+| Prop              | Type                                                                    | Description                                                                                                                                                                                                                                                                                                                                                                                                                | Since |
+| ----------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`isAvailable`** | <code>boolean</code>                                                    | Whether or not health data is available on the device.                                                                                                                                                                                                                                                                                                                                                                     | 0.2.0 |
+| **`available`**   | <code>boolean</code>                                                    | Deprecated alias for `isAvailable`.                                                                                                                                                                                                                                                                                                                                                                                        | 0.0.1 |
+| **`reason`**      | <code><a href="#isavailablereason">IsAvailableReason</a> \| null</code> | The reason why health data is not available on the device. If health data is available, the value is `null`. On **Android**, the reason `health-connect-not-installed` means that the device is supported but the Health Connect app is not installed. Call `installHealthConnect()` to prompt the user to install it. The reason `health-connect-update-required` means that the installed Health Connect app is too old. | 0.0.1 |
 
 
 #### ReadRecordsResult
@@ -732,8 +706,8 @@ A single workout.
 | **`sourceBundleId`** | <code>string \| null</code>                         | The bundle identifier (iOS) or package name (Android) of the app that wrote the workout.                                                                                                                                                             | 0.0.1 |
 | **`sourceName`**     | <code>string \| null</code>                         | The display name of the source that wrote the workout. On **Android**, Health Connect does not provide a display name, so the value is always `null`.                                                                                                | 0.0.1 |
 | **`startDate`**      | <code>string</code>                                 | The start of the workout as ISO 8601 string.                                                                                                                                                                                                         | 0.0.1 |
-| **`totalCalories`**  | <code>number \| null</code>                         | The total energy burned during the workout in kilocalories. If the platform does not provide a value, the value is `null`. On **iOS**, the value is only available on iOS 16 and later.                                                              | 0.0.1 |
-| **`totalDistance`**  | <code>number \| null</code>                         | The total distance covered during the workout in meters. If the platform does not provide a value, the value is `null`. On **iOS**, the value is only available on iOS 16 and later.                                                                 | 0.0.1 |
+| **`totalCalories`**  | <code>number \| null</code>                         | The total energy burned during the workout in kilocalories. If the platform does not provide a value, the value is `null`.                                                                                                                           | 0.0.1 |
+| **`totalDistance`**  | <code>number \| null</code>                         | The total distance covered during the workout in meters. If the platform does not provide a value, the value is `null`.                                                                                                                              | 0.0.1 |
 | **`workoutType`**    | <code><a href="#workouttype">WorkoutType</a></code> | The type of the workout. If the platform-specific workout type has no equivalent in <a href="#workouttype">`WorkoutType`</a>, the value is `OTHER` and the platform-specific value is available in `rawWorkoutType`.                                 | 0.0.1 |
 
 
@@ -944,7 +918,7 @@ Support for the `READ_HEALTH_DATA_HISTORY` permission is planned as a fast-follo
 
 ### Is health data available on the web?
 
-No. There is no web API for health data. All methods reject with an unimplemented error on the web.
+No. There is no web API for health data. On the web, `isAvailable()` resolves with `isAvailable` set to `false`, and all other methods reject with an unimplemented error.
 
 ### Why do steps from my phone and smartwatch not add up?
 
@@ -963,7 +937,7 @@ Yes, the plugin is framework-agnostic. It works in any Capacitor app regardless 
 
 ## Newsletter
 
-Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://cloud.capawesome.io/newsletter/).
+Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://capawesome.io/newsletter/).
 
 ## Changelog
 

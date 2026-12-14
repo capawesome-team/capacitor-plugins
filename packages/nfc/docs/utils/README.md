@@ -1,6 +1,6 @@
 # Utils
 
-This plugin provides a utility class `NfcUtils` that can be used for various NFC-related operations, for example, creating NDEF records:
+This plugin provides the `NfcUtils` object that can be used for various NFC-related operations, for example, creating NDEF records:
 
 ## Usage
 
@@ -8,50 +8,42 @@ This plugin provides a utility class `NfcUtils` that can be used for various NFC
 import { NfcUtils } from '@capawesome-team/capacitor-nfc';
 
 const convertBytesToHex = () => {
-  const utils = new NfcUtils();
-  const { hex } = utils.convertBytesToHex({ bytes: [0, 1, 2], start: '0x', separator: '' });
+  const { hex } = NfcUtils.convertBytesToHex({ bytes: [0, 1, 2], start: '0x', separator: '' });
   return hex;
 };
 
 const convertBytesToString = () => {
-  const utils = new NfcUtils();
-  const { text } = utils.convertBytesToString({ bytes: [72, 101, 108, 108, 111] });
+  const { text } = NfcUtils.convertBytesToString({ bytes: [72, 101, 108, 108, 111] });
   return text;
 };
 
 const convertHexToBytes = () => {
-  const utils = new NfcUtils();
-  const { bytes } = utils.convertHexToBytes({ hex: '0x000102' });
+  const { bytes } = NfcUtils.convertHexToBytes({ hex: '0x000102' });
   return bytes;
 };
 
 const convertHexToNumber = () => {
-  const utils = new NfcUtils();
-  const { number } = utils.convertHexToNumber({ hex: '0x000102' });
+  const { number } = NfcUtils.convertHexToNumber({ hex: '0x000102' });
   return number;
 };
 
 const convertNumberToHex = () => {
-  const utils = new NfcUtils();
-  const { hex } = utils.convertNumberToHex({ number: 258 });
+  const { hex } = NfcUtils.convertNumberToHex({ number: 258 });
   return hex;
 };
 
 const convertStringToBytes = () => {
-  const utils = new NfcUtils();
-  const { bytes } = utils.convertStringToBytes({ text: 'Hello' });
+  const { bytes } = NfcUtils.convertStringToBytes({ text: 'Hello' });
   return bytes;
 };
 
 const createNdefTextRecord = () => {
-  const utils = new NfcUtils();
-  const { record } = utils.createNdefTextRecord({ text: 'Capacitor NFC Plugin' });
+  const { record } = NfcUtils.createNdefTextRecord({ text: 'Capacitor NFC Plugin' });
   return record;
 };
 
 const createNdefUriRecord = () => {
-  const utils = new NfcUtils();
-  const { record } = utils.createNdefUriRecord({ uri: 'capacitorjs.com' });
+  const { record } = NfcUtils.createNdefUriRecord({ uri: 'capacitorjs.com' });
   return record;
 };
 ```

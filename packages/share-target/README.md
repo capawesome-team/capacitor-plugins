@@ -37,7 +37,8 @@ The Share Target plugin is typically used whenever an app wants to appear in the
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 8.x.x          | >=8.x.x           | Active support |
+| 9.x.x          | >=9.x.x           | Active support |
+| 8.x.x          | 8.x.x             | Deprecated     |
 | 0.2.x          | 7.x.x             | Deprecated     |
 
 ## Demo
@@ -62,16 +63,10 @@ npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
 **Attention**: Replace `<YOUR_LICENSE_KEY>` with your license key. See [License Keys](https://capawesome.io/docs/cloud/license-keys/) to learn how to get one.
 
 Next, you can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
-Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome-team/capacitor-share-target` plugin in my project.
+Install the `@capawesome-team/capacitor-share-target` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/share-target.md. The Capawesome npm registry is already set up. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -146,14 +141,6 @@ Here's an example of how your `AndroidManifest.xml` might look like:
 </activity>
 ```
 
-#### Proguard
-
-If you are using Proguard, you need to add the following rules to your `proguard-rules.pro` file:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
-
 #### Variables
 
 If needed, you can define the following project variable in your app's `variables.gradle` file to change the default version of the dependency:
@@ -164,7 +151,7 @@ This can be useful if you encounter dependency conflicts with other plugins in y
 
 ### iOS
 
-On iOS, it's not possible to receive shared content directly in the main app. Instead, you need to create a share extension that can handle the shared content and then communicate it back to your main app. This involves setting up a URL scheme and configuring the share extension to handle the shared content. The communication between the share extension and the main app is done using URL schemes, which allows the share extension to open the main app with the shared content as parameters in the URL.
+On iOS, it's not possible to receive shared content directly in the main app. Instead, you need to create a share extension that can handle the shared content and then communicate it back to your main app. This involves setting up a URL scheme, an App Group and the share extension. The share extension stores the shared content in the App Group and then opens the main app with the URL scheme.
 
 #### URL Scheme
 
@@ -182,7 +169,7 @@ To enable your app to be opened by the share extension, you need to set up a URL
 </array>
 ```
 
-**Attention**: Replace `YOUR_URL_SCHEME` with your desired URL scheme (e.g. `myapp`). This will allow your app to be opened with URLs like `myapp://?text=Hello%20World`.
+**Attention**: Replace `YOUR_URL_SCHEME` with your desired URL scheme (e.g. `myapp`). The share extension opens your app with the URL `myapp://share-target`.
 
 #### Share Extension
 
@@ -251,6 +238,8 @@ struct SharedFileData {
 
 class ShareViewController: UIViewController {
     private let appGroupIdentifier = "group.<YOUR_APP_IDENTIFIER>"
+    private let pendingShareFileName = "capawesome_capacitor_share_target_pending_share.json"
+    private let sharedFilesDirectoryName = "capawesome_capacitor_share_target_files"
     private let urlScheme = "<YOUR_URL_SCHEME>"
 
     override func viewDidAppear(_ animated: Bool) {
@@ -276,27 +265,29 @@ class ShareViewController: UIViewController {
         }
     }
 
-    private func sharedContainerURL(for fileName: String) -> URL? {
+    private func createSharedFileURL(fileName: String) -> URL? {
         guard let containerURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupIdentifier) else {
             return nil
         }
-        return containerURL.appendingPathComponent(fileName)
-    }
-    
-    private func removeFileIfExists(at url: URL) throws {
-        if FileManager.default.fileExists(atPath: url.path) {
-            try FileManager.default.removeItem(at: url)
+        // ALWAYS a new folder per file, so two files with the same name never collide.
+        let directoryURL = containerURL.appendingPathComponent(sharedFilesDirectoryName).appendingPathComponent(UUID().uuidString)
+        do {
+            try FileManager.default.createDirectory(at: directoryURL, withIntermediateDirectories: true)
+        } catch {
+            print("Error creating a folder in the shared container: \(error)")
+            return nil
         }
+        // ALWAYS only the last part of the name, so the file stays in its own folder.
+        return directoryURL.appendingPathComponent((fileName as NSString).lastPathComponent)
     }
 
     private func copyFileToSharedContainer(_ sourceURL: URL) -> String? {
         let fileName = sourceURL.lastPathComponent
-        guard let destinationURL = sharedContainerURL(for: fileName) else {
+        guard let destinationURL = createSharedFileURL(fileName: fileName) else {
             return nil
         }
 
         do {
-            try removeFileIfExists(at: destinationURL)
             try FileManager.default.copyItem(at: sourceURL, to: destinationURL)
             return destinationURL.absoluteString
         } catch {
@@ -307,13 +298,11 @@ class ShareViewController: UIViewController {
     
     private func copyImageToSharedContainerWithFixedOrientation(_ sourceURL: URL) -> String? {
         let fileName = sourceURL.lastPathComponent
-        guard let destinationURL = sharedContainerURL(for: fileName) else {
+        guard let destinationURL = createSharedFileURL(fileName: fileName) else {
             return nil
         }
 
         do {
-            try removeFileIfExists(at: destinationURL)
-            
             if let fixedImageData = loadImageDataWithFixedOrientation(from: sourceURL) {
                 try fixedImageData.write(to: destinationURL)
             } else {
@@ -371,35 +360,32 @@ class ShareViewController: UIViewController {
         return mimeUTI.takeRetainedValue() as String
     }
 
-    private func buildAppURL(textValues: [String], fileValues: [SharedFileData], title: String) -> URL {
-        var urlComponents = URLComponents(string: "\(urlScheme)://?")!
-        var queryItems: [URLQueryItem] = []
-
-        if !title.isEmpty {
-            queryItems.append(URLQueryItem(name: "title", value: title))
-        }
-
-        queryItems.append(contentsOf: textValues.filter { !$0.isEmpty }.map {
-            URLQueryItem(name: "text", value: $0)
-        })
-
-        for (index, file) in fileValues.enumerated() {
-            queryItems.append(URLQueryItem(name: "fileUri\(index)", value: file.uri))
-            if let name = file.name {
-                queryItems.append(URLQueryItem(name: "fileName\(index)", value: name))
+    private func savePendingShare(textValues: [String], fileValues: [SharedFileData], title: String) -> Bool {
+        let share: [String: Any] = [
+            "title": title,
+            "texts": textValues.filter { !$0.isEmpty },
+            "files": fileValues.map { file in
+                ["uri": file.uri, "name": file.name, "mimeType": file.mimeType].compactMapValues { $0 }
             }
-            if let mimeType = file.mimeType {
-                queryItems.append(URLQueryItem(name: "fileMimeType\(index)", value: mimeType))
-            }
+        ]
+        guard let containerURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupIdentifier),
+              let data = try? JSONSerialization.data(withJSONObject: share) else {
+            return false
         }
-
-        urlComponents.queryItems = queryItems.isEmpty ? nil : queryItems
-        return urlComponents.url!
+        do {
+            try data.write(to: containerURL.appendingPathComponent(pendingShareFileName), options: .atomic)
+            return true
+        } catch {
+            print("Error saving the share to the shared container: \(error)")
+            return false
+        }
     }
 
     private func sendData(with textValues: [String], fileValues: [SharedFileData], title: String) {
-        let url = buildAppURL(textValues: textValues, fileValues: fileValues, title: title)
-        openURL(url)
+        guard savePendingShare(textValues: textValues, fileValues: fileValues, title: title) else {
+            return
+        }
+        openURL(URL(string: "\(urlScheme)://share-target")!)
     }
 
     private func processImageAttachment(_ attachment: NSItemProvider, dispatchGroup: DispatchGroup, completion: @escaping (SharedFileData?) -> Void) {
@@ -614,60 +600,11 @@ extension UIImage {
 
 **Attention**: Replace `<YOUR_URL_SCHEME>` with the URL scheme you defined in your main app's `Info.plist` file (e.g. `myapp`) and `<YOUR_APP_IDENTIFIER>` with your app identifier (e.g. `com.example.app`). Make sure to keep the `group.` prefix for the app group identifier.
 
-Finally, you need to pass the URLs opened by the share extension to the plugin. If your app uses the UIScene lifecycle (default since Capacitor 8.5), modify the `SceneDelegate.swift` file of your main app target. Add the missing import and the following code to the `scene(_:willConnectTo:options:)` and `scene(_:openURLContexts:)` methods:
-
-```diff
-+ import ShareTargetPlugin
-
-func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
-    guard let windowScene = scene as? UIWindowScene else { return }
-
-    window = UIWindow(windowScene: windowScene)
-    window?.rootViewController = CAPBridgeViewController()
-    window?.makeKeyAndVisible()
-
-+    // Handle share target URLs that launched the app
-+    for context in connectionOptions.urlContexts {
-+        let _ = ShareTargetPlugin.handleOpenUrl(context.url)
-+    }
-+
-    SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
-}
-
-func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
-+    // Handle share target URLs
-+    for context in URLContexts {
-+        let _ = ShareTargetPlugin.handleOpenUrl(context.url)
-+    }
-+
-    SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
-}
-```
-
-If your app does not use the UIScene lifecycle, modify the `AppDelegate.swift` file of your main app target instead. Add the missing import and the following code to the `application(_:open:options:)` method:
-
-```diff
-+ import ShareTargetPlugin
-
-func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
-+    // Handle share target URLs
-+    let _ = ShareTargetPlugin.handleOpenUrl(url)
-+
-    // Called when the app was launched with a url. Feel free to add additional processing here,
-    // but if you want the App API to support tracking app url opens, make sure to keep this call
-    return ApplicationDelegateProxy.shared.application(app, open: url, options: options)
-}
-```
-
-If your project still uses CocoaPods instead of Swift Package Manager (SPM), import `CapawesomeTeamCapacitorShareTarget` rather than `ShareTargetPlugin`:
-
-```diff
-+ import CapawesomeTeamCapacitorShareTarget
-```
+Finally, set the `iosAppGroupId` option in your Capacitor configuration to the identifier of your App Group (see [Configuration](#configuration)). It must be the same value as the `appGroupIdentifier` constant in your `ShareViewController.swift` file. The plugin reads the shared content from there.
 
 #### Capabilities
 
-If you want to receive not only text but also files (e.g., images, videos) from other apps, you need to enable the "App Groups" capability for both your main app and the share extension. This allows both targets to share files in a common container. To do this, follow these steps:
+The share extension passes the shared content to your app through an App Group. Enable the "App Groups" capability for both your main app and the share extension:
 
 1. Open your Xcode project.
 2. Select your app target.
@@ -677,11 +614,48 @@ If you want to receive not only text but also files (e.g., images, videos) from 
 6. Create a new app group using the format `group.<YOUR_APP_IDENTIFIER>` (e.g., `group.com.example.app`).
 7. Repeat the same steps for your share extension target, ensuring that both targets use the same app group identifier.
 
-If you don't want to receive files, you can skip this step.
-
 ## Configuration
 
-No configuration required for this plugin.
+<docgen-config>
+<!--Update the source file JSDoc comments and rerun docgen to update the docs below-->
+
+| Prop                | Type                | Description                                                                                                                                                                                  | Since |
+| ------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`iosAppGroupId`** | <code>string</code> | The identifier of the App Group that your app and its share extension use. The plugin reads the shared content from the container of this App Group. Required on iOS. Only available on iOS. | 9.0.0 |
+
+### Examples
+
+In `capacitor.config.json`:
+
+```json
+{
+  "plugins": {
+    "ShareTarget": {
+      "iosAppGroupId": "group.com.example.app"
+    }
+  }
+}
+```
+
+In `capacitor.config.ts`:
+
+```ts
+/// <reference types="@capawesome-team/capacitor-share-target" />
+
+import { CapacitorConfig } from '@capacitor/cli';
+
+const config: CapacitorConfig = {
+  plugins: {
+    ShareTarget: {
+      iosAppGroupId: "group.com.example.app",
+    },
+  },
+};
+
+export default config;
+```
+
+</docgen-config>
 
 ## Web
 
@@ -797,31 +771,10 @@ async function handleShareTarget(request) {
       }
     }
 
-    const redirectUrl = new URL('/', self.location.origin);
+    const pendingShareCache = await caches.open('capawesome_capacitor_share_target_pending_share');
+    await pendingShareCache.put('/pending-share', new Response(JSON.stringify(shareData)));
 
-    if (shareData.title) {
-      redirectUrl.searchParams.set('title', shareData.title);
-    }
-
-    if (shareData.texts && shareData.texts.length > 0) {
-      shareData.texts.forEach((text, index) => {
-        redirectUrl.searchParams.set(`text${index}`, text);
-      });
-    }
-
-    if (shareData.files && shareData.files.length > 0) {
-      shareData.files.forEach((file, index) => {
-        redirectUrl.searchParams.set(`fileUri${index}`, file.uri);
-        if (file.name) {
-          redirectUrl.searchParams.set(`fileName${index}`, file.name);
-        }
-        if (file.mimeType) {
-          redirectUrl.searchParams.set(`fileMimeType${index}`, file.mimeType);
-        }
-      });
-    }
-
-    return Response.redirect(redirectUrl.href, 303);
+    return Response.redirect('/', 303);
   } catch (error) {
     console.error('Error handling share target:', error);
     return Response.redirect('/', 303);
@@ -933,11 +886,11 @@ Remove all listeners for this plugin.
 
 #### SharedFile
 
-| Prop           | Type                | Description                                                                                                                                                                                                            | Since |
-| -------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| **`mimeType`** | <code>string</code> | The mime type of the shared file.                                                                                                                                                                                      | 0.2.0 |
-| **`name`**     | <code>string</code> | The name of the shared file with or without extension.                                                                                                                                                                 | 0.2.0 |
-| **`uri`**      | <code>string</code> | The URI of the shared file. On **Android** and **iOS**, this will contain the file paths or base64 encoded data URLs of the shared files. On **Web**, this will contain cached file URLs that can be fetched directly. | 0.2.0 |
+| Prop           | Type                | Description                                                                                                                                                                                                                                                                                                                | Since |
+| -------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`mimeType`** | <code>string</code> | The mime type of the shared file.                                                                                                                                                                                                                                                                                          | 0.2.0 |
+| **`name`**     | <code>string</code> | The name of the shared file with or without extension.                                                                                                                                                                                                                                                                     | 0.2.0 |
+| **`uri`**      | <code>string</code> | The URI of the shared file. On **Android**, this will contain a content URI of the app that shared the file, or a file URI for an image that the plugin had to rotate. On **iOS**, this will contain a file URI or a base64 encoded data URL. On **Web**, this will contain cached file URLs that can be fetched directly. | 0.2.0 |
 
 </docgen-api>
 
@@ -961,11 +914,23 @@ The plugin can handle text, URLs, images, videos, and other files. Which content
 
 ### Why do I need a share extension on iOS?
 
-On iOS, it's not possible to receive shared content directly in the main app. Instead, a share extension handles the shared content and communicates it back to your main app via a URL scheme. The [Installation](#installation) section walks you through creating the share extension, setting up the URL scheme, and handling the URLs in your `SceneDelegate.swift` or `AppDelegate.swift`.
+On iOS, it's not possible to receive shared content directly in the main app. Instead, a share extension handles the shared content, stores it in the App Group and opens your main app with a URL scheme. The [Installation](#installation) section walks you through creating the share extension, setting up the URL scheme, and setting up the App Group.
 
 ### How do I read the files that were shared?
 
-Each shared file contains a `uri` property. On Android and iOS, this contains the file path or a base64 encoded data URL of the shared file, which you can load using `Capacitor.convertFileSrc(...)` and the Fetch API. On the web, the `uri` contains a cached file URL that can be fetched directly. See the [usage example](#listen-for-shared-content) above.
+Each shared file contains a `uri` property. On Android, this is a content URI or a file URI. On iOS, this is a file URI or a base64 encoded data URL. Load it with `Capacitor.convertFileSrc(...)` and the Fetch API. On the web, the `uri` contains a cached file URL that can be fetched directly. See the [usage example](#listen-for-shared-content) above.
+
+### How long are shared files kept?
+
+The plugin does not delete shared files. What happens to them depends on the platform:
+
+- **Android**: The `uri` points to the file in the app that shared it. Android gives your app access to it only for a limited time, so copy the file if you need it later. Only images that the plugin has to rotate are saved in the cache directory of your app, which the system may clear when storage is low.
+- **iOS**: The files are stored in the App Group of your app and stay there until your app deletes them.
+- **Web**: The files are stored in the Cache Storage of your app, which the browser may clear when storage is low.
+
+### Can I trust the content that was shared?
+
+No. The shared content comes from another app or website. Treat it like any other input from outside your app and check it before you use it, for example before you upload a file or show a text as HTML.
 
 ### Why does my app not appear in the share sheet on Android?
 
@@ -988,7 +953,7 @@ Yes, the plugin is framework-agnostic. It works in any Capacitor app regardless 
 
 ## Newsletter
 
-Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://cloud.capawesome.io/newsletter/).
+Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://capawesome.io/newsletter/).
 
 ## Changelog
 

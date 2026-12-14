@@ -44,7 +44,8 @@ The Contacts plugin is typically used whenever an app needs to work with the dev
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 8.x.x          | >=8.x.x           | Active support |
+| 9.x.x          | >=9.x.x           | Active support |
+| 8.x.x          | 8.x.x             | Deprecated     |
 | 7.x.x          | 7.x.x             | Deprecated     |
 
 ## Guides
@@ -68,16 +69,10 @@ npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
 **Attention**: Replace `<YOUR_LICENSE_KEY>` with your license key. See [License Keys](https://capawesome.io/docs/cloud/license-keys/) to learn how to get one.
 
 Next, you can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
-Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome-team/capacitor-contacts` plugin in my project.
+Install the `@capawesome-team/capacitor-contacts` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/contacts.md. The Capawesome npm registry is already set up. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -101,14 +96,6 @@ This API requires the following elements be added to your `AndroidManifest.xml` 
 ```
 
 `pickContacts(...)` requires the `READ_CONTACTS` permission below Android 17, because the contact picker grants access to the picked contact URI only, which does not expose any contact details. Pass the `property` option instead to let the user select a single phone number, email address or postal address, which never requires a permission. Apps that only need contact selection should use that option and omit `READ_CONTACTS`, as required by [Google Play's Contacts Permissions policy](https://support.google.com/googleplay/android-developer/answer/16926792).
-
-#### Proguard
-
-If you are using Proguard, you need to add the following rules to your `proguard-rules.pro` file:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
 
 ### iOS
 
@@ -228,6 +215,8 @@ const pickContacts = async () => {
   return contacts;
 };
 ```
+
+The method rejects with the `USER_CANCELED` error code (`ErrorCode.UserCanceled`) if the user cancels the picker.
 
 ### Retrieve contacts
 
@@ -517,6 +506,8 @@ Open a native modal to create a new device contact.
 This allows the user to update the contact information before saving it
 and does not require any permissions.
 
+Rejects with the `USER_CANCELED` error code if the user cancels the modal.
+
 Only available on Android and iOS.
 
 | Param         | Type                                                                                |
@@ -537,6 +528,8 @@ displayUpdateContactById(options: DisplayUpdateContactByIdOptions) => Promise<vo
 ```
 
 Open a native modal to update a contact.
+
+Rejects with the `USER_CANCELED` error code if the user cancels the modal.
 
 Only available on Android and iOS.
 
@@ -699,6 +692,8 @@ pickContact(options?: PickContactsOptions | undefined) => Promise<PickContactRes
 
 Open the contact picker to select a contact from the device.
 
+Rejects with the `USER_CANCELED` error code if the user cancels the picker.
+
 | Param         | Type                                                                |
 | ------------- | ------------------------------------------------------------------- |
 | **`options`** | <code><a href="#pickcontactsoptions">PickContactsOptions</a></code> |
@@ -721,6 +716,8 @@ Open the contact picker to select a contact from the device.
 On Android, reading the selected contact requires the `READ_CONTACTS` permission below
 Android 17. Set the `property` option to select a single contact property instead, which
 never requires a permission.
+
+Rejects with the `USER_CANCELED` error code if the user cancels the picker.
 
 | Param         | Type                                                                |
 | ------------- | ------------------------------------------------------------------- |
@@ -1041,9 +1038,9 @@ Only available on Android and iOS.
 
 #### PickContactsResult
 
-| Prop           | Type                   | Description                                         | Since |
-| -------------- | ---------------------- | --------------------------------------------------- | ----- |
-| **`contacts`** | <code>Contact[]</code> | The selected contacts. Empty if none were selected. | 7.0.0 |
+| Prop           | Type                   | Description                                                                        | Since |
+| -------------- | ---------------------- | ---------------------------------------------------------------------------------- | ----- |
+| **`contacts`** | <code>Contact[]</code> | The selected contacts. Empty if the user confirmed the picker without a selection. | 7.0.0 |
 
 
 #### PickContactsOptions
@@ -1232,7 +1229,7 @@ Yes, the plugin is framework-agnostic. It works in any Capacitor app regardless 
 
 ## Newsletter
 
-Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://cloud.capawesome.io/newsletter/).
+Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://capawesome.io/newsletter/).
 
 ## Changelog
 

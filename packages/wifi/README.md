@@ -36,7 +36,8 @@ The Wifi plugin is typically used whenever an app needs to interact with Wi-Fi n
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 8.x.x          | >=8.x.x           | Active support |
+| 9.x.x          | >=9.x.x           | Active support |
+| 8.x.x          | 8.x.x             | Deprecated     |
 | 7.x.x          | 7.x.x             | Deprecated     |
 
 ## Demo
@@ -59,16 +60,10 @@ npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
 **Attention**: Replace `<YOUR_LICENSE_KEY>` with your license key. See [License Keys](https://capawesome.io/docs/cloud/license-keys/) to learn how to get one.
 
 Next, you can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
-Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome-team/capacitor-wifi` plugin in my project.
+Install the `@capawesome-team/capacitor-wifi` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/wifi.md. The Capawesome npm registry is already set up. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -87,14 +82,6 @@ This API requires the following elements be added to your `AndroidManifest.xml` 
 ```xml
 <!-- Required if you want retrieve information about nearby Wi-Fi networks. -->
 <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-```
-
-#### Proguard
-
-If you are using Proguard, you need to add the following rules to your `proguard-rules.pro` file:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
 ```
 
 ### iOS
@@ -141,7 +128,7 @@ In `capacitor.config.json`:
 {
   "plugins": {
     "Wifi": {
-      "useWifiManager": undefined
+      "useWifiManager": true
     }
   }
 }
@@ -157,7 +144,7 @@ import { CapacitorConfig } from '@capacitor/cli';
 const config: CapacitorConfig = {
   plugins: {
     Wifi: {
-      useWifiManager: undefined,
+      useWifiManager: true,
     },
   },
 };
@@ -589,9 +576,9 @@ Remove all listeners for this plugin.
 
 #### GetSsidResult
 
-| Prop       | Type                | Description                                                                                                                                                                                                        | Since |
-| ---------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
-| **`ssid`** | <code>string</code> | The service set identifier (SSID) of the current network. On **iOS 14+**, the SSID can only be retrieved if the network was connected to using the plugin or if the app has permission to access precise location. | 6.0.0 |
+| Prop       | Type                | Description                                                                                                                                                                                                    | Since |
+| ---------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`ssid`** | <code>string</code> | The service set identifier (SSID) of the current network. On **iOS**, the SSID can only be retrieved if the network was connected to using the plugin or if the app has permission to access precise location. | 6.0.0 |
 
 
 #### IsEnabledResult
@@ -671,7 +658,7 @@ Remove all listeners for this plugin.
 
 ### Why is the SSID not returned on iOS?
 
-On iOS 14 and later, the SSID can only be retrieved if the network was connected to using the plugin or if the app has permission to access precise location. Make sure the `Access Wi-Fi Information` capability and the location privacy descriptions are set up as described in the [Installation](#installation) section, and request the location permission at runtime using `requestPermissions(...)`.
+On iOS, the SSID can only be retrieved if the network was connected to using the plugin or if the app has permission to access precise location. Make sure the `Access Wi-Fi Information` capability and the location privacy descriptions are set up as described in the [Installation](#installation) section, and request the location permission at runtime using `requestPermissions(...)`.
 
 ### What is the difference between `connect` and `addNetwork`?
 
@@ -702,7 +689,7 @@ Yes, the plugin is framework-agnostic. It works in any Capacitor app regardless 
 
 ## Newsletter
 
-Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://cloud.capawesome.io/newsletter/).
+Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://capawesome.io/newsletter/).
 
 ## Changelog
 

@@ -12,13 +12,13 @@
 
 ## 2. Scope and Definitions
 
-2.1. This EULA applies to all proprietary software artifacts that the Provider provides to the Customer under a paid relationship, including SDKs, libraries, tools, and binaries (collectively the **"Software"**).
+2.1. This EULA applies to all proprietary software artifacts that the Provider provides to the Customer under a contract with the Provider, including SDKs, libraries, tools, and binaries (collectively the **"Software"**). This also applies to Software provided during a free trial period under the GTC (**"Trial Period"**). The Software includes every copy of it, in whole or in part, including copies that the Customer has modified. Rights in the Customer's own changes remain with the Customer. They give the Customer no right to use the Software beyond this EULA.
 
 2.2. **"Order"** means the order, subscription, or product activation from which scope, term, fees, and product-specific terms are derived.
 
 ## 3. License Grant
 
-3.1. The Provider grants the Customer a non-exclusive, non-transferable right to use the Software. Scope, term, and authorised user base are determined by the applicable Order.
+3.1. The Provider grants the Customer a non-exclusive, non-transferable right to use the Software for the term of the Order or the Trial Period that includes the Software. Scope and authorised user base are determined by the applicable Order.
 
 3.2. **Patent licence**: The Provider additionally grants the Customer a non-exclusive, non-transferable, worldwide, royalty-free patent licence under those patent claims of the Provider that are necessary for the contractual use of the Software.
 
@@ -34,7 +34,7 @@
 
 5.1. The Customer shall not decompile, disassemble, or otherwise reverse-engineer the Software beyond the extent permitted by the mandatory exceptions under §§ 69d, 69e UrhG (German Copyright Act).
 
-5.2. The Customer shall not remove or alter copyright notices, trademarks, or other proprietary rights notices in the Software.
+5.2. In every copy of the Software in source code form, the Customer shall not remove or alter copyright notices, licence notices, trademarks, or other proprietary rights notices, including the `LICENSE` file.
 
 5.3. The Customer shall not circumvent or tamper with licence validation mechanisms of the Software.
 
@@ -42,17 +42,19 @@
 
 6.1. Access to new versions of the Software is determined by the applicable Order.
 
-6.2. Use of previously obtained versions shall remain permitted within the period defined in the Order.
+6.2. The Customer may use previously obtained versions until termination of the contract.
 
 ## 7. Post-Termination Effects
 
-7.1. Unless the Order provides otherwise, copies of the Software already embedded in distributed end-user applications may continue to be used after termination of the contract (**"Field Use"**).
+7.1. The rights granted in Sections 3 and 4.1 end upon termination of the contract. The contract ends in this sense when no Order and no Trial Period that includes the Software remains. A customer account that continues does not change this. Access to new versions of the Software and to the Capawesome distribution sources (e.g. package registry) ends at the same time. Section 7.3 remains unaffected.
 
-7.2. After termination of the contract, the Customer shall not be entitled to:
+7.2. Subject to Section 7.3, after termination of the contract the Customer shall not build or distribute any application or update that contains the Software. This also applies to new versions and new builds of existing applications and to live updates.
 
-- obtain new updates or versions of the Software,
-- embed the Software in new applications,
-- access the Capawesome distribution sources (e.g. package registry).
+7.3. Unless the Order provides otherwise, an application version that was available to the Customer's end users before termination of the contract may remain available and may continue to be used (**"Field Use"**). There is no Field Use where the contract consisted only of a Trial Period.
+
+7.4. The Customer shall delete all copies of the Software in its possession or control within 30 days after termination of the contract, including copies in its source code, build systems, caches and package mirrors. Section 7.2 applies from termination of the contract. Copies that remain in backups or version history shall not be used.
+
+7.5. The restrictions in Sections 4.2 and 5 continue to apply for as long as the Customer holds a copy of the Software.
 
 ## 8. Delivery and Incorporation
 
@@ -63,6 +65,8 @@
 8.3. The version delivered with the respective package shall govern the use of that specific software version. Subsequent online updates to this EULA shall take effect from the next package update.
 
 8.4. **Grandfathering**: Software copies obtained before this EULA came into effect shall continue to be governed by the licence terms delivered at the time of download.
+
+8.5. Section 7 of this version applies only where the Customer's contract with the Provider was concluded after this version came into effect, or where the Customer has expressly agreed to this version. It then applies to all Software that the Customer holds upon termination of the contract, regardless of which version of this EULA was delivered with it. Sections 8.3 and 8.4 do not apply in that respect. In all other cases, Section 7 of the EULA version last agreed with the Customer continues to apply.
 
 ## 9. Ownership of Capawesome Artifacts
 

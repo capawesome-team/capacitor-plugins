@@ -42,7 +42,8 @@ The Zeroconf plugin is typically used whenever an app needs to talk to another d
 
 | Plugin Version | Capacitor Version | Status         |
 | -------------- | ----------------- | -------------- |
-| 0.x.x          | >=8.x.x           | Active support |
+| 0.2.x          | >=9.x.x           | Active support |
+| 0.1.x          | 8.x.x             | Deprecated     |
 
 ## Testing
 
@@ -66,16 +67,10 @@ npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
 **Attention**: Replace `<YOUR_LICENSE_KEY>` with your license key. See [License Keys](https://capawesome.io/docs/cloud/license-keys/) to learn how to get one.
 
 Next, you can use our **AI-Assisted Setup** to install the plugin.
-Add the [Capawesome Skills](https://github.com/capawesome-team/skills) to your AI tool using the following command:
-
-```bash
-npx skills add capawesome-team/skills --skill capacitor-plugins
-```
-
-Then use the following prompt:
+Paste the following prompt into your AI tool:
 
 ```
-Use the `capacitor-plugins` skill from `capawesome-team/skills` to install the `@capawesome-team/capacitor-zeroconf` plugin in my project.
+Install the `@capawesome-team/capacitor-zeroconf` plugin in this project, following https://capawesome.io/docs/sdks/capacitor/zeroconf.md. The Capawesome npm registry is already set up. Use the plugin version that fits my Capacitor version. If you cannot run commands, read that page and give me the steps to do it myself.
 ```
 
 If you prefer **Manual Setup**, install the plugin by running the following commands and follow the platform-specific instructions below:
@@ -94,14 +89,6 @@ No permission is required today. The plugin already declares the permissions it 
 Starting with **Android 17 (API level 37)**, access to the local network is permission-gated. The required `ACCESS_LOCAL_NETWORK` permission is declared by the plugin automatically, so you only have to request it at runtime (see [Check and request permissions](#check-and-request-permissions)) once your app targets SDK 37 or newer. The permission exists on Android 16 (API level 36) and newer. On older versions, `checkPermissions()` and `requestPermissions()` always report `granted`.
 
 Alternatively, set `androidUsePicker` to `true` in `startDiscovery(...)`. The operating system then displays a service picker and delivers only the service that the user selected, **without requiring any permission at all**. This option requires Android 17 (API level 37) or newer and is ignored on iOS.
-
-#### Proguard
-
-If you are using Proguard, you need to add the following rules to your `proguard-rules.pro` file:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
 
 ### iOS
 
@@ -909,7 +896,7 @@ Yes, the plugin is framework-agnostic. It works in any Capacitor app regardless 
 
 ## Newsletter
 
-Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://cloud.capawesome.io/newsletter/).
+Stay up to date with the latest news and updates about the Capawesome, Capacitor, and Ionic ecosystem by subscribing to our [Capawesome Newsletter](https://capawesome.io/newsletter/).
 
 ## Changelog
 

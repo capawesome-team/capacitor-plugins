@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.6.0
+
+### Minor Changes
+
+- [`c786898b143c8012379ca20b5ddb05ccd3588d3e`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/c786898b143c8012379ca20b5ddb05ccd3588d3e) ([#843](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/843)): fix(web)!: resolve `isAvailable()` with `false` instead of rejecting (see `BREAKING.md`)
+
+- [`414b492d83653d3fd614f9f66735f610b866edf5`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/414b492d83653d3fd614f9f66735f610b866edf5) ([#738](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/738)): feat!: update to Capacitor 9 (see `BREAKING.md`)
+
+- [`343f40809430287662be4dbfa6c0a5fce0214e0d`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/343f40809430287662be4dbfa6c0a5fce0214e0d) ([#761](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/761)): feat(android)!: update the default of the `androidxBiometricVersion` variable to `1.4.0` (see `BREAKING.md`)
+
+### Patch Changes
+
+- [`109a2d2948eddf567d01472bf8cb84e83c16eff7`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/109a2d2948eddf567d01472bf8cb84e83c16eff7) ([#730](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/730)): refactor(android): ship the ProGuard rules with the plugin
+
+- [`75d18fbc4d22f63bdc4c61c15dc561c7e8766cbe`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/75d18fbc4d22f63bdc4c61c15dc561c7e8766cbe) ([#772](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/772)): refactor: change the message of the `UNAVAILABLE` error to "This method is not available on this device."
+
+- [`ca18560f2eef00febb0d2fcadf5542e0df4d8988`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/ca18560f2eef00febb0d2fcadf5542e0df4d8988) ([#777](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/777)): refactor: change the message of the `UNIMPLEMENTED` error to "This method is not implemented on this platform."
+
+- [`109a2d2948eddf567d01472bf8cb84e83c16eff7`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/109a2d2948eddf567d01472bf8cb84e83c16eff7) ([#730](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/730)): chore: update the `LICENSE` file
+
 ## 0.5.6
 
 ### Patch Changes
