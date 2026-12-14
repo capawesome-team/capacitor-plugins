@@ -32,7 +32,7 @@
     "affected:build": "turbo run build --affected",
     "affected:version": "turbo run version --since=affected",
     "changeset": "changeset",
-    "changeset:version": "changeset version && npm run version",
+    "changeset:version": "changeset version && npm run version && npm install --package-lock-only",
     "release": "npm run build && changeset publish",
     "release:preview": "pkg-pr-new publish './packages/*'",
     "postinstall": "patch-package",
