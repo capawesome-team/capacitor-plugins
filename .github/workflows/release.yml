@@ -8,13 +8,14 @@ on:
       - .changeset/**
   workflow_dispatch:
     inputs:
-      job:
-        description: Job to run
+      target:
+        description: Publish to
         type: choice
         options:
-          - release
-          - publish-live-update-maven-central
-        default: release
+          - all
+          - npm
+          - maven-central
+        default: all
 
 concurrency: ${{ github.workflow }}-${{ github.ref }}
 
@@ -32,7 +33,7 @@ jobs:
   release:
     name: Release
     runs-on: ubuntu-latest
-    if: github.repository == 'capawesome-team/capacitor-plugins' && inputs.job != 'publish-live-update-maven-central'
+    if: github.repository == 'capawesome-team/capacitor-plugins' && inputs.target != 'maven-central'
     outputs:
       published-packages: ${{ steps.changesets.outputs['published-packages'] }}
     steps:
@@ -68,7 +69,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: release
     # A release job that fails after it published the plugin must not skip this job.
-    if: ${{ !cancelled() && (inputs.job == 'publish-live-update-maven-central' || contains(needs.release.outputs.published-packages, '"@capawesome/capacitor-live-update"')) }}
+    if: ${{ !cancelled() && (inputs.target == 'maven-central' || (inputs.target != 'npm' && contains(needs.release.outputs.published-packages, '"@capawesome/capacitor-live-update"'))) }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
