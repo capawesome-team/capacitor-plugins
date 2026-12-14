@@ -95,31 +95,35 @@ npx cap sync
 #### Channel
 
 If you are using [Versioned Channels](https://capawesome.io/docs/cloud/live-updates/channels/#versioned-channels), you can set a default channel directly in your native project by adding a string resource.
-This allows you to tie the channel to the version code at build time.
+This allows you to tie the channel to the version name at build time.
 
-Add the following to your app's `build.gradle` file:
+Add the following to your app's `build.gradle` file, below the `versionName` line:
 
 ```groovy
 android {
     defaultConfig {
-        resValue "string", "capawesome_live_update_default_channel", "production-" + defaultConfig.versionCode
+        resValue "string", "capawesome_live_update_default_channel", "production-" + defaultConfig.versionName
     }
 }
 ```
+
+A channel name may only contain letters, numbers, dots, hyphens and underscores, so use plain version names such as `1.2.3`.
 
 ### iOS
 
 #### Channel
 
 If you are using [Versioned Channels](https://capawesome.io/docs/cloud/live-updates/channels/#versioned-channels), you can set a default channel directly in your native project by adding a key to your `Info.plist` file.
-This allows you to tie the channel to the build version at build time.
+This allows you to tie the channel to the version name at build time.
 
 Add the following to your `Info.plist` file:
 
 ```xml
 <key>CapawesomeLiveUpdateDefaultChannel</key>
-<string>production-$(CURRENT_PROJECT_VERSION)</string>
+<string>production-$(MARKETING_VERSION)</string>
 ```
+
+A channel name may only contain letters, numbers, dots, hyphens and underscores, so use plain version names such as `1.2.3`.
 
 #### Swift Package Manager
 
@@ -265,7 +269,7 @@ import { ErrorCode, LiveUpdate } from '@capawesome/capacitor-live-update';
 const sync = async () => {
   try {
     const result = await LiveUpdate.sync({
-      channel: 'production-5',
+      channel: 'production-1.2.3',
     });
     return result.nextBundleId;
   } catch (error) {
@@ -314,7 +318,7 @@ const fetchLatestBundle = async () => {
 const isNewBundleAvailable = async () => {
   try {
     const { bundleId: latestBundleId } = await LiveUpdate.fetchLatestBundle({
-      channel: 'production-5',
+      channel: 'production-1.2.3',
     });
     if (!latestBundleId) {
       return false;
@@ -343,7 +347,7 @@ import { ErrorCode, LiveUpdate } from '@capawesome/capacitor-live-update';
 const downloadLatestBundle = async () => {
   try {
     const result = await LiveUpdate.downloadLatestBundle({
-      channel: 'production-5',
+      channel: 'production-1.2.3',
     });
     if (result.bundleId) {
       await LiveUpdate.setNextBundle({ bundleId: result.bundleId });
@@ -421,7 +425,7 @@ Set the channel to use for updates, read the currently resolved channel, and fet
 import { LiveUpdate } from '@capawesome/capacitor-live-update';
 
 const setChannel = async () => {
-  await LiveUpdate.setChannel({ channel: 'production-5' });
+  await LiveUpdate.setChannel({ channel: 'production-1.2.3' });
 };
 
 const getChannel = async () => {
