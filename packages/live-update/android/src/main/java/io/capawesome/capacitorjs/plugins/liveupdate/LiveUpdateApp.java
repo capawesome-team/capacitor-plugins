@@ -17,7 +17,7 @@ import io.capawesome.capacitorjs.plugins.liveupdate.classes.CustomException;
 import io.capawesome.capacitorjs.plugins.liveupdate.classes.CustomExceptions;
 import io.capawesome.capacitorjs.plugins.liveupdate.classes.Manifest;
 import io.capawesome.capacitorjs.plugins.liveupdate.classes.ManifestItem;
-import io.capawesome.capacitorjs.plugins.liveupdate.classes.SignatureFailure;
+import io.capawesome.capacitorjs.plugins.liveupdate.classes.SignatureVerificationFailure;
 import io.capawesome.capacitorjs.plugins.liveupdate.classes.UpdateFailure;
 import io.capawesome.capacitorjs.plugins.liveupdate.classes.UrlTemplate;
 import io.capawesome.capacitorjs.plugins.liveupdate.classes.api.CreateCheckRequest;
@@ -1327,7 +1327,7 @@ public class LiveUpdateApp {
             callback.success(new DownloadLatestBundleResult(bundle));
             return;
         }
-        if (isSignatureFailureRecorded(latestBundleId)) {
+        if (isSignatureVerificationFailureRecorded(latestBundleId)) {
             Logger.warn(
                 LiveUpdatePlugin.TAG,
                 "Bundle failed the signature verification with this public key before and will not be downloaded."
@@ -1350,7 +1350,7 @@ public class LiveUpdateApp {
                         bundle.getUrlTemplate() != null &&
                         LiveUpdatePlugin.ERROR_SIGNATURE_VERIFICATION_FAILED.equals(exception.getMessage())
                     ) {
-                        recordSignatureFailure(latestBundleId);
+                        recordSignatureVerificationFailure(latestBundleId);
                     }
                     callback.error(exception);
                 }
@@ -1413,8 +1413,8 @@ public class LiveUpdateApp {
         return waitEndsAt != null && SystemClock.elapsedRealtime() < waitEndsAt;
     }
 
-    private boolean isSignatureFailureRecorded(@NonNull String bundleId) {
-        SignatureFailure failure = preferences.getSignatureFailure();
+    private boolean isSignatureVerificationFailureRecorded(@NonNull String bundleId) {
+        SignatureVerificationFailure failure = preferences.getSignatureVerificationFailure();
         return failure != null && bundleId.equals(failure.getBundleId()) && Objects.equals(failure.getPublicKey(), config.getPublicKey());
     }
 
@@ -1503,8 +1503,10 @@ public class LiveUpdateApp {
         }
     }
 
-    private void recordSignatureFailure(@NonNull String bundleId) {
-        preferences.trySetSignatureFailure(new SignatureFailure().setBundleId(bundleId).setPublicKey(config.getPublicKey()));
+    private void recordSignatureVerificationFailure(@NonNull String bundleId) {
+        preferences.trySetSignatureVerificationFailure(
+            new SignatureVerificationFailure().setBundleId(bundleId).setPublicKey(config.getPublicKey())
+        );
     }
 
     /**

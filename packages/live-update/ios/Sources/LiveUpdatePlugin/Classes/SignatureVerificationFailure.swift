@@ -1,7 +1,7 @@
 import Foundation
 
 /// A bundle that failed the signature verification, with the public key it was verified with.
-struct SignatureFailure: Codable, Equatable {
+struct SignatureVerificationFailure: Codable, Equatable {
     let bundleId: String
     let publicKey: String
 }

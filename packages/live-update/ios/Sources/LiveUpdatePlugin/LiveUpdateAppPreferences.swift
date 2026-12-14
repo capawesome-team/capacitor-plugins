@@ -51,8 +51,8 @@ class LiveUpdateAppPreferences {
         return getRecord().previousBundleId
     }
 
-    func getSignatureFailure() -> SignatureFailure? {
-        return getRecord().signatureFailure
+    func getSignatureVerificationFailure() -> SignatureVerificationFailure? {
+        return getRecord().signatureVerificationFailure
     }
 
     /// Removes the pending failure only if it is still the given one. A failure that was recorded since then is kept.
@@ -100,9 +100,9 @@ class LiveUpdateAppPreferences {
         }
     }
 
-    func trySetSignatureFailure(_ failure: SignatureFailure) {
+    func trySetSignatureVerificationFailure(_ failure: SignatureVerificationFailure) {
         updateRecord { record in
-            record.signatureFailure = failure
+            record.signatureVerificationFailure = failure
         }
     }
 
@@ -146,7 +146,7 @@ class LiveUpdateAppPreferences {
         var nativeVersion: String?
         var pendingFailure: UpdateFailure?
         var previousBundleId: String?
-        var signatureFailure: SignatureFailure?
+        var signatureVerificationFailure: SignatureVerificationFailure?
         var version = Record.currentVersion
 
         init() {}
@@ -159,7 +159,7 @@ class LiveUpdateAppPreferences {
             nativeVersion = try? container.decodeIfPresent(String.self, forKey: .nativeVersion)
             pendingFailure = try? container.decodeIfPresent(UpdateFailure.self, forKey: .pendingFailure)
             previousBundleId = try? container.decodeIfPresent(String.self, forKey: .previousBundleId)
-            signatureFailure = try? container.decodeIfPresent(SignatureFailure.self, forKey: .signatureFailure)
+            signatureVerificationFailure = try? container.decodeIfPresent(SignatureVerificationFailure.self, forKey: .signatureVerificationFailure)
             version = try container.decode(Int.self, forKey: .version)
         }
     }

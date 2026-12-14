@@ -42,15 +42,15 @@ class LiveUpdateAppPreferencesTests: XCTestCase {
         XCTAssertNil(preferences.getBundleId())
     }
 
-    func testTrySetSignatureFailureReplacesFailureAndKeepsOtherFieldsOfRecordWithoutIt() {
+    func testTrySetSignatureVerificationFailureReplacesFailureAndKeepsOtherFieldsOfRecordWithoutIt() {
         let key = "capawesome_capacitor_live_update_apps_\(appId)"
         let recordOfVersion900 = #"{"version":1,"blockedBundleIds":["bundle-0"],"bundleId":"bundle-1","pendingFailure":{"appId":"\#(appId)","bundleId":"bundle-2","reason":"readiness_timed_out"},"previousBundleId":"bundle-2"}"#
         userDefaults.set(Data(recordOfVersion900.utf8), forKey: key)
-        XCTAssertNil(preferences.getSignatureFailure())
+        XCTAssertNil(preferences.getSignatureVerificationFailure())
 
-        preferences.trySetSignatureFailure(SignatureFailure(bundleId: "bundle-3", publicKey: "key-1"))
-        preferences.trySetSignatureFailure(SignatureFailure(bundleId: "bundle-4", publicKey: "key-2"))
-        XCTAssertEqual(preferences.getSignatureFailure(), SignatureFailure(bundleId: "bundle-4", publicKey: "key-2"))
+        preferences.trySetSignatureVerificationFailure(SignatureVerificationFailure(bundleId: "bundle-3", publicKey: "key-1"))
+        preferences.trySetSignatureVerificationFailure(SignatureVerificationFailure(bundleId: "bundle-4", publicKey: "key-2"))
+        XCTAssertEqual(preferences.getSignatureVerificationFailure(), SignatureVerificationFailure(bundleId: "bundle-4", publicKey: "key-2"))
         XCTAssertEqual(preferences.getBlockedBundleIds(), ["bundle-0"])
         XCTAssertEqual(preferences.getBundleId(), "bundle-1")
         XCTAssertEqual(preferences.getPendingFailure(), UpdateFailure(appId: appId, bundleId: "bundle-2", reason: .readinessTimedOut))

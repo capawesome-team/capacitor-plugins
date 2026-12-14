@@ -6,7 +6,7 @@ import android.content.SharedPreferences;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import com.getcapacitor.Logger;
-import io.capawesome.capacitorjs.plugins.liveupdate.classes.SignatureFailure;
+import io.capawesome.capacitorjs.plugins.liveupdate.classes.SignatureVerificationFailure;
 import io.capawesome.capacitorjs.plugins.liveupdate.classes.UpdateFailure;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,7 +31,7 @@ class LiveUpdateAppPreferences {
     private final String nativeVersionKey = "nativeVersion"; // NEVER CHANGE
     private final String pendingFailureKey = "pendingFailure"; // NEVER CHANGE
     private final String previousBundleIdKey = "previousBundleId"; // NEVER CHANGE
-    private final String signatureFailureKey = "signatureFailure"; // NEVER CHANGE
+    private final String signatureVerificationFailureKey = "signatureVerificationFailure"; // NEVER CHANGE
     private final int version = 1;
     private final String versionKey = "version"; // NEVER CHANGE
 
@@ -103,8 +103,8 @@ class LiveUpdateAppPreferences {
     }
 
     @Nullable
-    SignatureFailure getSignatureFailure() {
-        return SignatureFailure.parse(getRecord().optJSONObject(signatureFailureKey));
+    SignatureVerificationFailure getSignatureVerificationFailure() {
+        return SignatureVerificationFailure.parse(getRecord().optJSONObject(signatureVerificationFailureKey));
     }
 
     /**
@@ -156,9 +156,9 @@ class LiveUpdateAppPreferences {
         }
     }
 
-    void trySetSignatureFailure(@NonNull SignatureFailure failure) {
+    void trySetSignatureVerificationFailure(@NonNull SignatureVerificationFailure failure) {
         try {
-            trySetField(signatureFailureKey, failure.toJSONObject());
+            trySetField(signatureVerificationFailureKey, failure.toJSONObject());
         } catch (JSONException exception) {
             Logger.warn(LiveUpdatePlugin.TAG, "Failed to record the failed signature verification: " + exception.getMessage());
         }

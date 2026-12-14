@@ -11,7 +11,7 @@ import org.json.JSONObject;
  * A bundle that failed the signature verification, with the public key it was verified with.
  * The values are set one by one so that every call names the field it sets.
  */
-public class SignatureFailure {
+public class SignatureVerificationFailure {
 
     @Nullable
     private String bundleId;
@@ -33,11 +33,11 @@ public class SignatureFailure {
      * @return The failure, or `null` if the JSON is not a readable failure.
      */
     @Nullable
-    public static SignatureFailure parse(@Nullable JSONObject json) {
+    public static SignatureVerificationFailure parse(@Nullable JSONObject json) {
         if (json == null) {
             return null;
         }
-        SignatureFailure failure = new SignatureFailure()
+        SignatureVerificationFailure failure = new SignatureVerificationFailure()
             .setBundleId(getNonEmptyString(json, "bundleId"))
             .setPublicKey(getNonEmptyString(json, "publicKey"));
         if (failure.bundleId == null || failure.publicKey == null) {
@@ -47,13 +47,13 @@ public class SignatureFailure {
     }
 
     @NonNull
-    public SignatureFailure setBundleId(@Nullable String bundleId) {
+    public SignatureVerificationFailure setBundleId(@Nullable String bundleId) {
         this.bundleId = bundleId;
         return this;
     }
 
     @NonNull
-    public SignatureFailure setPublicKey(@Nullable String publicKey) {
+    public SignatureVerificationFailure setPublicKey(@Nullable String publicKey) {
         this.publicKey = publicKey;
         return this;
     }

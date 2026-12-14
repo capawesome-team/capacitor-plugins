@@ -798,7 +798,7 @@ public final class LiveUpdateApp {
             }
             return DownloadLatestBundleResult(bundle: bundle)
         }
-        if isSignatureFailureRecorded(bundleId: bundle.id) {
+        if isSignatureVerificationFailureRecorded(bundleId: bundle.id) {
             CAPLog.print(
                 "[", LiveUpdatePlugin.tag, "] ",
                 "Bundle failed the signature verification with this public key before and will not be downloaded."
@@ -810,7 +810,7 @@ public final class LiveUpdateApp {
         } catch {
             // Only a bundle with a URL template is checked against its checksum before its signature. So only then the bytes cannot be the cause.
             if bundle.urlTemplate != nil, case CustomError.signatureVerificationFailed = error {
-                recordSignatureFailure(bundleId: bundle.id)
+                recordSignatureVerificationFailure(bundleId: bundle.id)
             }
             throw error
         }
@@ -840,8 +840,8 @@ public final class LiveUpdateApp {
         return now >= checkWait.start && now < checkWait.end
     }
 
-    private func isSignatureFailureRecorded(bundleId: String) -> Bool {
-        guard let failure = preferences.getSignatureFailure() else {
+    private func isSignatureVerificationFailureRecorded(bundleId: String) -> Bool {
+        guard let failure = preferences.getSignatureVerificationFailure() else {
             return false
         }
         return failure.bundleId == bundleId && failure.publicKey == config.publicKey
@@ -947,11 +947,11 @@ public final class LiveUpdateApp {
         return checkResponse
     }
 
-    private func recordSignatureFailure(bundleId: String) {
+    private func recordSignatureVerificationFailure(bundleId: String) {
         guard let publicKey = config.publicKey else {
             return
         }
-        preferences.trySetSignatureFailure(SignatureFailure(bundleId: bundleId, publicKey: publicKey))
+        preferences.trySetSignatureVerificationFailure(SignatureVerificationFailure(bundleId: bundleId, publicKey: publicKey))
     }
 
     private func requireAppId() throws -> String {
