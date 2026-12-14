@@ -493,6 +493,31 @@ public final class LiveUpdateApp {
         }
     }
 
+    private func createPublicKeyFromString(_ value: String) throws -> SecKey {
+        let publicKeyAsBase64 = value
+            .replacingOccurrences(of: "-----BEGIN PUBLIC KEY-----", with: "")
+            .replacingOccurrences(of: "-----END PUBLIC KEY-----", with: "")
+            .replacingOccurrences(of: "\n", with: "")
+        guard let publicKeyData = Data(base64Encoded: publicKeyAsBase64) else {
+            CAPLog.print("[", LiveUpdatePlugin.tag, "] ", "Failed to decode public key.")
+            throw CustomError.publicKeyInvalid
+        }
+        let publicKeyAttributes: [CFString: Any] = [
+            kSecAttrKeyType: kSecAttrKeyTypeRSA,
+            kSecAttrKeyClass: kSecAttrKeyClassPublic,
+            kSecAttrKeySizeInBits: 2048,
+            kSecReturnPersistentRef: true
+        ]
+        var secKeyCreateWithDataError: Unmanaged<CFError>?
+        guard let publicKey = SecKeyCreateWithData(publicKeyData as CFData, publicKeyAttributes as CFDictionary, &secKeyCreateWithDataError) else {
+            if let error = secKeyCreateWithDataError?.takeRetainedValue() {
+                CAPLog.print("[", LiveUpdatePlugin.tag, "] ", "Failed to create public key with error: \(error)")
+            }
+            throw CustomError.publicKeyInvalid
+        }
+        return publicKey
+    }
+
     private func createTemporaryDownloadDirectory() throws -> URL {
         let temporaryDirectory = buildDownloadsDirectoryUrl().appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: temporaryDirectory, withIntermediateDirectories: true, attributes: nil)
@@ -532,6 +557,7 @@ public final class LiveUpdateApp {
     /// Records a failed download as the pending failure of the app, so that the next check reports it.
     private func downloadBundleAndRecordFailure(_ options: DownloadBundleOptions) async throws {
         do {
+            try verifySignatureCanBeChecked(options)
             if options.getArtifactType() == .manifest {
                 try await downloadBundleOfTypeManifest(options)
             } else {
@@ -772,7 +798,22 @@ public final class LiveUpdateApp {
             }
             return DownloadLatestBundleResult(bundle: bundle)
         }
-        try await downloadBundleOnce(bundle)
+        if isSignatureVerificationFailureRecorded(bundleId: bundle.id) {
+            CAPLog.print(
+                "[", LiveUpdatePlugin.tag, "] ",
+                "Bundle failed the signature verification with this public key before and will not be downloaded."
+            )
+            throw CustomError.signatureVerificationFailed
+        }
+        do {
+            try await downloadBundleOnce(bundle)
+        } catch {
+            // Only a bundle with a URL template is checked against its checksum before its signature. So only then the bytes cannot be the cause.
+            if bundle.urlTemplate != nil, case CustomError.signatureVerificationFailed = error {
+                recordSignatureVerificationFailure(bundleId: bundle.id)
+            }
+            throw error
+        }
         return DownloadLatestBundleResult(bundle: bundle)
     }
 
@@ -799,28 +840,15 @@ public final class LiveUpdateApp {
         return now >= checkWait.start && now < checkWait.end
     }
 
+    private func isSignatureVerificationFailureRecorded(bundleId: String) -> Bool {
+        guard let failure = preferences.getSignatureVerificationFailure() else {
+            return false
+        }
+        return failure.bundleId == bundleId && failure.publicKey == config.publicKey
+    }
+
     private func isSignatureValid(url: URL, signature: String, publicKey: String) throws -> Bool {
-        let publicKeyAsBase64 = publicKey
-            .replacingOccurrences(of: "-----BEGIN PUBLIC KEY-----", with: "")
-            .replacingOccurrences(of: "-----END PUBLIC KEY-----", with: "")
-            .replacingOccurrences(of: "\n", with: "")
-        guard let publicKeyData = Data(base64Encoded: publicKeyAsBase64) else {
-            CAPLog.print("[", LiveUpdatePlugin.tag, "] ", "Failed to decode public key.")
-            return false
-        }
-        let publicKeyAttributes: [CFString: Any] = [
-            kSecAttrKeyType: kSecAttrKeyTypeRSA,
-            kSecAttrKeyClass: kSecAttrKeyClassPublic,
-            kSecAttrKeySizeInBits: 2048,
-            kSecReturnPersistentRef: true
-        ]
-        var secKeyCreateWithDataError: Unmanaged<CFError>?
-        guard let publicKey = SecKeyCreateWithData(publicKeyData as CFData, publicKeyAttributes as CFDictionary, &secKeyCreateWithDataError) else {
-            if let error = secKeyCreateWithDataError?.takeRetainedValue() {
-                CAPLog.print("[", LiveUpdatePlugin.tag, "] ", "Failed to create public key with error: \(error)")
-            }
-            return false
-        }
+        let publicKey = try createPublicKeyFromString(publicKey)
         guard let signatureData = Data(base64Encoded: signature) else {
             CAPLog.print("[", LiveUpdatePlugin.tag, "] ", "Failed to decode signature.")
             return false
@@ -917,6 +945,13 @@ public final class LiveUpdateApp {
             logNoUpdateReason(checkResponse, statusCode: httpResponse.statusCode)
         }
         return checkResponse
+    }
+
+    private func recordSignatureVerificationFailure(bundleId: String) {
+        guard let publicKey = config.publicKey else {
+            return
+        }
+        preferences.trySetSignatureVerificationFailure(SignatureVerificationFailure(bundleId: bundleId, publicKey: publicKey))
     }
 
     private func requireAppId() throws -> String {
@@ -1064,6 +1099,17 @@ public final class LiveUpdateApp {
         if !verified {
             throw CustomError.signatureVerificationFailed
         }
+    }
+
+    private func verifySignatureCanBeChecked(_ options: DownloadBundleOptions) throws {
+        guard let publicKey = config.publicKey else {
+            return
+        }
+        // Without a URL template, the signature can still come with the response of the download.
+        if options.urlTemplate != nil && options.getSignature() == nil {
+            throw CustomError.signatureMissing
+        }
+        _ = try createPublicKeyFromString(publicKey)
     }
 }
 

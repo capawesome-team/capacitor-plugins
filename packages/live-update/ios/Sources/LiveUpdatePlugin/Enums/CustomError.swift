@@ -17,6 +17,7 @@ public enum CustomError: Error {
     case customIdMissing
     case manifestInvalid
     case pluginNotInitialized
+    case publicKeyInvalid
     case requestFailed(message: String)
     case signatureMissing
     case signatureVerificationFailed
@@ -76,6 +77,8 @@ extension CustomError: LocalizedError {
             return NSLocalizedString("The bundle manifest could not be read.", comment: "manifestInvalid")
         case .pluginNotInitialized:
             return NSLocalizedString("Plugin is not initialized.", comment: "pluginNotInitialized")
+        case .publicKeyInvalid:
+            return NSLocalizedString("Invalid public key.", comment: "publicKeyInvalid")
         case .requestFailed(let message):
             return message
         case .signatureMissing:

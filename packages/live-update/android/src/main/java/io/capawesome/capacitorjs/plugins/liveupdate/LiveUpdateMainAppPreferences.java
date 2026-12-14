@@ -13,6 +13,7 @@ import java.util.List;
 
 /**
  * The state of the main web app. Its bundle is the server path that Capacitor loads at the next start.
+ * Its signature failure is in the record of the base class, because older versions did not store one.
  * The other values stay in the keys and formats of {@link LiveUpdatePreferences}.
  */
 class LiveUpdateMainAppPreferences extends LiveUpdateAppPreferences {
@@ -27,7 +28,7 @@ class LiveUpdateMainAppPreferences extends LiveUpdateAppPreferences {
     private final LiveUpdatePreferences pluginPreferences;
 
     LiveUpdateMainAppPreferences(@NonNull Context context, @NonNull File bundlesDirectory) {
-        // The record of the base class is never written, because every function that uses it is overridden or never called.
+        // The record of the base class holds only the signature failure, because every other function that uses it is overridden or never called.
         super(context.getSharedPreferences(SHARED_PREFERENCES_NAME, Context.MODE_PRIVATE), "main");
         this.bundlesDirectory = bundlesDirectory;
         this.context = context;

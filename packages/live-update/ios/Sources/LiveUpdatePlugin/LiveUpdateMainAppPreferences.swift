@@ -2,6 +2,7 @@ import Foundation
 import Capacitor
 
 /// The state of the main web app in the keys that older versions used.
+/// Its signature failure is in the record of the base class, because older versions did not store one.
 /// Its bundle is the setting from which Capacitor loads the web app at a cold start.
 final class LiveUpdateMainAppPreferences: LiveUpdateAppPreferences {
     private let bundlesDirectoryUrl: URL

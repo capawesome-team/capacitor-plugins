@@ -3,6 +3,8 @@
 The following test cases should be covered when testing the plugin:
 
 - [ ] Verify that the live update fails when the wrong public key is used.
+- [ ] Verify that after a signature verification failure of a bundle with a URL template, the next `sync()` with the same public key rejects with "Signature verification failed." without a download and without a new failure report, that another public key downloads the bundle again, and that a new bundle is downloaded.
+- [ ] Verify that with a `publicKey`, a bundle with a URL template and without a signature fails with "Bundle does not contain a signature.", and a public key that cannot be read fails with "Invalid public key.", both before the download.
 - [ ] Verify that the live update fails when the checksum of the downloaded file does not match the expected checksum.
 - [ ] Verify that a rollback is performed when the `ready()` method is not called within the `readyTimeout` period.
 - [ ] Verify that no rollback is performed when the `ready()` method is called within the `readyTimeout` period.
@@ -38,6 +40,7 @@ The Electron platform has its own engine, its own storage and its own rollback a
 - [ ] Verify that a rollback is performed when `ready()` is not called within the `readyTimeout` period, in the same session and at the next start.
 - [ ] Verify that rolled back bundles are blocked from being applied again if `autoBlockRolledBackBundles` is set to true.
 - [ ] Verify that the live update fails when the wrong public key is used.
+- [ ] Verify that after a signature verification failure of a bundle with a URL template, the next `sync()` with the same public key rejects with "Signature verification failed." without a download and without a new failure report, that another public key downloads the bundle again, and that a new bundle is downloaded.
 - [ ] Verify that a signed bundle installs with a `publicKey` that is written in one line.
 - [ ] Verify that a rollback and a failed download are reported with the next update check.
 - [ ] Verify that `sync()` and `fetchLatestBundle()` resolve with no update when the server answers the update check with status 429 or 503, and that no further check is made while the wait lasts.

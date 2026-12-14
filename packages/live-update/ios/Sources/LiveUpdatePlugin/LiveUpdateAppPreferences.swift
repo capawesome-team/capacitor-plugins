@@ -51,6 +51,10 @@ class LiveUpdateAppPreferences {
         return getRecord().previousBundleId
     }
 
+    func getSignatureVerificationFailure() -> SignatureVerificationFailure? {
+        return getRecord().signatureVerificationFailure
+    }
+
     /// Removes the pending failure only if it is still the given one. A failure that was recorded since then is kept.
     func removeReportedFailure(_ failure: UpdateFailure) {
         updateRecord { record in
@@ -96,6 +100,12 @@ class LiveUpdateAppPreferences {
         }
     }
 
+    func trySetSignatureVerificationFailure(_ failure: SignatureVerificationFailure) {
+        updateRecord { record in
+            record.signatureVerificationFailure = failure
+        }
+    }
+
     /// - Returns: An empty record if none is stored or the stored one cannot be read.
     private func getRecord() -> Record {
         guard let data = userDefaults.data(forKey: key),
@@ -136,6 +146,7 @@ class LiveUpdateAppPreferences {
         var nativeVersion: String?
         var pendingFailure: UpdateFailure?
         var previousBundleId: String?
+        var signatureVerificationFailure: SignatureVerificationFailure?
         var version = Record.currentVersion
 
         init() {}
@@ -148,6 +159,7 @@ class LiveUpdateAppPreferences {
             nativeVersion = try? container.decodeIfPresent(String.self, forKey: .nativeVersion)
             pendingFailure = try? container.decodeIfPresent(UpdateFailure.self, forKey: .pendingFailure)
             previousBundleId = try? container.decodeIfPresent(String.self, forKey: .previousBundleId)
+            signatureVerificationFailure = try? container.decodeIfPresent(SignatureVerificationFailure.self, forKey: .signatureVerificationFailure)
             version = try container.decode(Int.self, forKey: .version)
         }
     }

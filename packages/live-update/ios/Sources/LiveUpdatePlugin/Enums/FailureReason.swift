@@ -16,7 +16,7 @@ enum FailureReason: String, Codable {
             self = .checksumMismatched
         case CustomError.requestFailed:
             self = .downloadFailed
-        case CustomError.signatureMissing, CustomError.signatureVerificationFailed:
+        case CustomError.publicKeyInvalid, CustomError.signatureMissing, CustomError.signatureVerificationFailed:
             self = .signatureVerificationFailed
         default:
             return nil
