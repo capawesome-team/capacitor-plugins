@@ -1,5 +1,13 @@
 # @capawesome/capacitor-in-app-browser
 
+## 0.3.0
+
+### Minor Changes
+
+- [`11a308bc790a031376a20648f9872108c6a86ae3`](https://github.com/capawesome-team/capacitor-plugins/commit/11a308bc790a031376a20648f9872108c6a86ae3) ([#1268](https://github.com/capawesome-team/capacitor-plugins/pull/1268)): feat!: update to Capacitor 9 (see `BREAKING.md`)
+
+- [`3c3364b2f62aaa7783525b9b74ac82ab8dfc9a0f`](https://github.com/capawesome-team/capacitor-plugins/commit/3c3364b2f62aaa7783525b9b74ac82ab8dfc9a0f) ([#1319](https://github.com/capawesome-team/capacitor-plugins/pull/1319)): refactor!: rename the options of `openInSystemBrowser(...)` and `openInWebView(...)` and remove the `android` and `ios` objects (see `BREAKING.md`)
+
 ## 0.2.3
 
 ### Patch Changes

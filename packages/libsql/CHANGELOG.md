@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.3.0
+
+### Minor Changes
+
+- [`d40e664647a4ae6acbe48af8cb83c5fbd2001082`](https://github.com/capawesome-team/capacitor-plugins/commit/d40e664647a4ae6acbe48af8cb83c5fbd2001082) ([#1283](https://github.com/capawesome-team/capacitor-plugins/pull/1283)): refactor(android)!: no longer read the Gradle version variables of the native SDKs (see `BREAKING.md`)
+
+- [`11a308bc790a031376a20648f9872108c6a86ae3`](https://github.com/capawesome-team/capacitor-plugins/commit/11a308bc790a031376a20648f9872108c6a86ae3) ([#1268](https://github.com/capawesome-team/capacitor-plugins/pull/1268)): feat!: update to Capacitor 9 (see `BREAKING.md`)
+
+- [`12cb586a3d5ebdcc2e5b1d482c529900041b3900`](https://github.com/capawesome-team/capacitor-plugins/commit/12cb586a3d5ebdcc2e5b1d482c529900041b3900) ([#1347](https://github.com/capawesome-team/capacitor-plugins/pull/1347)): refactor!: remove the `transactionId` option of `execute(...)` and `query(...)`, which had no effect (see `BREAKING.md`)
+
+### Patch Changes
+
+- [`86c837fd17a2afdd71a23340a457934091228712`](https://github.com/capawesome-team/capacitor-plugins/commit/86c837fd17a2afdd71a23340a457934091228712) ([#1350](https://github.com/capawesome-team/capacitor-plugins/pull/1350)): fix(android): bind `null` values in `query(...)`, `execute(...)` and `executeBatch(...)`
+
+- [`1bf2c2496beead3fb0c3e90304c96a9daffc8927`](https://github.com/capawesome-team/capacitor-plugins/commit/1bf2c2496beead3fb0c3e90304c96a9daffc8927) ([#1349](https://github.com/capawesome-team/capacitor-plugins/pull/1349)): fix(ios): reject with the error message of libsql
+
+- [`1bf2c2496beead3fb0c3e90304c96a9daffc8927`](https://github.com/capawesome-team/capacitor-plugins/commit/1bf2c2496beead3fb0c3e90304c96a9daffc8927) ([#1349](https://github.com/capawesome-team/capacitor-plugins/pull/1349)): fix(ios): reject `query(...)` when a statement fails
+
+- [`1bf2c2496beead3fb0c3e90304c96a9daffc8927`](https://github.com/capawesome-team/capacitor-plugins/commit/1bf2c2496beead3fb0c3e90304c96a9daffc8927) ([#1349](https://github.com/capawesome-team/capacitor-plugins/pull/1349)): fix(ios): return the rows of every statement in `query(...)`
+
+- [`1bf2c2496beead3fb0c3e90304c96a9daffc8927`](https://github.com/capawesome-team/capacitor-plugins/commit/1bf2c2496beead3fb0c3e90304c96a9daffc8927) ([#1349](https://github.com/capawesome-team/capacitor-plugins/pull/1349)): fix(ios): bind number and `null` values in `query(...)`, `execute(...)` and `executeBatch(...)`
+
+- [`62c96c04410d7aca40aebf6a7d547524377db524`](https://github.com/capawesome-team/capacitor-plugins/commit/62c96c04410d7aca40aebf6a7d547524377db524) ([#1307](https://github.com/capawesome-team/capacitor-plugins/pull/1307)): docs: correct the platforms in the method descriptions
+
+- [`27b3f30c9f9cfec435882f4cee0c31d8d3c0cce0`](https://github.com/capawesome-team/capacitor-plugins/commit/27b3f30c9f9cfec435882f4cee0c31d8d3c0cce0) ([#1289](https://github.com/capawesome-team/capacitor-plugins/pull/1289)): feat(ios): update `libsql-swift` to `0.3.2`
+
 ## 0.2.3
 
 ### Patch Changes

@@ -44,7 +44,7 @@ import java.util.Map;
 public class LiveUpdatePlugin extends Plugin {
 
     public static final String TAG = "LiveUpdate";
-    public static final String VERSION = "8.10.0";
+    public static final String VERSION = "9.0.0";
     public static final String SHARED_PREFERENCES_NAME = "CapawesomeLiveUpdate"; // DO NOT CHANGE
     public static final String ERROR_APP_ID_INVALID = "appId must be a UUID.";
     public static final String ERROR_APP_ID_MISSING = "appId must be configured.";

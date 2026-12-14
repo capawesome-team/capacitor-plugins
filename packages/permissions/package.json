@@ -1,6 +1,6 @@
 {
   "name": "@capawesome/capacitor-permissions",
-  "version": "8.0.0",
+  "version": "9.0.0",
   "description": "Capacitor plugin to check and request device permissions with a unified API on Android, iOS, and Web.",
   "main": "dist/plugin.cjs.js",
   "module": "dist/esm/index.js",
