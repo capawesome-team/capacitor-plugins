@@ -62,6 +62,10 @@ See the migration guides of the [Android SDK](https://github.com/PostHog/posthog
 
 The `screenshotMode` property of the `SessionReplayOptions` interface has been removed, because session replay now always records masked screenshots. Remove the property from your `setup(...)` options and from `sessionReplayConfig` in your Capacitor configuration file.
 
+### `register(...)` method
+
+The `register(...)` method now rejects with the message `value must be provided.` on all platforms if the `value` is `null` or missing. Before, iOS registered a `null` value and the Web registered a `null` or missing value. Use the `unregister(...)` method to remove a super property.
+
 ## Version 8.x.x
 
 ### Capacitor 8

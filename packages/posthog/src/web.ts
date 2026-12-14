@@ -27,6 +27,8 @@ import type {
 } from './definitions';
 
 export class PosthogWeb extends WebPlugin implements PosthogPlugin {
+  private static readonly errorValueMissing = 'value must be provided.';
+
   async alias(options: AliasOptions): Promise<void> {
     posthog.alias(options.alias);
   }
@@ -105,6 +107,9 @@ export class PosthogWeb extends WebPlugin implements PosthogPlugin {
   }
 
   async register(options: RegisterOptions): Promise<void> {
+    if (options.value === undefined || options.value === null) {
+      throw new Error(PosthogWeb.errorValueMissing);
+    }
     posthog.register({
       [options.key]: options.value,
     });
