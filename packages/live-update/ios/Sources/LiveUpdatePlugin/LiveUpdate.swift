@@ -407,6 +407,11 @@ import Capacitor
     }
 
     private func setCurrentCapacitorServerPath(path: String) {
+        // The web view reads the server path on the main thread for every request.
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async { self.setCurrentCapacitorServerPath(path: path) }
+            return
+        }
         guard let viewController = self.plugin.bridge?.viewController as? CAPBridgeViewController else {
             return
         }
