@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.0.2
+
+### Patch Changes
+
+- [`16959524091d118bd46d8829bee1c90375c19b48`](https://github.com/capawesome-team/capacitor-plugins/commit/16959524091d118bd46d8829bee1c90375c19b48) ([#1366](https://github.com/capawesome-team/capacitor-plugins/pull/1366)): fix(ios): switch the server path on the main thread
+
 ## 9.0.1
 
 ### Patch Changes
