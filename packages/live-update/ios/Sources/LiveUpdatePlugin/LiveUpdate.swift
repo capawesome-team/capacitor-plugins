@@ -407,12 +407,15 @@ import Capacitor
     }
 
     private func setCurrentCapacitorServerPath(path: String) {
-        guard let viewController = self.plugin.bridge?.viewController as? CAPBridgeViewController else {
-            return
+        // ALWAYS switch on the main thread. The web view reads the server path there for every request.
+        DispatchQueue.main.async {
+            guard let viewController = self.plugin.bridge?.viewController as? CAPBridgeViewController else {
+                return
+            }
+            viewController.setServerBasePath(path: path)
+            // Notify listeners
+            self.notifyReloadedListeners()
         }
-        viewController.setServerBasePath(path: path)
-        // Notify listeners
-        notifyReloadedListeners()
     }
 
     /// The timer only counts time in the foreground, because a suspended app cannot call `ready()`.
