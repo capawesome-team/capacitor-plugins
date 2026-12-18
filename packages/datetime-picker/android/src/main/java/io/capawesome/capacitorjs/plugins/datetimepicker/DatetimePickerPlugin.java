@@ -46,7 +46,7 @@ public class DatetimePickerPlugin extends Plugin {
             PresentOptions options = new PresentOptions(call);
             PresentResultCallback resultCallback = new PresentResultCallback();
             resultCallback.setSuccessListener(selectedDate -> {
-                String dateAsString = DatetimePickerHelper.convertDateToString(options.getFormat(), selectedDate);
+                String dateAsString = DatetimePickerHelper.convertDateToString(options.getFormat(), selectedDate, options.getLocale());
                 JSObject result = new JSObject();
                 result.put("value", dateAsString);
                 call.resolve(result);

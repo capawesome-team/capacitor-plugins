@@ -57,9 +57,9 @@ public class PresentOptions {
         this.format = format;
         this.locale = PresentOptions.getLocaleFromCall(call);
         this.theme = call.getString("theme");
-        this.date = PresentOptions.getDateFromCall(call, format);
-        this.minDate = PresentOptions.getMinDateFromCall(call, format);
-        this.maxDate = PresentOptions.getMaxDateFromCall(call, format);
+        this.date = PresentOptions.getDateFromCall(call, format, this.locale);
+        this.minDate = PresentOptions.getMinDateFromCall(call, format, this.locale);
+        this.maxDate = PresentOptions.getMaxDateFromCall(call, format, this.locale);
         this.mode = PresentOptions.getModeFromCall(call);
     }
 
@@ -131,12 +131,12 @@ public class PresentOptions {
     }
 
     @NonNull
-    private static Date getDateFromCall(@NonNull PluginCall call, @NonNull String format) throws ParseException {
+    private static Date getDateFromCall(@NonNull PluginCall call, @NonNull String format, @Nullable Locale locale) throws ParseException {
         String value = call.getString("value");
         if (value == null) {
             return new Date();
         }
-        return DatetimePickerHelper.convertStringToDate(format, value);
+        return DatetimePickerHelper.convertStringToDate(format, value, locale);
     }
 
     @Nullable
@@ -149,21 +149,21 @@ public class PresentOptions {
     }
 
     @Nullable
-    private static Date getMaxDateFromCall(@NonNull PluginCall call, @NonNull String format) throws ParseException {
+    private static Date getMaxDateFromCall(@NonNull PluginCall call, @NonNull String format, @Nullable Locale locale) throws ParseException {
         String max = call.getString("max");
         if (max == null) {
             return null;
         }
-        return DatetimePickerHelper.convertStringToDate(format, max);
+        return DatetimePickerHelper.convertStringToDate(format, max, locale);
     }
 
     @Nullable
-    private static Date getMinDateFromCall(@NonNull PluginCall call, @NonNull String format) throws ParseException {
+    private static Date getMinDateFromCall(@NonNull PluginCall call, @NonNull String format, @Nullable Locale locale) throws ParseException {
         String min = call.getString("min");
         if (min == null) {
             return null;
         }
-        return DatetimePickerHelper.convertStringToDate(format, min);
+        return DatetimePickerHelper.convertStringToDate(format, min, locale);
     }
 
     @NonNull

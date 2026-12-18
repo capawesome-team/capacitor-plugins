@@ -5,19 +5,33 @@ import androidx.annotation.Nullable;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
 public class DatetimePickerHelper {
 
-    public static Date convertStringToDate(String format, String value) throws ParseException {
-        SimpleDateFormat dateFormat = new SimpleDateFormat(format);
+    public static Date convertStringToDate(String format, String value, @Nullable Locale locale) throws ParseException {
+        SimpleDateFormat dateFormat = new SimpleDateFormat(format, resolveLocale(locale));
         return dateFormat.parse(value);
     }
 
-    public static String convertDateToString(String format, Date date) {
-        SimpleDateFormat dateFormat = new SimpleDateFormat(format);
+    public static String convertDateToString(String format, Date date, @Nullable Locale locale) {
+        SimpleDateFormat dateFormat = new SimpleDateFormat(format, resolveLocale(locale));
         return dateFormat.format(date);
+    }
+
+    public static Calendar convertDateToCalendar(@NonNull Date date, @Nullable Locale locale) {
+        Calendar calendar = Calendar.getInstance(resolveLocale(locale));
+        calendar.setTime(date);
+        return calendar;
+    }
+
+    //the plugin's locale option styles the dialog: formatting and calendar
+    //fields must use it too, otherwise they follow the device locale (and its
+    //calendar system and digits) instead of the requested one
+    private static Locale resolveLocale(@Nullable Locale locale) {
+        return locale != null ? locale : Locale.getDefault();
     }
 
     @Nullable
