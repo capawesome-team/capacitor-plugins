@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.1.0
+
+### Minor Changes
+
+- [`bc178d77f73f3d9ea0d1733e49abfc2061fb7772`](https://github.com/capawesome-team/capacitor-plugins/commit/bc178d77f73f3d9ea0d1733e49abfc2061fb7772) ([#1372](https://github.com/capawesome-team/capacitor-plugins/pull/1372)): feat(ios): support `nonce` in `signIn(...)`
+
 ## 9.0.0
 
 ### Major Changes

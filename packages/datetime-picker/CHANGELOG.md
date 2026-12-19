@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.0.1
+
+### Patch Changes
+
+- [`56b27ead6e880a8f289b8a55302faac5f5534f33`](https://github.com/capawesome-team/capacitor-plugins/commit/56b27ead6e880a8f289b8a55302faac5f5534f33) ([#1371](https://github.com/capawesome-team/capacitor-plugins/pull/1371)): fix(android): format and parse `value`, `min` and `max` with a fixed locale, the same as iOS
+
 ## 9.0.0
 
 ### Major Changes
