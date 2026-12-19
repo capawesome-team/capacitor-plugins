@@ -55,7 +55,8 @@ public class GoogleSignInPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func signIn(_ call: CAPPluginCall) {
-        implementation?.signIn(completion: { result, error in
+        let options = SignInOptions(call)
+        implementation?.signIn(options, completion: { result, error in
             if let error = error {
                 self.rejectCall(call, error)
             } else {

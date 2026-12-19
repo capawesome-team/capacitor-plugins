@@ -16,7 +16,7 @@ The Capacitor Google Sign-In plugin is one of the most complete Google authentic
 - 🔐 **Authentication**: Sign in users with their Google account and receive an ID token (JWT).
 - 🔑 **Authorization**: Optionally request OAuth scopes to get an access token and server auth code.
 - 👤 **User Profile**: Retrieve the user's email, display name, profile picture, and more.
-- 🛡️ **Nonce Support**: Prevent replay attacks with a custom nonce on Android and Web.
+- 🛡️ **Nonce Support**: Prevent replay attacks with a custom nonce.
 - 🪶 **Lightweight**: Just a single dependency and zero unnecessary bloat.
 - 🚨 **Error Codes**: Provides detailed error codes for better error handling.
 - 🤝 **Compatibility**: Compatible with the [Apple Sign-In](https://capawesome.io/docs/sdks/capacitor/apple-sign-in/) and [OAuth](https://capawesome.io/docs/sdks/capacitor/oauth/) plugins.
@@ -398,9 +398,9 @@ On Web, this is a no-op.
 
 #### SignInOptions
 
-| Prop        | Type                | Description                                                           | Since |
-| ----------- | ------------------- | --------------------------------------------------------------------- | ----- |
-| **`nonce`** | <code>string</code> | A nonce to prevent replay attacks. Only available on Android and Web. | 0.1.0 |
+| Prop        | Type                | Description                        | Since |
+| ----------- | ------------------- | ---------------------------------- | ----- |
+| **`nonce`** | <code>string</code> | A nonce to prevent replay attacks. | 0.1.0 |
 
 </docgen-api>
 

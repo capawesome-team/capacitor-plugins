@@ -45,7 +45,7 @@ import GoogleSignIn
         completion(nil)
     }
 
-    @objc public func signIn(completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void) {
+    @objc public func signIn(_ options: SignInOptions, completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void) {
         DispatchQueue.main.async {
             guard let completion = self.reserveAuthorization(completion) else {
                 return
@@ -54,13 +54,13 @@ import GoogleSignIn
                 completion(nil, CustomError.viewControllerUnavailable)
                 return
             }
-            let signInCompletion: (GIDSignInResult?, Error?) -> Void = { result, error in
+            GIDSignIn.sharedInstance.signIn(
+                withPresenting: viewController,
+                hint: nil,
+                additionalScopes: self.scopes ?? [],
+                nonce: options.nonce
+            ) { result, error in
                 self.resolveSignIn(result, error, completion: completion)
-            }
-            if let scopes = self.scopes, !scopes.isEmpty {
-                GIDSignIn.sharedInstance.signIn(withPresenting: viewController, hint: nil, additionalScopes: scopes, completion: signInCompletion)
-            } else {
-                GIDSignIn.sharedInstance.signIn(withPresenting: viewController, completion: signInCompletion)
             }
         }
     }
