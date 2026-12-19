@@ -10,13 +10,18 @@ import java.util.Locale;
 
 public class DatetimePickerHelper {
 
+    /**
+     * ALWAYS a fixed locale, the same as `en_US_POSIX` on iOS, so the value never depends on the device locale.
+     */
+    private static final Locale VALUE_LOCALE = Locale.US;
+
     public static Date convertStringToDate(String format, String value) throws ParseException {
-        SimpleDateFormat dateFormat = new SimpleDateFormat(format);
+        SimpleDateFormat dateFormat = new SimpleDateFormat(format, VALUE_LOCALE);
         return dateFormat.parse(value);
     }
 
     public static String convertDateToString(String format, Date date) {
-        SimpleDateFormat dateFormat = new SimpleDateFormat(format);
+        SimpleDateFormat dateFormat = new SimpleDateFormat(format, VALUE_LOCALE);
         return dateFormat.format(date);
     }
 
