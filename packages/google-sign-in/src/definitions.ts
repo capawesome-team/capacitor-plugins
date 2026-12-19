@@ -140,8 +140,6 @@ export interface SignInOptions {
   /**
    * A nonce to prevent replay attacks.
    *
-   * Only available on Android and Web.
-   *
    * @since 0.1.0
    */
   nonce?: string;
