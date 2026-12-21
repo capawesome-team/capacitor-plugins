@@ -1058,16 +1058,19 @@ public class LiveUpdateApp {
         File temporaryDirectory = createTemporaryDownloadDirectory();
         EmptyCallback callback = deleteTemporaryDirectoryOnCompletion(temporaryDirectory, completionCallback);
         File latestManifestFile = new File(temporaryDirectory, manifestFileName);
-        EmptyCallback addBundleCallback = runOnSuccess(callback, () -> {
-            addBundleOfTypeManifest(bundleId, temporaryDirectory);
-            callback.success();
-        });
         EmptyCallback downloadFilesCallback = runOnSuccess(callback, () -> {
             Manifest latestManifest = loadManifest(latestManifestFile);
             if (latestManifest == null) {
                 throw new Exception(LiveUpdatePlugin.ERROR_MANIFEST_INVALID);
             }
             List<ManifestItem> itemsToDownload = copyUnchangedFilesAndListFilesToDownload(latestManifest, temporaryDirectory);
+            int downloaded = itemsToDownload.size();
+            int copied = latestManifest.getItems().size() - downloaded;
+            EmptyCallback addBundleCallback = runOnSuccess(callback, () -> {
+                addBundleOfTypeManifest(bundleId, temporaryDirectory);
+                Logger.debug(LiveUpdatePlugin.TAG, "Delta update: " + downloaded + " files downloaded, " + copied + " files copied.");
+                callback.success();
+            });
             downloadBundleFiles(options, itemsToDownload, temporaryDirectory, buildDownloadProgressCallback(bundleId), addBundleCallback);
         });
         try {

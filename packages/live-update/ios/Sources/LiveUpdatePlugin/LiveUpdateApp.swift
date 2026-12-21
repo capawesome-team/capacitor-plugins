@@ -635,6 +635,9 @@ public final class LiveUpdateApp {
         let callback = buildDownloadProgressCallback(bundleId: options.getBundleId())
         try await downloadBundleFiles(options, filesToDownload: filesToDownload, directory: temporaryDirectory, callback: callback)
         try await addBundleOfTypeManifest(bundleId: options.getBundleId(), directory: temporaryDirectory)
+        let downloaded = filesToDownload.count
+        let copied = latestManifest.items.count - downloaded
+        CAPLog.print("[", LiveUpdatePlugin.tag, "] ", "Delta update: \(downloaded) files downloaded, \(copied) files copied.")
     }
 
     private func downloadBundleOfTypeZip(_ options: DownloadBundleOptions) async throws {
