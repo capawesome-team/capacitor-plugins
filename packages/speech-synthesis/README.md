@@ -257,6 +257,7 @@ const removeAllListeners = async () => {
 * [`isLanguageAvailable(...)`](#islanguageavailable)
 * [`isVoiceAvailable(...)`](#isvoiceavailable)
 * [`pause()`](#pause)
+* [`preloadVoice(...)`](#preloadvoice)
 * [`resume()`](#resume)
 * [`speak(...)`](#speak)
 * [`synthesizeToFile(...)`](#synthesizetofile)
@@ -450,6 +451,33 @@ Pause speech immediately.
 Only available on iOS and Web.
 
 **Since:** 7.2.0
+
+--------------------
+
+
+### preloadVoice(...)
+
+```typescript
+preloadVoice(options?: PreloadVoiceOptions | undefined) => Promise<void>
+```
+
+Load a voice so that the first utterance with it starts sooner.
+
+The voice is loaded without playing audio, activating the audio session
+or writing a file. Like in `speak()`, an unknown `voiceId` or an
+unavailable `language` is ignored.
+
+On **Android**, the promise resolves as soon as loading has started.
+On **iOS**, it resolves when the voice is loaded. If an utterance is
+being spoken, the voice is loaded after it.
+
+Only available on Android and iOS.
+
+| Param         | Type                                                                |
+| ------------- | ------------------------------------------------------------------- |
+| **`options`** | <code><a href="#preloadvoiceoptions">PreloadVoiceOptions</a></code> |
+
+**Since:** 9.1.0
 
 --------------------
 
@@ -682,6 +710,14 @@ Remove all listeners for the plugin.
 | Prop          | Type                | Description                           | Since |
 | ------------- | ------------------- | ------------------------------------- | ----- |
 | **`voiceId`** | <code>string</code> | The identifier of the voice to check. | 6.0.0 |
+
+
+#### PreloadVoiceOptions
+
+| Prop           | Type                | Description                                                                                                                                      | Since |
+| -------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
+| **`language`** | <code>string</code> | The BC-47 language tag for the language whose default voice is loaded. This option is only used when no voice is found for the `voiceId` option. | 9.1.0 |
+| **`voiceId`**  | <code>string</code> | The identifier of the voice to load.                                                                                                             | 9.1.0 |
 
 
 #### SpeakResult
