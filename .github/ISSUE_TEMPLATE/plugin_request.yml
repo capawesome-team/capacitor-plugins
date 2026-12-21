@@ -31,7 +31,7 @@ body:
   - type: textarea
     attributes:
       label: Native APIs or SDKs
-      description: Link the Android and iOS APIs or SDKs the plugin would use, if you know them.
+      description: Link the native APIs or SDKs the plugin would use, if you know them.
   - type: textarea
     attributes:
       label: Additional context
