@@ -1,5 +1,5 @@
 ---
-'@capawesome/capacitor-live-update': patch
+'@capawesome/capacitor-live-update': minor
 ---
 
-Log how many files Android and iOS downloaded and copied after a successful delta update.
+feat(android,ios): log the number of copied and downloaded files of a delta update

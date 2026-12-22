@@ -632,12 +632,11 @@ public final class LiveUpdateApp {
             throw CustomError.manifestInvalid
         }
         let filesToDownload = copyUnchangedFilesAndListFilesToDownload(latestManifest, directory: temporaryDirectory)
+        let copiedFileCount = latestManifest.items.count - filesToDownload.count
+        CAPLog.print("[", LiveUpdatePlugin.tag, "] ", "Copied \(copiedFileCount) unchanged files. Downloading \(filesToDownload.count) files.")
         let callback = buildDownloadProgressCallback(bundleId: options.getBundleId())
         try await downloadBundleFiles(options, filesToDownload: filesToDownload, directory: temporaryDirectory, callback: callback)
         try await addBundleOfTypeManifest(bundleId: options.getBundleId(), directory: temporaryDirectory)
-        let downloaded = filesToDownload.count
-        let copied = latestManifest.items.count - downloaded
-        CAPLog.print("[", LiveUpdatePlugin.tag, "] ", "Delta update: \(downloaded) files downloaded, \(copied) files copied.")
     }
 
     private func downloadBundleOfTypeZip(_ options: DownloadBundleOptions) async throws {
