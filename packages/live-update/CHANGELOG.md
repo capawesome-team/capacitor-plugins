@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.1.0
+
+### Minor Changes
+
+- [`88d697d65879610ccc2fb3ca8dda4fb1758fac64`](https://github.com/capawesome-team/capacitor-plugins/commit/88d697d65879610ccc2fb3ca8dda4fb1758fac64) ([#1376](https://github.com/capawesome-team/capacitor-plugins/pull/1376)): feat(android,ios): log the number of copied and downloaded files of a delta update
+
 ## 9.0.2
 
 ### Patch Changes
