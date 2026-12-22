@@ -229,6 +229,7 @@ jobs:
   e2e-ios:
     name: E2E (iOS)
     runs-on: xcode-27
+    timeout-minutes: 45
     needs: [build-ios, build-web]
     steps:
       - name: Checkout
