@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+### Patch Changes
+
+- [`199fc61f29e800d8e12bf38fabbcc0f4671338c1`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/199fc61f29e800d8e12bf38fabbcc0f4671338c1) ([#855](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/855)): fix(android): detect dense barcodes by using a higher camera resolution
+
 ## 0.2.0
 
 ### Minor Changes
