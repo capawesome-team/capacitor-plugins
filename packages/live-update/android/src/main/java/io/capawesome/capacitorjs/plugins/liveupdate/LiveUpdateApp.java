@@ -1068,6 +1068,11 @@ public class LiveUpdateApp {
                 throw new Exception(LiveUpdatePlugin.ERROR_MANIFEST_INVALID);
             }
             List<ManifestItem> itemsToDownload = copyUnchangedFilesAndListFilesToDownload(latestManifest, temporaryDirectory);
+            int copiedFileCount = latestManifest.getItems().size() - itemsToDownload.size();
+            Logger.debug(
+                LiveUpdatePlugin.TAG,
+                "Copied " + copiedFileCount + " unchanged files. Downloading " + itemsToDownload.size() + " files."
+            );
             downloadBundleFiles(options, itemsToDownload, temporaryDirectory, buildDownloadProgressCallback(bundleId), addBundleCallback);
         });
         try {
