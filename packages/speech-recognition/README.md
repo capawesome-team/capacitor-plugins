@@ -263,9 +263,9 @@ getLanguages() => Promise<GetLanguagesResult>
 
 Get the available languages for speech recognition.
 
-**Attention**: On Android, this method is unfortunately not supported
-by all devices. If the method is not supported, the promise will never resolve.
-It's recommended to set a timeout for the promise.
+**Attention**: On Android, some devices do not report these languages.
+The call rejects in this case. Use `getOnDeviceLanguages()` to get the
+languages for on-device recognition.
 
 Only available on Android and iOS.
 
@@ -782,9 +782,9 @@ Remove all listeners for this plugin.
 
 ## FAQ
 
-### Why does `getLanguages` never resolve on some Android devices?
+### Why does `getLanguages()` reject on some Android devices?
 
-The `getLanguages()` method is unfortunately not supported by all Android devices. If the method is not supported, the promise will never resolve. It's therefore recommended to set a timeout for the promise and fall back to a predefined list of languages if the timeout is reached.
+Some Android devices do not report the available languages. Fall back to a predefined list of languages in this case, or use `getOnDeviceLanguages()` to get the languages for on-device recognition.
 
 ### Can I use this plugin for continuous speech recognition?
 
