@@ -4,146 +4,159 @@ description: Suggest an idea for this project
 labels: ["feature", "needs: triage"]
 
 body:
-  - type: checkboxes
+  - type: dropdown
     attributes:
-      label: Plugin(s)
-      description: Select the plugins that this feature request affects.
+      label: Plugin
+      description: Select the plugin that this feature request affects.
       options:
-        - label: Accelerometer
-        - label: Accessibility Preferences
-        - label: Action Sheet
-        - label: AdMob
-        - label: Age Signals
-        - label: Alarm
-        - label: Android Battery Optimization
-        - label: Android Dark Mode Support
-        - label: Android Edge-to-Edge Support
-        - label: Android Foreground Service
-        - label: Android Intent Launcher
-        - label: Android Restore Credentials
-        - label: Android SMS Retriever
-        - label: App Icon
-        - label: App Integrity
-        - label: App Language
-        - label: App Launcher
-        - label: App Review
-        - label: App Shortcuts
-        - label: App Tracking Transparency
-        - label: App Update
-        - label: Apple Sign-In
-        - label: Asset Manager
-        - label: Audio Player
-        - label: Audio Recorder
-        - label: Audio Session
-        - label: Background Geolocation
-        - label: Background Task
-        - label: Badge
-        - label: Barcode Scanner
-        - label: Barometer
-        - label: Battery
-        - label: Biometrics
-        - label: Bluetooth Low Energy
-        - label: Calendar
-        - label: Clipboard
-        - label: Cloudinary
-        - label: Compass
-        - label: Contacts
-        - label: Crisp
-        - label: Datetime Picker
-        - label: Device Info
-        - label: Dialog
-        - label: Document Scanner
-        - label: Exif
-        - label: Facebook Sign-In
-        - label: Ferrostar Navigation
-        - label: File Compressor
-        - label: File Manager
-        - label: File Opener
-        - label: File Picker
-        - label: File Transfer
-        - label: Flic
-        - label: Formbricks
-        - label: Geocoder
-        - label: Geofences
-        - label: Google Play Services
-        - label: Google Sign-In
-        - label: Grafana Faro
-        - label: Gyroscope
-        - label: Haptics
-        - label: Health
-        - label: Home Indicator
-        - label: In-App Browser
-        - label: Install Referrer
-        - label: Intercom
-        - label: Intune
-        - label: Keep Awake
-        - label: libSQL
-        - label: Light Sensor
-        - label: Live Update
-        - label: LLM
-        - label: Localization
-        - label: Mail Composer
-        - label: Managed Configurations
-        - label: MapLibre
-        - label: Maps Launcher
-        - label: Media Session
-        - label: Navigation Bar
-        - label: Network
-        - label: NFC
-        - label: Node.js
-        - label: OAuth
-        - label: Option Picker
-        - label: Passkeys
-        - label: Password Autofill
-        - label: PDF Annotator
-        - label: PDF Generator
-        - label: PDF Viewer
-        - label: Pedometer
-        - label: Permissions
-        - label: Phone Dialer
-        - label: Photo Editor
-        - label: Photo Manipulator
-        - label: PixLive
-        - label: PostHog
-        - label: Privacy Screen
-        - label: Proximity Sensor
-        - label: Purchases
-        - label: Printer
-        - label: RealtimeKit
-        - label: Root Detection
-        - label: Screen Brightness
-        - label: Screen Reader
-        - label: Secure Preferences
-        - label: Screen Orientation
-        - label: Screenshot
-        - label: Settings Launcher
-        - label: Shake
-        - label: Silent Mode
-        - label: SIM
-        - label: Singular
-        - label: SMS Composer
-        - label: Speech Recognition
-        - label: Speech Synthesis
-        - label: Share Target
-        - label: Square Mobile Payments
-        - label: SQLite
-        - label: Superwall
-        - label: System WebView
-        - label: Tab Bar
-        - label: Text Interaction
-        - label: Text Zoom
-        - label: Thermal State
-        - label: TikTok App Events
-        - label: Toast
-        - label: Torch
-        - label: Vault
-        - label: Volume
-        - label: Wallet
-        - label: Watch
-        - label: Wifi
-        - label: YouTube Player
-        - label: Zeroconf
-        - label: Zip
+        - Accelerometer
+        - Accessibility Preferences
+        - Action Sheet
+        - AdMob
+        - Age Signals
+        - Alarm
+        - Android Battery Optimization
+        - Android Dark Mode Support
+        - Android Edge-to-Edge Support
+        - Android Foreground Service
+        - Android Intent Launcher
+        - Android Restore Credentials
+        - Android SMS Retriever
+        - App Icon
+        - App Integrity
+        - App Language
+        - App Launcher
+        - App Review
+        - App Shortcuts
+        - App Tracking Transparency
+        - App Update
+        - Apple Sign-In
+        - Asset Manager
+        - Audio Player
+        - Audio Recorder
+        - Audio Session
+        - Background Geolocation
+        - Background Task
+        - Badge
+        - Barcode Scanner
+        - Barometer
+        - Battery
+        - Biometrics
+        - Bluetooth Low Energy
+        - Calendar
+        - Clipboard
+        - Cloudinary
+        - Compass
+        - Contacts
+        - Crisp
+        - Datetime Picker
+        - Device Info
+        - Dialog
+        - Document Scanner
+        - Exif
+        - Facebook Sign-In
+        - Ferrostar Navigation
+        - File Compressor
+        - File Manager
+        - File Opener
+        - File Picker
+        - File Transfer
+        - Flic
+        - Formbricks
+        - Geocoder
+        - Geofences
+        - Google Play Services
+        - Google Sign-In
+        - Grafana Faro
+        - Gyroscope
+        - Haptics
+        - Health
+        - Home Indicator
+        - In-App Browser
+        - Install Referrer
+        - Intercom
+        - Intune
+        - Keep Awake
+        - libSQL
+        - Light Sensor
+        - Live Update
+        - LLM
+        - Localization
+        - Mail Composer
+        - Managed Configurations
+        - MapLibre
+        - Maps Launcher
+        - Media Session
+        - Navigation Bar
+        - Network
+        - NFC
+        - Node.js
+        - OAuth
+        - Option Picker
+        - Passkeys
+        - Password Autofill
+        - PDF Annotator
+        - PDF Generator
+        - PDF Viewer
+        - Pedometer
+        - Permissions
+        - Phone Dialer
+        - Photo Editor
+        - Photo Manipulator
+        - PixLive
+        - PostHog
+        - Printer
+        - Privacy Screen
+        - Proximity Sensor
+        - Purchases
+        - RealtimeKit
+        - Root Detection
+        - Screen Brightness
+        - Screen Orientation
+        - Screen Reader
+        - Screenshot
+        - Secure Preferences
+        - Settings Launcher
+        - Shake
+        - Share Target
+        - Silent Mode
+        - SIM
+        - Singular
+        - SMS Composer
+        - Speech Recognition
+        - Speech Synthesis
+        - SQLite
+        - Square Mobile Payments
+        - Superwall
+        - System WebView
+        - Tab Bar
+        - Text Interaction
+        - Text Zoom
+        - Thermal State
+        - TikTok App Events
+        - Toast
+        - Torch
+        - Vault
+        - Volume
+        - Wallet
+        - Watch
+        - Wifi
+        - YouTube Player
+        - Zeroconf
+        - Zip
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: Platform(s)
+      description: Select the platforms that this feature request affects.
+      multiple: true
+      options:
+        - Android
+        - iOS
+        - Web
+    validations:
+      required: true
   - type: textarea
     attributes:
       label: Current problem
@@ -167,12 +180,9 @@ body:
       description: Add any other context or screenshots about the feature request here.
   - type: checkboxes
     attributes:
-      label:  Before submitting 
+      label: Before submitting
       description: |
-        Please ensure your idea fulfills all of the following requirements.
+        Please read the [feature request guidelines](https://capawesome.io/docs/contributing/feature-requests/) first.
       options:
-      - label: I have read and followed the [feature request guidelines](https://capawesome.io/docs/contributing/feature-requests/).
+      - label: I have searched the existing issues and discussions.
         required: true
-      - label: I have attached links to possibly related issues and discussions.
-        required: true
-

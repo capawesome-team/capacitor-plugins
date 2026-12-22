@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.1.0
+
+### Minor Changes
+
+- [`1ddbef2bcf406ebf666d25f40e818ab459a5cfbd`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/1ddbef2bcf406ebf666d25f40e818ab459a5cfbd) ([#852](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/852)): feat: add `preloadVoice(...)` method
+
 ## 9.0.0
 
 ### Major Changes
