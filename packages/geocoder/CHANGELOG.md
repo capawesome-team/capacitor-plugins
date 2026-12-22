@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.0.1
+
+### Patch Changes
+
+- [`a9bce8ecd63a34fc6f60edc2f43a03cbeb6c3e13`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/a9bce8ecd63a34fc6f60edc2f43a03cbeb6c3e13) ([#858](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/858)): fix(ios): reject `geocode(...)` and `geodecode(...)` on iOS 26 and later when the request fails
+
 ## 9.0.0
 
 ### Major Changes

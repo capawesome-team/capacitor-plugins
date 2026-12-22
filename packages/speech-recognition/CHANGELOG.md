@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.0.1
+
+### Patch Changes
+
+- [`a082836efe3ca15c95e67e22796d3fa3ebfdb93c`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/a082836efe3ca15c95e67e22796d3fa3ebfdb93c) ([#859](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/859)): fix(android): return the languages from `getLanguages()` as `languages`, or reject instead of never returning. If you use a timeout with a fallback, also catch the error.
+
 ## 9.0.0
 
 ### Major Changes
