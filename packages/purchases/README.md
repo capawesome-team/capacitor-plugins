@@ -52,7 +52,7 @@ The Purchases plugin is typically used whenever an app wants to monetize with in
 
 ## Guides
 
-- [Tips for Setting Up In-App Purchases with Capacitor](https://capawesome.io/blog/tips-for-setting-up-in-app-purchases-with-capacitor/)
+- [Capacitor In-App Purchases: Setup Guide for iOS & Android](https://capawesome.io/blog/capacitor-in-app-purchases-guide/)
 
 ## Installation
 
