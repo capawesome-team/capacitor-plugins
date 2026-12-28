@@ -1,5 +1,9 @@
 package io.capawesome.capacitorjs.plugins.liveupdate;
 
+import android.os.Handler;
+import android.os.Looper;
+import android.system.ErrnoException;
+import android.system.OsConstants;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import com.getcapacitor.Logger;
@@ -8,6 +12,7 @@ import io.capawesome.capacitorjs.plugins.liveupdate.interfaces.EmptyCallback;
 import io.capawesome.capacitorjs.plugins.liveupdate.interfaces.NonEmptyCallback;
 import java.io.File;
 import java.io.IOException;
+import java.net.SocketTimeoutException;
 import java.util.concurrent.TimeUnit;
 import okhttp3.Call;
 import okhttp3.Callback;
@@ -27,6 +32,7 @@ import org.json.JSONObject;
 public class LiveUpdateHttpClient {
 
     private static final MediaType JSON_MEDIA_TYPE = MediaType.get("application/json; charset=utf-8");
+    private static final long[] RETRY_DELAYS_MS = { 1000, 3000 };
     private static final String USER_AGENT = "capawesome-capacitor-live-update/" + LiveUpdatePlugin.VERSION + " (android)";
 
     @NonNull
@@ -77,9 +83,31 @@ public class LiveUpdateHttpClient {
         this.deviceId = deviceId;
     }
 
-    @NonNull
-    public Call enqueue(@NonNull String url, @NonNull NonEmptyCallback<Response> callback) {
-        return enqueue(buildRequest(url), callback);
+    public void download(
+        @NonNull String url,
+        @NonNull File file,
+        @Nullable DownloadProgressCallback progressCallback,
+        @NonNull NonEmptyCallback<Response> callback
+    ) {
+        download(buildRequest(url), file, progressCallback, callback);
+    }
+
+    public void downloadWithDeviceId(
+        @NonNull String url,
+        @NonNull File file,
+        @Nullable DownloadProgressCallback progressCallback,
+        @NonNull NonEmptyCallback<Response> callback
+    ) {
+        download(buildRequestWithDeviceId(url), file, progressCallback, callback);
+    }
+
+    public void downloadWithoutCompression(
+        @NonNull String url,
+        @NonNull File file,
+        @Nullable DownloadProgressCallback progressCallback,
+        @NonNull NonEmptyCallback<Response> callback
+    ) {
+        download(buildRequestWithoutCompression(url), file, progressCallback, callback);
     }
 
     @NonNull
@@ -90,11 +118,6 @@ public class LiveUpdateHttpClient {
     @NonNull
     public Call enqueueWithDeviceId(@NonNull String url, @NonNull NonEmptyCallback<Response> callback) {
         return enqueue(buildRequestWithDeviceId(url), callback);
-    }
-
-    @NonNull
-    public Call enqueueWithoutCompression(@NonNull String url, @NonNull NonEmptyCallback<Response> callback) {
-        return enqueue(buildRequestWithoutCompression(url), callback);
     }
 
     @NonNull
@@ -123,29 +146,26 @@ public class LiveUpdateHttpClient {
         return createRequestBuilder(url).header("Accept-Encoding", "identity").build();
     }
 
-    public static void writeResponseBodyToFile(ResponseBody body, File file, @Nullable DownloadProgressCallback callback)
-        throws IOException {
-        long contentLength = body.contentLength();
-        BufferedSource source = body.source();
-        BufferedSink sink = Okio.buffer(Okio.sink(file));
-        Buffer sinkBuffer = sink.getBuffer();
-        long totalBytesRead = 0;
-        int bufferSize = 8 * 1024;
-        for (long bytesRead; (bytesRead = source.read(sinkBuffer, bufferSize)) != -1; ) {
-            sink.emit();
-            totalBytesRead += bytesRead;
-            if (callback != null) {
-                callback.onProgress(totalBytesRead, contentLength);
-            }
-        }
-        sink.flush();
-        sink.close();
-        source.close();
+    static boolean isRetryable(@NonNull IOException exception) {
+        return !(exception instanceof SocketTimeoutException) && !isDiskFull(exception);
+    }
+
+    static boolean isRetryable(@NonNull Response response) {
+        return response.code() >= 500 && response.code() <= 599;
     }
 
     @NonNull
     private Request.Builder createRequestBuilder(@NonNull String url) {
         return new Request.Builder().url(url).header("User-Agent", USER_AGENT);
+    }
+
+    private void download(
+        @NonNull Request request,
+        @NonNull File file,
+        @Nullable DownloadProgressCallback progressCallback,
+        @NonNull NonEmptyCallback<Response> callback
+    ) {
+        okHttpClient.newCall(request).enqueue(new FileDownload(file, progressCallback, callback));
     }
 
     @NonNull
@@ -165,5 +185,90 @@ public class LiveUpdateHttpClient {
             }
         );
         return call;
+    }
+
+    private static boolean isDiskFull(@NonNull IOException exception) {
+        return exception.getCause() instanceof ErrnoException errnoException && errnoException.errno == OsConstants.ENOSPC;
+    }
+
+    private static void writeResponseBodyToFile(@NonNull ResponseBody body, @NonNull File file, @Nullable DownloadProgressCallback callback)
+        throws IOException {
+        long contentLength = body.contentLength();
+        try (BufferedSource source = body.source(); BufferedSink sink = Okio.buffer(Okio.sink(file))) {
+            Buffer sinkBuffer = sink.getBuffer();
+            long totalBytesRead = 0;
+            int bufferSize = 8 * 1024;
+            for (long bytesRead; (bytesRead = source.read(sinkBuffer, bufferSize)) != -1; ) {
+                sink.emit();
+                totalBytesRead += bytesRead;
+                if (callback != null) {
+                    callback.onProgress(totalBytesRead, contentLength);
+                }
+            }
+        }
+    }
+
+    /**
+     * Writes the answer to the file and starts again from zero when the download failed for a reason that can pass.
+     */
+    private static final class FileDownload implements Callback {
+
+        @NonNull
+        private final NonEmptyCallback<Response> callback;
+
+        @NonNull
+        private final File file;
+
+        @Nullable
+        private final DownloadProgressCallback progressCallback;
+
+        private int retryCount = 0;
+
+        FileDownload(
+            @NonNull File file,
+            @Nullable DownloadProgressCallback progressCallback,
+            @NonNull NonEmptyCallback<Response> callback
+        ) {
+            this.file = file;
+            this.progressCallback = progressCallback;
+            this.callback = callback;
+        }
+
+        @Override
+        public void onResponse(@NonNull Call call, @NonNull Response response) {
+            if (retryCount < RETRY_DELAYS_MS.length && isRetryable(response)) {
+                response.close();
+                retry(call);
+                return;
+            }
+            if (response.isSuccessful()) {
+                try {
+                    writeResponseBodyToFile(response.body(), file, progressCallback);
+                } catch (IOException e) {
+                    onFailure(call, e);
+                    return;
+                } catch (RuntimeException e) {
+                    // A progress listener of the app can throw
+                    callback.error(e);
+                    return;
+                }
+            }
+            callback.success(response);
+        }
+
+        @Override
+        public void onFailure(@NonNull Call call, @NonNull IOException e) {
+            if (retryCount < RETRY_DELAYS_MS.length && isRetryable(e)) {
+                retry(call);
+                return;
+            }
+            callback.error(e);
+        }
+
+        private void retry(@NonNull Call call) {
+            long delayMs = RETRY_DELAYS_MS[retryCount];
+            retryCount++;
+            new Handler(Looper.getMainLooper()).postDelayed(() -> call.clone().enqueue(this), delayMs);
+        }
     }
 }
