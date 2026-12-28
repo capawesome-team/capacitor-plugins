@@ -4,8 +4,10 @@ import Alamofire
 
 public class LiveUpdateHttpClient: NSObject {
 
-    /// A timeout is not retried, because the app already waited for the whole `httpTimeout`.
+    /// Tries again after 1 and after 3 seconds. A timeout is not retried, because the app already waited for the whole `httpTimeout`.
     private static let downloadRetryPolicy = RetryPolicy(
+        exponentialBackoffBase: 3,
+        exponentialBackoffScale: 1,
         retryableHTTPStatusCodes: Set(500...599),
         retryableURLErrorCodes: RetryPolicy.defaultRetryableURLErrorCodes.subtracting([.timedOut])
     )
