@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.2.0
+
+### Minor Changes
+
+- [`d17bb06ed223d9fbad0ff45c1496663c5c069f5b`](https://github.com/capawesome-team/capacitor-plugins/commit/d17bb06ed223d9fbad0ff45c1496663c5c069f5b) ([#1383](https://github.com/capawesome-team/capacitor-plugins/pull/1383)): feat: download a file again after a lost connection or a server error
+
 ## 9.1.0
 
 ### Minor Changes
