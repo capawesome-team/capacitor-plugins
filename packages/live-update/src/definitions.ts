@@ -425,6 +425,8 @@ export interface LiveUpdatePlugin {
    * On Android and iOS, the event is only sent if there is something to download and its size is known.
    * For a zip bundle, the server must report the size of the file.
    *
+   * A file is downloaded again from the start, up to two times, after a lost connection or a server error. The progress then goes back.
+   *
    * Only available on Android, iOS and Electron.
    *
    * @since 7.0.0

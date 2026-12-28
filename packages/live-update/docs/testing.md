@@ -21,6 +21,8 @@ The following test cases should be covered when testing the plugin:
 - [ ] Verify that a manifest update reuses the unchanged files of the current bundle, also under a new path, and the resulting bundle is complete.
 - [ ] Verify that the temporary download files are deleted after the bundle has been added (ZIP and manifest).
 - [ ] Verify that the temporary download files are deleted when a download fails (network error, malformed URL, checksum mismatch, signature verification failure).
+- [ ] Verify that a file download is tried again up to two times after a lost connection and after a status from 500 to 599, for a ZIP and a manifest bundle, and that the bundle is complete.
+- [ ] Verify that a file download fails after one request when the server answers with status 404, when the request times out and, on Android, when the disk is full.
 - [ ] Verify that leftovers of interrupted downloads are deleted on plugin load.
 - [ ] Verify that the manual flow with `fetchLatestBundle()`, `downloadLatestBundle()` and `setNextBundle()` installs a ZIP bundle and a manifest bundle, and that `downloadLatestBundle()` does not set the next bundle.
 - [ ] Verify that `downloadLatestBundle()` returns the latest bundle without a download when the bundle is already on the device, and returns no bundle when the bundle is blocked or is the current bundle.

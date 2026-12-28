@@ -4,6 +4,11 @@ import Alamofire
 
 public class LiveUpdateHttpClient: NSObject {
 
+    /// A timeout is not retried, because the app already waited for the whole `httpTimeout`.
+    private static let downloadRetryPolicy = RetryPolicy(
+        retryableHTTPStatusCodes: Set(500...599),
+        retryableURLErrorCodes: RetryPolicy.defaultRetryableURLErrorCodes.subtracting([.timedOut])
+    )
     private static let userAgent = "capawesome-capacitor-live-update/\(LiveUpdatePlugin.version) (ios)"
 
     private let config: LiveUpdateConfig
@@ -92,10 +97,12 @@ public class LiveUpdateHttpClient: NSObject {
 
     private func download(_ request: URLRequest, destination: @escaping DownloadRequest.Destination, callback: ((Progress) -> Void)?) async -> AFDownloadResponse<Data> {
         return await withCheckedContinuation { continuation in
+            let download = AF.download(request, interceptor: Self.downloadRetryPolicy, to: destination)
             // `validate()` treats non-2xx responses as errors so that an error body is never saved as a bundle file
-            AF.download(request, to: destination).validate().downloadProgress { progress in
-                if let callback = callback {
-                    callback(progress)
+            download.validate().downloadProgress { [weak download] progress in
+                // The body of an error answer is not a part of the file
+                if let statusCode = download?.response?.statusCode, 200..<300 ~= statusCode {
+                    callback?(progress)
                 }
             }.responseData(emptyResponseCodes: [200, 204, 205]) { response in
                 continuation.resume(returning: response)
