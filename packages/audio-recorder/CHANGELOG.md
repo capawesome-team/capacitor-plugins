@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.0.1
+
+### Patch Changes
+
+- [`9aeba3ce79b095dc675c14e325a85c4bcb26a92f`](https://github.com/capawesome-team/capacitor-plugins-sponsorware/commit/9aeba3ce79b095dc675c14e325a85c4bcb26a92f) ([#864](https://github.com/capawesome-team/capacitor-plugins-sponsorware/pull/864)): fix(ios): reactivate the audio session in `resumeRecording()`
+
 ## 9.0.0
 
 ### Major Changes
