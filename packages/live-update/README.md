@@ -1520,7 +1520,7 @@ Because [`reload()`](#reload) restarts the web layer, this also logs both values
 
 ## Limitations
 
-Live updates are only supported for [binary-compatible changes](https://capawesome.io/docs/cloud/live-updates/faq/#what-are-binary-compatible-changes) (e.g. HTML, CSS, JavaScript).
+Live updates are only supported for [binary-compatible changes](https://capawesome.io/docs/cloud/live-updates/binary-compatible-changes) (e.g. HTML, CSS, JavaScript).
 If you change native code, such as adding a new plugin, you need to resubmit your app to the app stores.
 For this reason, you must be careful to [restrict live updates to compatible native versions](https://capawesome.io/blog/how-to-restrict-capacitor-live-updates-to-native-versions/) of your app.
 
@@ -1564,7 +1564,7 @@ No, the plugin also supports self-hosted bundles. You can download a bundle from
 
 ### What changes can I ship with a live update?
 
-Live updates are only supported for [binary-compatible changes](https://capawesome.io/docs/cloud/live-updates/faq/#what-are-binary-compatible-changes) such as HTML, CSS, and JavaScript. If you change native code, for example by adding a new plugin, you need to resubmit your app to the app stores. You should therefore [restrict live updates to compatible native versions](https://capawesome.io/blog/how-to-restrict-capacitor-live-updates-to-native-versions/) of your app, as described in the [Limitations](#limitations) section.
+Live updates are only supported for [binary-compatible changes](https://capawesome.io/docs/cloud/live-updates/binary-compatible-changes) such as HTML, CSS, and JavaScript. If you change native code, for example by adding a new plugin, you need to resubmit your app to the app stores. You should therefore [restrict live updates to compatible native versions](https://capawesome.io/blog/how-to-restrict-capacitor-live-updates-to-native-versions/) of your app, as described in the [Limitations](#limitations) section.
 
 ### In which order should I call `ready()` and `sync()`?
 
