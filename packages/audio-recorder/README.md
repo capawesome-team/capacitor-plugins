@@ -324,6 +324,10 @@ resumeRecording() => Promise<void>
 
 Resume the recording.
 
+On iOS, the call is rejected while the system refuses the microphone (e.g. during a phone call).
+The recording stays paused. After the interruption ends, it resumes automatically
+(see `autoResumeAfterInterruption`) or can be resumed with this method.
+
 **Since:** 7.0.0
 
 --------------------
