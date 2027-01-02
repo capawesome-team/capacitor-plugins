@@ -294,7 +294,7 @@ Cancel the recording.
 getRecordingStatus() => Promise<GetRecordingStatusResult>
 ```
 
-Check if the device supports audio recording.
+Get the current recording status.
 
 **Returns:** <code>Promise&lt;<a href="#getrecordingstatusresult">GetRecordingStatusResult</a>&gt;</code>
 
@@ -499,7 +499,7 @@ or paused or if it fails.
 | **`autoResumeAfterInterruption`** | <code>boolean</code>                                          | Whether the recording should automatically resume after an audio session interruption ends (e.g. after a phone call). The system only resumes the recording if it indicates that resuming is appropriate. If the recording cannot be resumed, it stays paused. Only available on iOS. | <code>true</code>                     | 8.2.0 |
 | **`audioSessionCategoryOptions`** | <code>AudioSessionCategoryOption[]</code>                     | The audio session category options for recording. Only available on iOS.                                                                                                                                                                                                              | <code>['duckOthers']</code>           | 7.5.0 |
 | **`audioSessionMode`**            | <code><a href="#audiosessionmode">AudioSessionMode</a></code> | The audio session mode for recording. Only available on iOS.                                                                                                                                                                                                                          | <code>AudioSessionMode.Default</code> | 7.4.0 |
-| **`bitRate`**                     | <code>number</code>                                           | The audio bitrate in bytes per second. This option is only available on Android and iOS.                                                                                                                                                                                              | <code>192000</code>                   | 7.2.0 |
+| **`bitRate`**                     | <code>number</code>                                           | The audio bitrate in bits per second. This option is only available on Android and iOS.                                                                                                                                                                                               | <code>192000</code>                   | 7.2.0 |
 | **`durationLimitMs`**             | <code>number</code>                                           | The duration of recorded audio in milliseconds after which the recording stops automatically. Paused time does not count. When the limit is reached, the `recordingStopped` event is emitted with the recorded audio. The recording has no limit if set to `0`.                       | <code>0</code>                        | 9.0.0 |
 | **`sampleRate`**                  | <code>number</code>                                           | The audio sample rate in Hz. This option is only available on Android and iOS.                                                                                                                                                                                                        | <code>44100</code>                    | 7.1.0 |
 | **`uri`**                         | <code>string</code>                                           | The URI where the recorded audio should be saved. If not provided, the recording is saved to a temporary location in the cache directory. **Tip:** Generate this path using the `getUri(...)` method of the Capacitor Filesystem plugin. Only available on Android and iOS.           |                                       | 8.1.0 |
@@ -611,7 +611,7 @@ await AudioRecorder.startRecording({
 
 ### Which audio format is used for recordings?
 
-The plugin records audio in AAC format. You can configure the bitrate (default: 192000 bytes per second) and sample rate (default: 44100 Hz) via the options of the `startRecording(...)` method on Android and iOS.
+The plugin records audio in AAC format. You can configure the bitrate (default: 192000 bits per second) and sample rate (default: 44100 Hz) via the options of the `startRecording(...)` method on Android and iOS.
 
 ### Can I record audio while the app is in the background?
 
