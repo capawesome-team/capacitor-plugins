@@ -242,10 +242,6 @@ The [PDF Viewer](https://capawesome.io/docs/sdks/capacitor/pdf-viewer/) plugin i
 
 On Android, annotating PDF documents requires Android 11 (API level 30) or higher and a PDF system module that supports annotations (SDK extension level 18 or higher). This module ships with Android 16 QPR2 and is delivered to older devices via Google Play system updates. Use the `isAvailable()` method to check the availability and hide the annotation feature on unsupported devices.
 
-### Why do I need to set the SDK extension level on Android?
-
-The Jetpack PDF library used by this plugin declares that depending apps must be compiled against an SDK with extension level 19 or higher. This is enforced by the Android Gradle Plugin, so the build fails without it. Android SDK 36 provides this extension level via the `android-36-ext19` platform (see [SDK Extension Level](#sdk-extension-level)). Changing the compile SDK does not change the runtime behavior of your app, which is controlled by the target SDK version.
-
 ### Can I customize the toolbar?
 
 No, the plugin uses the system markup user interface of each platform, which can not be customized.
