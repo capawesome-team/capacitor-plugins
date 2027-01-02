@@ -13,7 +13,7 @@ Capacitor plugin that allows you to update your app remotely in real-time withou
 The Capacitor Live Update plugin is one of the most feature-rich Over-the-Air (OTA) update solutions for Capacitor apps. Here are some of the key features:
 
 - 🔋 Supports **Android, iOS and Electron**
-- ⚡️ **Capacitor 6/7/8** support
+- ⚡️ **Capacitor 7/8/9** support
 - 📦 **Bundle Management**: Download, set, and delete bundles.
 - ☁️ **Cloud Support**: Use the [Capawesome Cloud](https://cloud.capawesome.io/) to manage your app updates.
 - 📺 **Channel Support**: Set a channel for the app to manage different versions.
